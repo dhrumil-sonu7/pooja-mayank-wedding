@@ -119,13 +119,37 @@ export default function GuestGate({ initialCode = '', initialError = '', onUnloc
               {t.gate.invitedPrefix}
             </p>
             <h1
-              className={`gold-shimmer-text mt-1 leading-tight py-1 ${
-                lang === 'en'
-                  ? 'font-script text-5xl sm:text-6xl'
-                  : 'font-serif-royal text-4xl sm:text-5xl font-bold'
-              }`}
+              aria-label={t.gate.coupleNames}
+              className="mt-2 flex flex-wrap items-center justify-center gap-x-3.5 sm:gap-x-5 gap-y-1 px-2 py-1"
             >
-              {t.gate.coupleNames}
+              <span
+                className={`gold-shimmer-text inline-block px-1.5 leading-[1.2] ${
+                  lang === 'en'
+                    ? 'font-script text-[2.65rem] sm:text-[3.35rem]'
+                    : 'font-serif-royal text-3xl sm:text-4xl font-bold tracking-wide'
+                }`}
+              >
+                {t.gate.brideShort}
+              </span>
+              <span
+                aria-hidden="true"
+                className={`inline-flex items-center justify-center ${
+                  lang === 'en'
+                    ? 'font-serif-royal italic text-2xl sm:text-3xl text-[#9E7322] translate-y-0.5'
+                    : 'font-serif-royal text-xl sm:text-2xl font-semibold text-[#9E7322]'
+                }`}
+              >
+                {t.gate.joiner}
+              </span>
+              <span
+                className={`gold-shimmer-text inline-block px-1.5 leading-[1.2] ${
+                  lang === 'en'
+                    ? 'font-script text-[2.65rem] sm:text-[3.35rem]'
+                    : 'font-serif-royal text-3xl sm:text-4xl font-bold tracking-wide'
+                }`}
+              >
+                {t.gate.groomShort}
+              </span>
             </h1>
             <p className="mt-1 text-xs sm:text-sm font-medium tracking-[0.14em] uppercase text-[#9E7322]">
               {t.gate.datePlace}
@@ -192,9 +216,9 @@ export default function GuestGate({ initialCode = '', initialError = '', onUnloc
                 type="submit"
                 whileHover={{ y: -2, boxShadow: '0 14px 30px rgba(92,16,32,0.42)' }}
                 whileTap={{ scale: 0.98 }}
-                className="w-full cursor-pointer inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#5C1020] via-[#7A162A] to-[#5C1020] px-6 py-3.5 text-sm font-semibold tracking-wider uppercase text-[#FAF4E8] shadow-[0_10px_24px_rgba(92,16,32,0.35)] border border-[#E8C97A]/60 hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B3C] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF4E8] transition-all"
+                className="w-full cursor-pointer inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#5C1020] via-[#7A162A] to-[#5C1020] px-5 py-3.5 text-sm sm:text-[15px] font-semibold tracking-[0.04em] text-[#FAF4E8] shadow-[0_10px_24px_rgba(92,16,32,0.35)] border border-[#E8C97A]/60 hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B3C] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF4E8] transition-all"
               >
-                <Sparkles className="w-4 h-4 text-[#E8C97A]" aria-hidden="true" />
+                <Sparkles className="w-4 h-4 shrink-0 text-[#E8C97A]" aria-hidden="true" />
                 <span>{t.gate.unlockBtn}</span>
               </motion.button>
             </form>
