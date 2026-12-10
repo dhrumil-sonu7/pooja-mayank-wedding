@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import { AnimatePresence, motion, useScroll, useSpring, useTransform } from 'motion/react';
 import { CalendarHeart, ChevronDown, HeartHandshake, MapPin, RotateCcw, Sparkles } from 'lucide-react';
 import bridePhoto from '../../assets/images/bride.jpeg';
@@ -52,10 +52,11 @@ function LiveCountdownUnit({ value, label, pad = 2 }) {
 }
 
 function GoldenHeartIcon({ filled = false, className = 'w-5 h-5' }) {
+  const gradId = `goldHeart-${useId().replace(/:/g, '')}`;
   return (
     <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
       <defs>
-        <linearGradient id="instaGoldHeart" x1="2" y1="3" x2="22" y2="21" gradientUnits="userSpaceOnUse">
+        <linearGradient id={gradId} x1="2" y1="3" x2="22" y2="21" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stopColor="#FFF6C3" />
           <stop offset="50%" stopColor="#F4D88A" />
           <stop offset="100%" stopColor="#C89B3C" />
@@ -63,8 +64,8 @@ function GoldenHeartIcon({ filled = false, className = 'w-5 h-5' }) {
       </defs>
       <path
         d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"
-        fill={filled ? 'url(#instaGoldHeart)' : 'none'}
-        stroke="url(#instaGoldHeart)"
+        fill={filled ? `url(#${gradId})` : 'none'}
+        stroke={`url(#${gradId})`}
         strokeWidth="1.9"
         strokeLinejoin="round"
       />
@@ -75,13 +76,8 @@ function GoldenHeartIcon({ filled = false, className = 'w-5 h-5' }) {
 export default function HeroSection({ guest, onReplayWelcome }) {
   const { lang, t } = useLanguage();
   const [countdown, setCountdown] = useState(getTimeRemaining);
-  const [liked, setLiked] = useState(() => {
-    try {
-      return localStorage.getItem(`couple_liked_${guest.code}`) === '1';
-    } catch {
-      return false;
-    }
-  });
+  const [liked, setLiked] = useState(false);
+  const [heartPulseKey, setHeartPulseKey] = useState(0);
   const [heartBursts, setHeartBursts] = useState([]);
   const [photoHeartKey, setPhotoHeartKey] = useState(0);
   const heroRef = useRef(null);
@@ -124,32 +120,21 @@ export default function HeroSection({ guest, onReplayWelcome }) {
       delay: i * 0.03,
       dur: 0.85 + Math.random() * 0.45,
     }));
-    setHeartBursts((prev) => [...prev.slice(-24), ...particles]);
+    setHeartBursts((prev) => [...prev.slice(-48), ...particles]);
     setTimeout(() => {
       setHeartBursts((prev) => prev.filter((p) => !String(p.id).startsWith(String(batchId))));
     }, 1500);
   };
 
   const handleHeartButtonClick = () => {
-    const nextLiked = !liked;
-    setLiked(nextLiked);
-    try {
-      localStorage.setItem(`couple_liked_${guest.code}`, nextLiked ? '1' : '0');
-    } catch {
-      // ignore storage errors
-    }
-    if (nextLiked) {
-      spawnGoldenHearts();
-    }
+    setLiked(true);
+    setHeartPulseKey((k) => k + 1);
+    spawnGoldenHearts();
   };
 
   const handlePhotoDoubleTap = () => {
     setLiked(true);
-    try {
-      localStorage.setItem(`couple_liked_${guest.code}`, '1');
-    } catch {
-      // ignore storage errors
-    }
+    setHeartPulseKey((k) => k + 1);
     setPhotoHeartKey((k) => k + 1);
     spawnGoldenHearts();
   };
@@ -428,24 +413,25 @@ export default function HeroSection({ guest, onReplayWelcome }) {
                         <motion.button
                           type="button"
                           onClick={handleHeartButtonClick}
-                          aria-pressed={liked}
-                          aria-label={liked ? 'Unlike couple photo' : 'Like couple photo'}
-                          title={liked ? 'Loved!' : 'Tap to send golden love'}
+                          aria-label="Send golden love to couple photo"
+                          title="Tap as many times as you like to shower golden hearts!"
                           whileHover={{ scale: 1.1 }}
                           whileTap={{ scale: 0.82 }}
-                          animate={
-                            liked
-                              ? { scale: [1, 1.38, 0.92, 1.08, 1] }
-                              : { scale: 1 }
-                          }
-                          transition={{ duration: 0.45, ease: 'easeOut' }}
                           className={`relative z-10 cursor-pointer flex h-11 w-11 items-center justify-center rounded-full border transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFF3C4] ${
                             liked
                               ? 'border-[#FFF3C4] bg-[#C89B3C]/30 shadow-[0_0_20px_rgba(244,216,138,0.55)]'
                               : 'border-[#E8C97A]/60 bg-white/10 hover:bg-white/18'
                           }`}
                         >
-                          <GoldenHeartIcon filled={liked} className="w-6 h-6" />
+                          <motion.span
+                            key={heartPulseKey}
+                            initial={heartPulseKey > 0 ? { scale: 0.72 } : false}
+                            animate={heartPulseKey > 0 ? { scale: [0.72, 1.42, 0.92, 1.1, 1] } : { scale: 1 }}
+                            transition={{ duration: 0.45, ease: 'easeOut' }}
+                            className="inline-flex items-center justify-center"
+                          >
+                            <GoldenHeartIcon filled={liked} className="w-6 h-6" />
+                          </motion.span>
                         </motion.button>
                       </div>
                     </div>
