@@ -288,7 +288,7 @@ export default function CurtainWelcomeOverlay({ guest, onComplete }) {
         animate={{ opacity: exiting ? 0 : 1 }}
         transition={{ duration: 0.7 }}
         style={{ willChange: 'opacity' }}
-        className="absolute inset-0 bg-[#2A050D]/52 backdrop-blur-md"
+        className="absolute inset-0 bg-[#2A050D]/52 backdrop-blur-sm"
       />
 
       {/* Luminous Spotlight Mandala Halo behind Welcome Medallion */}

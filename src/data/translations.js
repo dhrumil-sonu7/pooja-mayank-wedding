@@ -169,12 +169,12 @@ export const TRANSLATIONS = {
           events: {
             'hast-melap': {
               name: 'Hast Melap',
-              time: '7:30 PM onwards',
+              time: '6:30 PM',
               note: 'Sacred joining of hands under the wedding mandap',
             },
             'day3-dinner': {
               name: 'Followed by Dinner',
-              time: '8:00 PM onwards',
+              time: '7:30 PM onwards',
               note: 'Grand wedding reception banquet',
             },
           },
@@ -421,12 +421,12 @@ export const TRANSLATIONS = {
           events: {
             'hast-melap': {
               name: 'હસ્ત મેળાપ',
-              time: 'સાંજે 7:30 PM થી',
+              time: 'સાંજે 6:30 PM',
               note: 'માંડવે પવિત્ર મંત્રોચ્ચાર સાથે શુભ હસ્ત મેળાપ',
             },
             'day3-dinner': {
               name: 'ત્યારબાદ ભોજન સમારંભ',
-              time: 'રાત્રે 8:00 PM થી',
+              time: 'સાંજે 7:30 PM થી',
               note: 'ભવ્ય લગ્ન સ્વાગત ભોજન સમારંભ',
             },
           },
@@ -674,12 +674,12 @@ export const TRANSLATIONS = {
           events: {
             'hast-melap': {
               name: 'हस्त मिलाप',
-              time: 'शाम 7:30 PM से',
+              time: 'शाम 6:30 PM',
               note: 'पावन मंडप में वैदिक मंत्रोच्चार के साथ शुभ हस्त मिलाप',
             },
             'day3-dinner': {
               name: 'तत्पश्चात प्रीतिभोज',
-              time: 'रात 8:00 PM से',
+              time: 'शाम 7:30 PM से',
               note: 'भव्य विवाह स्वागत भोज',
             },
           },
