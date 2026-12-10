@@ -15,6 +15,19 @@ import MusicToggle from './components/MusicToggle';
 import { createWeddingAudioController } from './utils/shehnaiAudio';
 import { LanguageProvider, useLanguage } from './context/LanguageContext';
 
+function isPageReload() {
+  if (typeof window === 'undefined') return false;
+  try {
+    const navEntries = window.performance?.getEntriesByType?.('navigation');
+    if (navEntries && navEntries.length > 0) {
+      return navEntries[0].type === 'reload';
+    }
+    return window.performance?.navigation?.type === 1;
+  } catch {
+    return false;
+  }
+}
+
 function resolveInitialState() {
   if (typeof window === 'undefined') {
     return { guest: null, phase: 'gate', initialCode: '', initialError: '', isHostVault: false };
@@ -23,6 +36,18 @@ function resolveInitialState() {
   if (params.get('host') === 'blessings') {
     return { guest: null, phase: 'host', initialCode: '', initialError: '', isHostVault: true };
   }
+
+  // Any browser refresh always returns the visitor to the Guest Gate entry page
+  if (isPageReload()) {
+    if (params.has('code') || window.location.hash) {
+      const url = new URL(window.location.href);
+      url.searchParams.delete('code');
+      url.hash = '';
+      window.history.replaceState({}, '', url.toString());
+    }
+    return { guest: null, phase: 'gate', initialCode: '', initialError: '', isHostVault: false };
+  }
+
   const rawCode = params.get('code');
   if (!rawCode) {
     return { guest: null, phase: 'gate', initialCode: '', initialError: '', isHostVault: false };
@@ -95,11 +120,6 @@ function AppContent() {
     if (audioRef.current) {
       const ok = await audioRef.current.play();
       if (ok) setMusicPlaying(true);
-    }
-    if (typeof window !== 'undefined') {
-      const url = new URL(window.location.href);
-      url.searchParams.set('code', unlockedGuest.code);
-      window.history.replaceState({}, '', url.toString());
     }
   }, []);
 

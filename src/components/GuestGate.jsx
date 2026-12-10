@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { KeyRound, Sparkles, AlertCircle } from 'lucide-react';
 import sathiyaIcon from '../../assets/icons/sathiya.svg';
@@ -13,6 +13,10 @@ export default function GuestGate({ initialCode = '', initialError = '', onUnloc
   const [code, setCode] = useState(() => normalizeCode(initialCode));
   const [error, setError] = useState(initialError);
   const [shakeKey, setShakeKey] = useState(0);
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
 
   const handleInputChange = (e) => {
     const normalized = normalizeCode(e.target.value);
