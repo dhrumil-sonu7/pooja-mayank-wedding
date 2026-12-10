@@ -6,8 +6,8 @@ export const WEDDING_DAYS = [
     weekday: 'Saturday',
     fullDate: 'Saturday, 13th February 2027',
     title: 'Manglik Prasang',
-    subtitle: 'Mehendi & Musical Evening',
-    vibe: 'With hearts full of joy, we invite you and your family to an evening where mehendi colours our hands, music fills the air and laughter lights up every heart, as our wedding festivities begin.',
+    subtitle: 'Mehendi & Vivah Khel',
+    vibe: 'With hearts full of joy, we invite you and your family to an evening where mehendi colours our hands, traditional vivah khel brings us together and laughter lights up every heart, as our wedding festivities begin.',
     venueName: 'Dabhoi Dashalad Bhavan',
     venueAddress: 'Waghodia - Ajwa Ring Rd, Jalaram Nagar, Madhavpura, Vadodara, Gujarat - 390019',
     mapsUrl:
@@ -18,7 +18,7 @@ export const WEDDING_DAYS = [
         name: 'Vivah Khel & Mehendi',
         time: '4:00 PM',
         icon: 'mehendi',
-        note: 'Henna artistry, folk melodies & joyful beginnings',
+        note: 'Henna artistry, traditional games & joyful beginnings',
       },
       {
         id: 'day1-dinner',
@@ -29,7 +29,7 @@ export const WEDDING_DAYS = [
       },
     ],
     calendar: {
-      title: "Pooja & Mayank's Wedding — Day 1: Manglik Prasang (Mehendi)",
+      title: "Pooja & Mayank's Wedding — Day 1: Manglik Prasang (Mehendi & Vivah Khel)",
       startUtc: '20270213T103000Z', // 4:00 PM IST
       endUtc: '20270213T170000Z', // 10:30 PM IST
       timeSummary: '4:00 PM – 10:30 PM IST',
@@ -125,7 +125,7 @@ export const WEDDING_DAYS = [
       {
         id: 'hast-melap',
         name: 'Hast Melap',
-        time: '6:30 PM',
+        time: '7:30 PM onwards',
         icon: 'hastmelap',
         note: 'Sacred joining of hands under the wedding mandap',
       },
@@ -139,13 +139,13 @@ export const WEDDING_DAYS = [
     ],
     calendar: {
       title: "Pooja & Mayank's Shubh Vivah — Hast Melap & Dinner",
-      startUtc: '20270215T130000Z', // 6:30 PM IST
+      startUtc: '20270215T140000Z', // 7:30 PM IST
       endUtc: '20270215T173000Z', // 11:00 PM IST
-      timeSummary: '6:30 PM – 11:00 PM IST',
+      timeSummary: '7:30 PM – 11:00 PM IST',
       location:
         "Bhavans Party Plot, Near Vrajbhoomi, Bhavan's Crossing, 90, Waghodia Rd, Shree Hari Twp, Madhavpura, Vadodara, Gujarat 390019",
       description:
-        "Day 3 — Shubh Vivah (Pooja & Mayank)\n\nSchedule:\n• Hast Melap: 6:30 PM\n• Followed by Dinner: 8:00 PM onwards\n\nVenue: Bhavans Party Plot, Waghodia Rd, Vadodara, Gujarat 390019",
+        "Day 3 — Shubh Vivah (Pooja & Mayank)\n\nSchedule:\n• Hast Melap: 7:30 PM onwards\n• Followed by Dinner: 8:00 PM onwards\n\nVenue: Bhavans Party Plot, Waghodia Rd, Vadodara, Gujarat 390019",
       icsFilename: 'Pooja-Mayank-Day3-Shubh-Vivah.ics',
     },
   },

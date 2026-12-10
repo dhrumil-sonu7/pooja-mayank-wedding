@@ -52,7 +52,7 @@ const DAY_THEMES = {
     accentIconBg: 'bg-[#164234]/10 text-[#164234] border-[#1E5643]/40',
     timePill: 'bg-[#164234] text-[#FAF4E8]',
     primaryBtn: 'bg-[#164234] hover:bg-[#1E5643] border-[#164234]',
-    chapterLabel: 'Chapter I · Mehendi & Music',
+    chapterLabel: 'Chapter I · Mehendi & Vivah Khel',
     videoFileHint: 'day1-mehendi.mp4',
     videoTitle: 'Mehendi & Vivah Khel Highlight Reel',
     videoBg: 'from-[#13382C] via-[#1E5643] to-[#0E2920]',

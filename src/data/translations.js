@@ -89,11 +89,11 @@ export const TRANSLATIONS = {
       days: {
         'day-1': {
           dayLabel: 'Day 1',
-          chapterLabel: 'Chapter I · Mehendi & Music',
+          chapterLabel: 'Chapter I · Mehendi & Vivah Khel',
           fullDate: 'Saturday, 13th February 2027',
           title: 'Manglik Prasang',
-          subtitle: 'Mehendi & Musical Evening',
-          vibe: 'With hearts full of joy, we invite you and your family to an evening where mehendi colours our hands, music fills the air and laughter lights up every heart, as our wedding festivities begin.',
+          subtitle: 'Mehendi & Vivah Khel',
+          vibe: 'With hearts full of joy, we invite you and your family to an evening where mehendi colours our hands, traditional vivah khel brings us together and laughter lights up every heart, as our wedding festivities begin.',
           venueName: 'Dabhoi Dashalad Bhavan',
           venueAddress:
             'Waghodia - Ajwa Ring Rd, Jalaram Nagar, Madhavpura, Vadodara, Gujarat - 390019',
@@ -102,7 +102,7 @@ export const TRANSLATIONS = {
             'vivah-khel-mehendi': {
               name: 'Vivah Khel & Mehendi',
               time: '4:00 PM',
-              note: 'Henna artistry, folk melodies & joyful beginnings',
+              note: 'Henna artistry, traditional games & joyful beginnings',
             },
             'day1-dinner': {
               name: 'Followed by Dinner',
@@ -169,7 +169,7 @@ export const TRANSLATIONS = {
           events: {
             'hast-melap': {
               name: 'Hast Melap',
-              time: '6:30 PM',
+              time: '7:30 PM onwards',
               note: 'Sacred joining of hands under the wedding mandap',
             },
             'day3-dinner': {
@@ -341,11 +341,11 @@ export const TRANSLATIONS = {
       days: {
         'day-1': {
           dayLabel: 'દિવસ ૧',
-          chapterLabel: 'અધ્યાય ૧ · મહેંદી અને સંગીત',
+          chapterLabel: 'અધ્યાય ૧ · મહેંદી અને વિવાહ ખેલ',
           fullDate: 'શનિવાર, ૧૩ ફેબ્રુઆરી ૨૦૨૭',
           title: 'માંગલિક પ્રસંગ',
-          subtitle: 'મહેંદી અને સંગીત સંધ્યા',
-          vibe: 'હૈયાના અનહદ ઉમંગ સાથે, અમે આપને અને આપના પરિવારને એવી સુંદર સાંજે આમંત્રિત કરીએ છીએ જ્યાં મહેંદીનો રંગ હાથમાં સજે, સંગીત ગુંજે અને ખુશીઓથી લગ્નોત્સવનો આરંભ થાય.',
+          subtitle: 'મહેંદી અને વિવાહ ખેલ',
+          vibe: 'હૈયાના અનહદ ઉમંગ સાથે, અમે આપને અને આપના પરિવારને એવી સુંદર સાંજે આમંત્રિત કરીએ છીએ જ્યાં મહેંદીનો રંગ હાથમાં સજે, વિવાહ ખેલનો આનંદ છલકાય અને ખુશીઓથી લગ્નોત્સવનો આરંભ થાય.',
           venueName: 'ડભોઇ દશાલાડ ભવન',
           venueAddress:
             'વાઘોડિયા - આજવા રિંગ રોડ, જલારામ નગર, માધવપુરા, વડોદરા, ગુજરાત - ૩૯૦૦૧૯',
@@ -354,7 +354,7 @@ export const TRANSLATIONS = {
             'vivah-khel-mehendi': {
               name: 'વિવાહ ખેલ અને મહેંદી',
               time: 'સાંજે 4:00 PM',
-              note: 'મહેંદીની સુંદરતા, લોકગીતો અને આનંદમય શુભારંભ',
+              note: 'મહેંદીની સુંદરતા, પરંપરાગત વિવાહ ખેલ અને આનંદમય શુભારંભ',
             },
             'day1-dinner': {
               name: 'ત્યારબાદ ભોજન સમારંભ',
@@ -421,7 +421,7 @@ export const TRANSLATIONS = {
           events: {
             'hast-melap': {
               name: 'હસ્ત મેળાપ',
-              time: 'સાંજે 6:30 PM',
+              time: 'સાંજે 7:30 PM થી',
               note: 'માંડવે પવિત્ર મંત્રોચ્ચાર સાથે શુભ હસ્ત મેળાપ',
             },
             'day3-dinner': {
@@ -594,11 +594,11 @@ export const TRANSLATIONS = {
       days: {
         'day-1': {
           dayLabel: 'दिन 1',
-          chapterLabel: 'अध्याय 1 · मेहंदी एवं संगीत',
+          chapterLabel: 'अध्याय 1 · मेहंदी एवं विवाह खेल',
           fullDate: 'शनिवार, 13 फरवरी 2027',
           title: 'मांगलिक प्रसंग',
-          subtitle: 'मेहंदी एवं संगीत संध्या',
-          vibe: 'हृदय की अपार प्रसन्नता के साथ, हम आपको और आपके परिवार को उस मधुर संध्या में आमंत्रित करते हैं जहाँ हाथों पर मेहंदी सजेगी, संगीत गूंजेगा और विवाह उत्सव का शुभारंभ होगा।',
+          subtitle: 'मेहंदी एवं विवाह खेल',
+          vibe: 'हृदय की अपार प्रसन्नता के साथ, हम आपको और आपके परिवार को उस मधुर संध्या में आमंत्रित करते हैं जहाँ हाथों पर मेहंदी सजेगी, विवाह खेलों की रौनक छाएगी और खुशियों संग विवाह उत्सव का शुभारंभ होगा।',
           venueName: 'डभोई दशालाड भवन',
           venueAddress:
             'वाघोडिया - आजवा रिंग रोड, जलाराम नगर, माधवपुरा, वडोदरा, गुजरात - 390019',
@@ -607,7 +607,7 @@ export const TRANSLATIONS = {
             'vivah-khel-mehendi': {
               name: 'विवाह खेल एवं मेहंदी',
               time: 'शाम 4:00 PM',
-              note: 'मेहंदी की रंगत, लोकगीत और आनंदमयी शुरुआत',
+              note: 'मेहंदी की रंगत, पारंपरिक विवाह खेल और आनंदमयी शुरुआत',
             },
             'day1-dinner': {
               name: 'तत्पश्चात स्नेह भोज',
@@ -674,7 +674,7 @@ export const TRANSLATIONS = {
           events: {
             'hast-melap': {
               name: 'हस्त मिलाप',
-              time: 'शाम 6:30 PM',
+              time: 'शाम 7:30 PM से',
               note: 'पावन मंडप में वैदिक मंत्रोच्चार के साथ शुभ हस्त मिलाप',
             },
             'day3-dinner': {
