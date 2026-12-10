@@ -42,7 +42,7 @@ export default function GuestGate({ initialCode = '', initialError = '', onUnloc
   };
 
   return (
-    <div className="relative min-h-dvh w-full overflow-hidden bg-gradient-to-b from-[#26040B] via-[#4A0D18] to-[#23040A] flex flex-col items-center justify-center px-4 py-12">
+    <div className="relative min-h-dvh w-full overflow-x-hidden bg-gradient-to-b from-[#26040B] via-[#4A0D18] to-[#23040A] flex flex-col items-center justify-center px-4 pt-8 pb-4 sm:py-5">
       {/* Top Festive Toran across screen */}
       <div className="pointer-events-none absolute top-0 inset-x-0 z-10 opacity-90">
         <FloralToran />
@@ -53,7 +53,7 @@ export default function GuestGate({ initialCode = '', initialError = '', onUnloc
         initial={{ opacity: 0, y: -10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.55 }}
-        className="relative z-20 mt-4 mb-5"
+        className="relative z-20 mt-1 mb-3"
       >
         <LanguageSwitcher variant="dark" layoutKey="langPillGate" />
       </motion.div>
@@ -116,14 +116,14 @@ export default function GuestGate({ initialCode = '', initialError = '', onUnloc
         transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
         className="relative z-10 w-full max-w-md"
       >
-        <div className="relative rounded-[28px] bg-[#FAF3E4] p-6 sm:p-9 text-center shadow-[0_32px_90px_rgba(0,0,0,0.65)] border border-[#C89B3C]/65 overflow-hidden">
+        <div className="relative rounded-[26px] bg-[#FAF3E4] px-5 py-5 sm:px-8 sm:py-6 text-center shadow-[0_32px_90px_rgba(0,0,0,0.65)] border border-[#C89B3C]/65 overflow-hidden">
           <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(200,155,60,0.14),transparent_55%)]" />
-          <div className="pointer-events-none absolute inset-2.5 rounded-[20px] border border-[#C89B3C]/40" />
+          <div className="pointer-events-none absolute inset-2 rounded-[20px] border border-[#C89B3C]/40" />
 
-          <CornerOrnament className="pointer-events-none absolute top-3.5 left-3.5 w-8 h-8 text-[#C89B3C]" />
-          <CornerOrnament className="pointer-events-none absolute top-3.5 right-3.5 w-8 h-8 text-[#C89B3C]" flipX />
-          <CornerOrnament className="pointer-events-none absolute bottom-3.5 left-3.5 w-8 h-8 text-[#C89B3C]" flipY />
-          <CornerOrnament className="pointer-events-none absolute bottom-3.5 right-3.5 w-8 h-8 text-[#C89B3C]" flipX flipY />
+          <CornerOrnament className="pointer-events-none absolute top-3 left-3 w-7 h-7 text-[#C89B3C]" />
+          <CornerOrnament className="pointer-events-none absolute top-3 right-3 w-7 h-7 text-[#C89B3C]" flipX />
+          <CornerOrnament className="pointer-events-none absolute bottom-3 left-3 w-7 h-7 text-[#C89B3C]" flipY />
+          <CornerOrnament className="pointer-events-none absolute bottom-3 right-3 w-7 h-7 text-[#C89B3C]" flipX flipY />
 
           <div className="relative z-10 flex flex-col items-center">
             <motion.img
@@ -132,56 +132,65 @@ export default function GuestGate({ initialCode = '', initialError = '', onUnloc
               initial={{ scale: 0.8, rotate: -12 }}
               animate={{ scale: 1, rotate: 0 }}
               transition={{ duration: 0.7, ease: 'easeOut' }}
-              className="w-13 h-13 mb-2 drop-shadow-sm"
+              className="w-10 h-10 sm:w-11 sm:h-11 mb-1 drop-shadow-sm"
             />
-            <p className="font-serif-royal text-xs sm:text-sm tracking-[0.2em] uppercase text-[#7A162A] font-semibold">
+            <p className="font-serif-royal text-[11px] sm:text-xs tracking-[0.2em] uppercase text-[#7A162A] font-semibold">
               {t.gate.mantra}
             </p>
 
-            <GoldDivider className="my-4" />
+            <GoldDivider className="my-2.5" />
 
-            <p className="font-serif-royal italic text-sm sm:text-base text-[#6B474B]">
+            <p className="font-serif-royal italic text-xs sm:text-sm text-[#6B474B]">
               {t.gate.invitedPrefix}
             </p>
             <h1
               aria-label={t.gate.coupleNames}
-              className="mt-2 flex flex-wrap items-center justify-center gap-x-3.5 sm:gap-x-5 gap-y-1 px-2 py-1"
+              className="mt-1.5 flex flex-col items-center justify-center px-2"
             >
               <span
-                className={`gold-shimmer-text inline-block px-1.5 leading-[1.2] ${lang === 'en'
-                  ? 'font-script text-[2.65rem] sm:text-[3.35rem]'
-                  : 'font-serif-royal text-3xl sm:text-4xl font-bold tracking-wide'
-                  }`}
+                className={`gold-shimmer-text inline-block px-2 leading-[1.08] ${
+                  lang === 'en'
+                    ? 'font-script text-[2.45rem] sm:text-[2.95rem]'
+                    : 'font-serif-royal text-2xl sm:text-3xl font-bold tracking-wide'
+                }`}
               >
                 {t.gate.brideShort}
               </span>
               <span
                 aria-hidden="true"
-                className={`inline-flex items-center justify-center ${lang === 'en'
-                  ? 'font-serif-royal italic text-2xl sm:text-3xl text-[#9E7322] translate-y-0.5'
-                  : 'font-serif-royal text-xl sm:text-2xl font-semibold text-[#9E7322]'
-                  }`}
+                className="my-0.5 inline-flex items-center justify-center gap-2 text-[#9E7322]"
               >
-                {t.gate.joiner}
+                <span className="h-px w-5 bg-gradient-to-r from-transparent to-[#C89B3C]/75" />
+                <span
+                  className={
+                    lang === 'en'
+                      ? 'font-serif-royal italic text-base sm:text-lg leading-none'
+                      : 'font-serif-royal text-xs sm:text-sm font-semibold leading-none'
+                  }
+                >
+                  {t.gate.joiner}
+                </span>
+                <span className="h-px w-5 bg-gradient-to-l from-transparent to-[#C89B3C]/75" />
               </span>
               <span
-                className={`gold-shimmer-text inline-block px-1.5 leading-[1.2] ${lang === 'en'
-                  ? 'font-script text-[2.65rem] sm:text-[3.35rem]'
-                  : 'font-serif-royal text-3xl sm:text-4xl font-bold tracking-wide'
-                  }`}
+                className={`gold-shimmer-text inline-block px-2 leading-[1.08] ${
+                  lang === 'en'
+                    ? 'font-script text-[2.45rem] sm:text-[2.95rem]'
+                    : 'font-serif-royal text-2xl sm:text-3xl font-bold tracking-wide'
+                }`}
               >
                 {t.gate.groomShort}
               </span>
             </h1>
-            <p className="mt-1 text-xs sm:text-sm font-medium tracking-[0.14em] uppercase text-[#9E7322]">
+            <p className="mt-1.5 text-[11px] sm:text-xs font-medium tracking-[0.14em] uppercase text-[#9E7322]">
               {t.gate.datePlace}
             </p>
 
-            <form onSubmit={handleSubmit} className="w-full mt-7 space-y-4" noValidate>
+            <form onSubmit={handleSubmit} className="w-full mt-4 space-y-3" noValidate>
               <div className="text-left">
                 <label
                   htmlFor="invite-code-input"
-                  className="block text-xs font-semibold uppercase tracking-[0.12em] text-[#5C1020] mb-2 text-center"
+                  className="block text-[11px] sm:text-xs font-semibold uppercase tracking-[0.12em] text-[#5C1020] mb-1.5 text-center"
                 >
                   {t.gate.inputLabel}
                 </label>
@@ -212,11 +221,11 @@ export default function GuestGate({ initialCode = '', initialError = '', onUnloc
                     placeholder={t.gate.placeholder}
                     aria-invalid={Boolean(error)}
                     aria-describedby={error ? 'invite-code-error' : 'invite-code-hint'}
-                    className="w-full rounded-xl border border-[#C89B3C]/70 bg-[#FFFDF8] pl-10 pr-4 py-3.5 text-base font-medium text-[#2D1418] placeholder:text-[#9E7E7A] focus:outline-none focus:ring-2 focus:ring-[#C89B3C] focus:border-[#7A162A] transition-shadow shadow-inner"
+                    className="w-full rounded-xl border border-[#C89B3C]/70 bg-[#FFFDF8] pl-10 pr-4 py-2.5 sm:py-3 text-base font-medium text-[#2D1418] placeholder:text-[#9E7E7A] focus:outline-none focus:ring-2 focus:ring-[#C89B3C] focus:border-[#7A162A] transition-shadow shadow-inner"
                   />
                 </motion.div>
 
-                <p id="invite-code-hint" className="mt-2 text-[11px] text-[#6B474B] text-center">
+                <p id="invite-code-hint" className="mt-1.5 text-[11px] text-[#6B474B] text-center">
                   {t.gate.hint}
                 </p>
 
@@ -226,7 +235,7 @@ export default function GuestGate({ initialCode = '', initialError = '', onUnloc
                     role="alert"
                     initial={{ opacity: 0, y: -4 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className="mt-3 flex items-start gap-2 rounded-lg border border-[#7A162A]/30 bg-[#7A162A]/8 px-3 py-2 text-left text-xs text-[#7A162A]"
+                    className="mt-2 flex items-start gap-2 rounded-lg border border-[#7A162A]/30 bg-[#7A162A]/8 px-3 py-1.5 text-left text-xs text-[#7A162A]"
                   >
                     <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
                     <span>{error}</span>
@@ -238,7 +247,7 @@ export default function GuestGate({ initialCode = '', initialError = '', onUnloc
                 type="submit"
                 whileHover={{ y: -2, boxShadow: '0 14px 30px rgba(92,16,32,0.42)' }}
                 whileTap={{ scale: 0.98 }}
-                className="w-full cursor-pointer inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#5C1020] via-[#7A162A] to-[#5C1020] px-5 py-3.5 text-sm sm:text-[15px] font-semibold tracking-[0.04em] text-[#FAF4E8] shadow-[0_10px_24px_rgba(92,16,32,0.35)] border border-[#E8C97A]/60 hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B3C] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF4E8] transition-all"
+                className="w-full cursor-pointer inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#5C1020] via-[#7A162A] to-[#5C1020] px-5 py-3 text-sm sm:text-[15px] font-semibold tracking-[0.04em] text-[#FAF4E8] shadow-[0_10px_24px_rgba(92,16,32,0.35)] border border-[#E8C97A]/60 hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B3C] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF4E8] transition-all"
               >
                 <Sparkles className="w-4 h-4 shrink-0 text-[#E8C97A]" aria-hidden="true" />
                 <span>{t.gate.unlockBtn}</span>
