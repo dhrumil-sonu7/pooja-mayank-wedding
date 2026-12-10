@@ -29,7 +29,14 @@ export default function FooterRsvp({ guest }) {
     <footer id="rsvp" ref={footerRef} className="relative z-10 pt-2 pb-24 px-4 scroll-mt-24">
       <div className="mx-auto max-w-4xl perspective-stage">
         <motion.div
-          style={{ scale, rotateX, y, opacity, transformStyle: 'preserve-3d' }}
+          style={{
+            scale,
+            rotateX,
+            y,
+            opacity,
+            transformPerspective: 1200,
+            willChange: 'transform, opacity',
+          }}
           className="relative rounded-[30px] bg-gradient-to-b from-[#550F1E] via-[#3F0914] to-[#29040C] px-6 py-10 sm:px-10 sm:py-12 text-center text-[#FAF4E8] shadow-[0_28px_75px_rgba(46,7,15,0.45)] border border-[#C89B3C]/65 overflow-hidden"
         >
           <FloralToran className="absolute -top-1 left-0 right-0 opacity-85" />

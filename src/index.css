@@ -64,6 +64,7 @@
 
 /* Royal maroon velvet curtain vertical pleat texture */
 .curtain-velvet-left {
+  will-change: transform;
   background:
     repeating-linear-gradient(
       90deg,
@@ -77,6 +78,7 @@
 }
 
 .curtain-velvet-right {
+  will-change: transform;
   background:
     repeating-linear-gradient(
       90deg,

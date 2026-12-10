@@ -125,14 +125,14 @@ export const WEDDING_DAYS = [
       {
         id: 'hast-melap',
         name: 'Hast Melap',
-        time: '7:30 PM onwards',
+        time: '6:30 PM onwards',
         icon: 'hastmelap',
         note: 'Sacred joining of hands under the wedding mandap',
       },
       {
         id: 'day3-dinner',
         name: 'Followed by Dinner',
-        time: '8:00 PM onwards',
+        time: '7:30 PM onwards',
         icon: 'dinner',
         note: 'Grand wedding reception banquet',
       },

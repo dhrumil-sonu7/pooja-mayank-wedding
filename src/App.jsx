@@ -79,10 +79,25 @@ function AppContent() {
   const [initial] = useState(resolveInitialState);
   const [guest, setGuest] = useState(initial.guest);
   const [phase, setPhase] = useState(initial.phase); // 'gate' | 'welcome' | 'main' | 'host'
+  const [mainMounted, setMainMounted] = useState(() => initial.phase === 'main');
   const [welcomeKey, setWelcomeKey] = useState(0);
   const [musicPlaying, setMusicPlaying] = useState(false);
   const wasPlayingBeforeRecordRef = useRef(false);
   const audioRef = useRef(null);
+
+  useEffect(() => {
+    if (phase === 'main') {
+      setMainMounted(true);
+      return undefined;
+    }
+    if (phase === 'welcome') {
+      // Let closed full-screen curtains paint first, then mount main DOM smoothly behind them
+      const mountTimer = setTimeout(() => setMainMounted(true), 140);
+      return () => clearTimeout(mountTimer);
+    }
+    setMainMounted(false);
+    return undefined;
+  }, [phase]);
 
   useEffect(() => {
     audioRef.current = createWeddingAudioController();
@@ -167,32 +182,27 @@ function AppContent() {
         />
       ) : (
         <div className="relative min-h-dvh bg-royal-palace">
-          {/* Main Wedding Invitation Content (softly blurred during curtain welcome) */}
-          <div
-            className="transition-[filter,transform] duration-700 ease-out"
-            style={{
-              filter: phase === 'welcome' ? 'blur(10px)' : 'blur(0px)',
-              transform: phase === 'welcome' ? 'scale(0.99)' : 'scale(1)',
-            }}
-            aria-hidden={phase === 'welcome'}
-          >
-            <RoyalAtmosphere />
-            <SacredHeader />
-            <main>
-              <HeroSection
-                guest={guest}
-                onReplayWelcome={handleReplayWelcome}
-              />
-              <ScheduleSection />
-              <BlessingsSection
-                guest={guest}
-                onBeforeMediaRecord={handleBeforeMediaRecord}
-                onAfterMediaRecord={handleAfterMediaRecord}
-              />
-              <ScrollJourneyConnector label={t.schedule.connectors.toRsvp} />
-            </main>
-            <FooterRsvp guest={guest} />
-          </div>
+          {/* Main Wedding Invitation Content (mounted smoothly behind closed curtains without heavy full-page blur) */}
+          {mainMounted && (
+            <div aria-hidden={phase === 'welcome'}>
+              <RoyalAtmosphere />
+              <SacredHeader />
+              <main>
+                <HeroSection
+                  guest={guest}
+                  onReplayWelcome={handleReplayWelcome}
+                />
+                <ScheduleSection />
+                <BlessingsSection
+                  guest={guest}
+                  onBeforeMediaRecord={handleBeforeMediaRecord}
+                  onAfterMediaRecord={handleAfterMediaRecord}
+                />
+                <ScrollJourneyConnector label={t.schedule.connectors.toRsvp} />
+              </main>
+              <FooterRsvp guest={guest} />
+            </div>
+          )}
 
           {/* Theatrical Curtain Reveal + Namaste Video Welcome Overlay */}
           <AnimatePresence>

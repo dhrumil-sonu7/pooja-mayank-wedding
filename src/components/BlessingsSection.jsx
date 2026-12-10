@@ -344,7 +344,8 @@ export default function BlessingsSection({ guest, onBeforeMediaRecord, onAfterMe
                   y: cardY,
                   rotateX: cardRotateX,
                   opacity: cardOpacity,
-                  transformStyle: 'preserve-3d',
+                  transformPerspective: 1200,
+                  willChange: 'transform, opacity',
                 }
           }
           className="relative rounded-[30px] bg-[#FFFDF8] bg-card-silk royal-card-shadow overflow-hidden border border-[#C89B3C]/65"

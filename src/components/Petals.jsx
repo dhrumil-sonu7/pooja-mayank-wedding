@@ -115,6 +115,7 @@ export default function Petals({ active = true }) {
 
   return (
     <div
+      style={{ contain: 'layout style' }}
       className="pointer-events-none fixed inset-0 z-[60] overflow-hidden"
       aria-hidden="true"
       data-testid="petals-layer"
@@ -132,7 +133,7 @@ export default function Petals({ active = true }) {
           }}
         >
           <span
-            className="petal-sway-item block drop-shadow-[0_2px_6px_rgba(140,98,25,0.28)]"
+            className="petal-sway-item block"
             style={{
               animation: `petal-sway ${(p.dur / 3).toFixed(2)}s ease-in-out infinite alternate`,
               '--sway': `${p.sway}px`,

@@ -7,7 +7,7 @@ import groomNamastePng from '../../assets/images/groom_namaste.png';
 import { useLanguage } from '../context/LanguageContext';
 import { CornerOrnament, GoldDivider, MandalaSvg } from './MandalaDecor';
 
-const CANVAS_SIZE = 280;
+const CANVAS_SIZE = 224;
 
 /**
  * Plays an MP4 video onto a transparent <canvas> by flood-filling only the
@@ -16,6 +16,7 @@ const CANVAS_SIZE = 280;
 function TransparentNamasteVideo({ src, onFallback }) {
   const videoRef = useRef(null);
   const canvasRef = useRef(null);
+  const hasFrameRef = useRef(false);
   const [hasFrame, setHasFrame] = useState(false);
 
   useEffect(() => {
@@ -30,98 +31,122 @@ function TransparentNamasteVideo({ src, onFallback }) {
     }
 
     let rafId = 0;
+    let vfcId = 0;
     let active = true;
+    let lastProcessedAt = 0;
+    let lastVideoTime = -1;
 
     const total = CANVAS_SIZE * CANVAS_SIZE;
     const visited = new Uint8Array(total);
     const bgMask = new Uint8Array(total);
     const queue = new Int32Array(total);
 
-    const processFrame = () => {
+    const processCurrentFrame = () => {
       if (!active) return;
+      if (video.readyState < 2 || video.videoWidth <= 0) return;
 
-      if (video.readyState >= 2 && video.videoWidth > 0) {
-        ctx.clearRect(0, 0, CANVAS_SIZE, CANVAS_SIZE);
-        ctx.drawImage(video, 0, 0, CANVAS_SIZE, CANVAS_SIZE);
+      const vTime = video.currentTime;
+      if (vTime === lastVideoTime && hasFrameRef.current) return;
+      lastVideoTime = vTime;
 
-        const imgData = ctx.getImageData(0, 0, CANVAS_SIZE, CANVAS_SIZE);
-        const d = imgData.data;
+      ctx.clearRect(0, 0, CANVAS_SIZE, CANVAS_SIZE);
+      ctx.drawImage(video, 0, 0, CANVAS_SIZE, CANVAS_SIZE);
 
-        visited.fill(0);
-        bgMask.fill(0);
-        let head = 0;
-        let tail = 0;
+      const imgData = ctx.getImageData(0, 0, CANVAS_SIZE, CANVAS_SIZE);
+      const d = imgData.data;
 
-        const enqueue = (idx) => {
-          if (visited[idx] === 0) {
-            visited[idx] = 1;
-            queue[tail++] = idx;
-          }
-        };
+      visited.fill(0);
+      bgMask.fill(0);
+      let head = 0;
+      let tail = 0;
 
-        for (let x = 0; x < CANVAS_SIZE; x++) {
-          enqueue(x);
-          enqueue((CANVAS_SIZE - 1) * CANVAS_SIZE + x);
+      const enqueue = (idx) => {
+        if (visited[idx] === 0) {
+          visited[idx] = 1;
+          queue[tail++] = idx;
         }
-        for (let y = 0; y < CANVAS_SIZE; y++) {
-          enqueue(y * CANVAS_SIZE);
-          enqueue(y * CANVAS_SIZE + (CANVAS_SIZE - 1));
+      };
+
+      for (let x = 0; x < CANVAS_SIZE; x++) {
+        enqueue(x);
+        enqueue((CANVAS_SIZE - 1) * CANVAS_SIZE + x);
+      }
+      for (let y = 0; y < CANVAS_SIZE; y++) {
+        enqueue(y * CANVAS_SIZE);
+        enqueue(y * CANVAS_SIZE + (CANVAS_SIZE - 1));
+      }
+
+      while (head < tail) {
+        const idx = queue[head++];
+        const p = idx * 4;
+        const r = d[p];
+        const g = d[p + 1];
+        const b = d[p + 2];
+        const maxC = r > g ? (r > b ? r : b) : g > b ? g : b;
+        const minC = r < g ? (r < b ? r : b) : g < b ? g : b;
+
+        if (r >= 224 && g >= 224 && b >= 224 && maxC - minC < 30) {
+          bgMask[idx] = 1;
+          d[p + 3] = 0;
+
+          const x = idx % CANVAS_SIZE;
+          const y = (idx - x) / CANVAS_SIZE;
+          if (x > 0) enqueue(idx - 1);
+          if (x < CANVAS_SIZE - 1) enqueue(idx + 1);
+          if (y > 0) enqueue(idx - CANVAS_SIZE);
+          if (y < CANVAS_SIZE - 1) enqueue(idx + CANVAS_SIZE);
         }
+      }
 
-        while (head < tail) {
-          const idx = queue[head++];
-          const p = idx * 4;
-          const r = d[p];
-          const g = d[p + 1];
-          const b = d[p + 2];
-          const maxC = r > g ? (r > b ? r : b) : g > b ? g : b;
-          const minC = r < g ? (r < b ? r : b) : g < b ? g : b;
-
-          if (r >= 224 && g >= 224 && b >= 224 && maxC - minC < 30) {
-            bgMask[idx] = 1;
-            d[p + 3] = 0;
-
-            const x = idx % CANVAS_SIZE;
-            const y = (idx - x) / CANVAS_SIZE;
-            if (x > 0) enqueue(idx - 1);
-            if (x < CANVAS_SIZE - 1) enqueue(idx + 1);
-            if (y > 0) enqueue(idx - CANVAS_SIZE);
-            if (y < CANVAS_SIZE - 1) enqueue(idx + CANVAS_SIZE);
-          }
-        }
-
-        // Feather 1px fringe along the cutout edge
-        for (let y = 1; y < CANVAS_SIZE - 1; y++) {
-          const row = y * CANVAS_SIZE;
-          for (let x = 1; x < CANVAS_SIZE - 1; x++) {
-            const idx = row + x;
-            if (bgMask[idx] === 0) {
-              const p = idx * 4;
-              const r = d[p];
-              const g = d[p + 1];
-              const b = d[p + 2];
-              const maxC = r > g ? (r > b ? r : b) : g > b ? g : b;
-              const minC = r < g ? (r < b ? r : b) : g < b ? g : b;
-              if (r > 200 && g > 200 && b > 200 && maxC - minC < 32) {
-                if (
-                  bgMask[idx - 1] ||
-                  bgMask[idx + 1] ||
-                  bgMask[idx - CANVAS_SIZE] ||
-                  bgMask[idx + CANVAS_SIZE]
-                ) {
-                  const lum = (r + g + b) / 3;
-                  d[p + 3] = Math.max(0, Math.min(255, Math.round((245 - lum) * 4.5)));
-                }
+      // Feather 1px fringe along the cutout edge
+      for (let y = 1; y < CANVAS_SIZE - 1; y++) {
+        const row = y * CANVAS_SIZE;
+        for (let x = 1; x < CANVAS_SIZE - 1; x++) {
+          const idx = row + x;
+          if (bgMask[idx] === 0) {
+            const p = idx * 4;
+            const r = d[p];
+            const g = d[p + 1];
+            const b = d[p + 2];
+            const maxC = r > g ? (r > b ? r : b) : g > b ? g : b;
+            const minC = r < g ? (r < b ? r : b) : g < b ? g : b;
+            if (r > 200 && g > 200 && b > 200 && maxC - minC < 32) {
+              if (
+                bgMask[idx - 1] ||
+                bgMask[idx + 1] ||
+                bgMask[idx - CANVAS_SIZE] ||
+                bgMask[idx + CANVAS_SIZE]
+              ) {
+                const lum = (r + g + b) / 3;
+                d[p + 3] = Math.max(0, Math.min(255, Math.round((245 - lum) * 4.5)));
               }
             }
           }
         }
-
-        ctx.putImageData(imgData, 0, 0);
-        setHasFrame(true);
       }
 
-      rafId = requestAnimationFrame(processFrame);
+      ctx.putImageData(imgData, 0, 0);
+      if (!hasFrameRef.current) {
+        hasFrameRef.current = true;
+        setHasFrame(true);
+      }
+    };
+
+    const usesVfc = typeof video.requestVideoFrameCallback === 'function';
+
+    const onVideoFrame = () => {
+      if (!active) return;
+      processCurrentFrame();
+      vfcId = video.requestVideoFrameCallback(onVideoFrame);
+    };
+
+    const onRafTick = (now) => {
+      if (!active) return;
+      if (now - lastProcessedAt >= 42) {
+        lastProcessedAt = now;
+        processCurrentFrame();
+      }
+      rafId = requestAnimationFrame(onRafTick);
     };
 
     const startPlay = async () => {
@@ -133,11 +158,18 @@ function TransparentNamasteVideo({ src, onFallback }) {
     };
 
     startPlay();
-    rafId = requestAnimationFrame(processFrame);
+    if (usesVfc) {
+      vfcId = video.requestVideoFrameCallback(onVideoFrame);
+    } else {
+      rafId = requestAnimationFrame(onRafTick);
+    }
 
     return () => {
       active = false;
       cancelAnimationFrame(rafId);
+      if (usesVfc && typeof video.cancelVideoFrameCallback === 'function' && vfcId) {
+        video.cancelVideoFrameCallback(vfcId);
+      }
     };
   }, [onFallback]);
 
@@ -158,7 +190,7 @@ function TransparentNamasteVideo({ src, onFallback }) {
         ref={canvasRef}
         width={CANVAS_SIZE}
         height={CANVAS_SIZE}
-        className={`w-full h-full object-contain drop-shadow-[0_12px_20px_rgba(58,8,18,0.22)] transition-opacity duration-300 ${
+        className={`w-full h-full object-contain transition-opacity duration-300 ${
           hasFrame ? 'opacity-100' : 'opacity-0'
         }`}
       />
@@ -167,12 +199,14 @@ function TransparentNamasteVideo({ src, onFallback }) {
           <img
             src={brideNamastePng}
             alt="Bride Pooja welcoming with Namaste"
-            className="h-[92%] w-auto object-contain drop-shadow-[0_10px_18px_rgba(58,8,18,0.2)]"
+            decoding="async"
+            className="h-[92%] w-auto object-contain"
           />
           <img
             src={groomNamastePng}
             alt="Groom Mayank welcoming with Namaste"
-            className="h-[95%] w-auto object-contain drop-shadow-[0_10px_18px_rgba(58,8,18,0.2)]"
+            decoding="async"
+            className="h-[95%] w-auto object-contain"
           />
         </div>
       )}
@@ -187,10 +221,11 @@ export default function CurtainWelcomeOverlay({ guest, onComplete }) {
   const [videoFailed, setVideoFailed] = useState(false);
 
   useEffect(() => {
-    const partTimer = setTimeout(() => setCurtainsParted(true), 90);
+    // Allow closed full-screen curtains & background DOM mount to settle before parting smoothly at 60fps
+    const partTimer = setTimeout(() => setCurtainsParted(true), 240);
     const exitTimer = setTimeout(() => {
       setExiting(true);
-    }, 4500);
+    }, 4650);
 
     return () => {
       clearTimeout(partTimer);
@@ -202,7 +237,7 @@ export default function CurtainWelcomeOverlay({ guest, onComplete }) {
     if (!exiting) return;
     const doneTimer = setTimeout(() => {
       onComplete();
-    }, 700);
+    }, 680);
     return () => clearTimeout(doneTimer);
   }, [exiting, onComplete]);
 
@@ -217,16 +252,17 @@ export default function CurtainWelcomeOverlay({ guest, onComplete }) {
       aria-label="Personalized Wedding Welcome"
       initial={{ opacity: 1 }}
       animate={{ opacity: exiting ? 0 : 1 }}
-      transition={{ duration: 0.7, ease: 'easeInOut' }}
-      className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden"
+      transition={{ duration: 0.65, ease: 'easeInOut' }}
+      style={{ willChange: 'opacity', contain: 'layout style' }}
+      className="fixed top-0 left-0 right-0 bottom-0 h-dvh min-h-screen w-screen z-50 flex items-center justify-center overflow-hidden"
     >
-      {/* Blurred Translucent Backdrop over Main Invitation */}
+      {/* Translucent Royal Backdrop over Main Invitation */}
       <motion.div
         aria-hidden="true"
-        initial={{ opacity: 0.35 }}
+        initial={{ opacity: 0.45 }}
         animate={{ opacity: exiting ? 0 : 1 }}
-        transition={{ duration: 0.7 }}
-        className="absolute inset-0 bg-[#2A050D]/52 backdrop-blur-md"
+        transition={{ duration: 0.65 }}
+        className="absolute inset-0 bg-[#2A050D]/72 backdrop-blur-[4px]"
       />
 
       {/* Luminous Spotlight Mandala Halo behind Welcome Medallion */}
@@ -290,12 +326,14 @@ export default function CurtainWelcomeOverlay({ guest, onComplete }) {
                   <img
                     src={brideNamastePng}
                     alt="Bride Pooja welcoming with Namaste"
-                    className="h-[92%] w-auto object-contain drop-shadow-[0_10px_18px_rgba(58,8,18,0.2)]"
+                    decoding="async"
+                    className="h-[92%] w-auto object-contain"
                   />
                   <img
                     src={groomNamastePng}
                     alt="Groom Mayank welcoming with Namaste"
-                    className="h-[95%] w-auto object-contain drop-shadow-[0_10px_18px_rgba(58,8,18,0.2)]"
+                    decoding="async"
+                    className="h-[95%] w-auto object-contain"
                   />
                 </div>
               )}
@@ -355,7 +393,8 @@ export default function CurtainWelcomeOverlay({ guest, onComplete }) {
         initial={{ x: '0%' }}
         animate={{ x: curtainsParted ? '-103%' : '0%' }}
         transition={{ duration: 1.35, ease: [0.77, 0, 0.175, 1] }}
-        className="curtain-velvet-left pointer-events-none absolute inset-y-0 left-0 z-30 w-1/2 border-r-4 border-[#C89B3C]"
+        style={{ willChange: 'transform' }}
+        className="curtain-velvet-left pointer-events-none absolute top-0 bottom-0 left-0 z-30 h-full w-1/2 border-r-4 border-[#C89B3C]"
       >
         <div className="absolute inset-y-0 right-1.5 w-px bg-[#E8C97A]/55" />
         <div className="absolute inset-y-0 right-4 w-0.5 bg-[#C89B3C]/25" />
@@ -366,7 +405,8 @@ export default function CurtainWelcomeOverlay({ guest, onComplete }) {
         initial={{ x: '0%' }}
         animate={{ x: curtainsParted ? '103%' : '0%' }}
         transition={{ duration: 1.35, ease: [0.77, 0, 0.175, 1] }}
-        className="curtain-velvet-right pointer-events-none absolute inset-y-0 right-0 z-30 w-1/2 border-l-4 border-[#C89B3C]"
+        style={{ willChange: 'transform' }}
+        className="curtain-velvet-right pointer-events-none absolute top-0 bottom-0 right-0 z-30 h-full w-1/2 border-l-4 border-[#C89B3C]"
       >
         <div className="absolute inset-y-0 left-1.5 w-px bg-[#E8C97A]/55" />
         <div className="absolute inset-y-0 left-4 w-0.5 bg-[#C89B3C]/25" />
