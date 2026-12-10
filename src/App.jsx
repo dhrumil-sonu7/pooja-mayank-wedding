@@ -1,0 +1,201 @@
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { AnimatePresence, MotionConfig } from 'motion/react';
+import { lookupGuest, normalizeCode } from './data/guests';
+import GuestGate from './components/GuestGate';
+import CurtainWelcomeOverlay from './components/CurtainWelcomeOverlay';
+import SacredHeader from './components/SacredHeader';
+import HeroSection from './components/HeroSection';
+import ScheduleSection from './components/ScheduleSection';
+import BlessingsSection from './components/BlessingsSection';
+import FooterRsvp from './components/FooterRsvp';
+import HostBlessingsVault from './components/HostBlessingsVault';
+import { RoyalAtmosphere, ScrollJourneyConnector } from './components/MandalaDecor';
+import Petals from './components/Petals';
+import MusicToggle from './components/MusicToggle';
+import { createWeddingAudioController } from './utils/shehnaiAudio';
+import { LanguageProvider, useLanguage } from './context/LanguageContext';
+
+function resolveInitialState() {
+  if (typeof window === 'undefined') {
+    return { guest: null, phase: 'gate', initialCode: '', initialError: '', isHostVault: false };
+  }
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('host') === 'blessings') {
+    return { guest: null, phase: 'host', initialCode: '', initialError: '', isHostVault: true };
+  }
+  const rawCode = params.get('code');
+  if (!rawCode) {
+    return { guest: null, phase: 'gate', initialCode: '', initialError: '', isHostVault: false };
+  }
+
+  const normalized = normalizeCode(rawCode);
+  const matched = lookupGuest(normalized);
+  if (matched) {
+    return {
+      guest: matched,
+      phase: 'welcome',
+      initialCode: normalized,
+      initialError: '',
+      isHostVault: false,
+    };
+  }
+
+  return {
+    guest: null,
+    phase: 'gate',
+    initialCode: normalized,
+    initialError: `Invite code "${normalized}" was not recognized. Please enter a valid lowercase code.`,
+    isHostVault: false,
+  };
+}
+
+function AppContent() {
+  const { t } = useLanguage();
+  const [initial] = useState(resolveInitialState);
+  const [guest, setGuest] = useState(initial.guest);
+  const [phase, setPhase] = useState(initial.phase); // 'gate' | 'welcome' | 'main' | 'host'
+  const [welcomeKey, setWelcomeKey] = useState(0);
+  const [musicPlaying, setMusicPlaying] = useState(false);
+  const wasPlayingBeforeRecordRef = useRef(false);
+  const audioRef = useRef(null);
+
+  useEffect(() => {
+    audioRef.current = createWeddingAudioController();
+    return () => {
+      audioRef.current?.destroy();
+    };
+  }, []);
+
+  const toggleMusic = useCallback(async () => {
+    if (!audioRef.current) return;
+    if (musicPlaying) {
+      audioRef.current.pause();
+      setMusicPlaying(false);
+    } else {
+      const ok = await audioRef.current.play();
+      if (ok) setMusicPlaying(true);
+    }
+  }, [musicPlaying]);
+
+  useEffect(() => {
+    if (phase === 'welcome') {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [phase]);
+
+  const handleUnlock = useCallback(async (unlockedGuest) => {
+    setGuest(unlockedGuest);
+    setWelcomeKey((k) => k + 1);
+    setPhase('welcome');
+    if (audioRef.current) {
+      const ok = await audioRef.current.play();
+      if (ok) setMusicPlaying(true);
+    }
+    if (typeof window !== 'undefined') {
+      const url = new URL(window.location.href);
+      url.searchParams.set('code', unlockedGuest.code);
+      window.history.replaceState({}, '', url.toString());
+    }
+  }, []);
+
+  const handleWelcomeComplete = useCallback(() => {
+    setPhase('main');
+  }, []);
+
+  const handleReplayWelcome = useCallback(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setWelcomeKey((k) => k + 1);
+    setPhase('welcome');
+  }, []);
+
+  const handleBeforeMediaRecord = useCallback(() => {
+    wasPlayingBeforeRecordRef.current = musicPlaying;
+    if (musicPlaying && audioRef.current) {
+      audioRef.current.pause();
+      setMusicPlaying(false);
+    }
+  }, [musicPlaying]);
+
+  const handleAfterMediaRecord = useCallback(async () => {
+    if (wasPlayingBeforeRecordRef.current && audioRef.current) {
+      const ok = await audioRef.current.play();
+      if (ok) setMusicPlaying(true);
+    }
+  }, []);
+
+  if (initial.isHostVault) {
+    return (
+      <MotionConfig reducedMotion="user">
+        <HostBlessingsVault />
+      </MotionConfig>
+    );
+  }
+
+  return (
+    <MotionConfig reducedMotion="user">
+      <Petals active />
+      {phase === 'gate' || !guest ? (
+        <GuestGate
+          initialCode={initial.initialCode}
+          initialError={initial.initialError}
+          onUnlock={handleUnlock}
+        />
+      ) : (
+        <div className="relative min-h-dvh bg-royal-palace">
+          {/* Main Wedding Invitation Content (softly blurred during curtain welcome) */}
+          <div
+            className="transition-[filter,transform] duration-700 ease-out"
+            style={{
+              filter: phase === 'welcome' ? 'blur(10px)' : 'blur(0px)',
+              transform: phase === 'welcome' ? 'scale(0.99)' : 'scale(1)',
+            }}
+            aria-hidden={phase === 'welcome'}
+          >
+            <RoyalAtmosphere />
+            <SacredHeader />
+            <main>
+              <HeroSection
+                guest={guest}
+                onReplayWelcome={handleReplayWelcome}
+              />
+              <ScheduleSection />
+              <BlessingsSection
+                guest={guest}
+                onBeforeMediaRecord={handleBeforeMediaRecord}
+                onAfterMediaRecord={handleAfterMediaRecord}
+              />
+              <ScrollJourneyConnector label={t.schedule.connectors.toRsvp} />
+            </main>
+            <FooterRsvp guest={guest} />
+          </div>
+
+          {/* Theatrical Curtain Reveal + Namaste Video Welcome Overlay */}
+          <AnimatePresence>
+            {phase === 'welcome' && (
+              <CurtainWelcomeOverlay
+                key={welcomeKey}
+                guest={guest}
+                onComplete={handleWelcomeComplete}
+              />
+            )}
+          </AnimatePresence>
+
+          <MusicToggle playing={musicPlaying} onToggle={toggleMusic} />
+        </div>
+      )}
+    </MotionConfig>
+  );
+}
+
+export default function App() {
+  return (
+    <LanguageProvider>
+      <AppContent />
+    </LanguageProvider>
+  );
+}

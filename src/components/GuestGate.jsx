@@ -1,0 +1,206 @@
+import React, { useState } from 'react';
+import { motion } from 'motion/react';
+import { KeyRound, Sparkles, AlertCircle } from 'lucide-react';
+import sathiyaIcon from '../../assets/icons/sathiya.svg';
+import { lookupGuest, normalizeCode } from '../data/guests';
+import { useLanguage } from '../context/LanguageContext';
+import LanguageSwitcher from './LanguageSwitcher';
+import { CornerOrnament, FloralToran, GoldDivider, MandalaSvg } from './MandalaDecor';
+
+export default function GuestGate({ initialCode = '', initialError = '', onUnlock }) {
+  const { lang, t } = useLanguage();
+  const [code, setCode] = useState(() => normalizeCode(initialCode));
+  const [error, setError] = useState(initialError);
+  const [shakeKey, setShakeKey] = useState(0);
+
+  const handleInputChange = (e) => {
+    const normalized = normalizeCode(e.target.value);
+    setCode(normalized);
+    if (error) setError('');
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    const cleaned = normalizeCode(code);
+    setCode(cleaned);
+
+    if (!cleaned) {
+      setError(t.gate.emptyError);
+      setShakeKey((k) => k + 1);
+      return;
+    }
+
+    const guest = lookupGuest(cleaned);
+    if (!guest) {
+      setError(t.gate.notFoundError);
+      setShakeKey((k) => k + 1);
+      return;
+    }
+
+    onUnlock(guest);
+  };
+
+  return (
+    <div className="relative min-h-dvh w-full overflow-hidden bg-gradient-to-b from-[#26040B] via-[#4A0D18] to-[#23040A] flex flex-col items-center justify-center px-4 py-12">
+      {/* Top Festive Toran across screen */}
+      <div className="pointer-events-none absolute top-0 inset-x-0 z-10 opacity-90">
+        <FloralToran />
+      </div>
+
+      {/* Prominent Top Language Switcher (Default: English, Optional: Gujarati / Hindi) */}
+      <motion.div
+        initial={{ opacity: 0, y: -10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.55 }}
+        className="relative z-20 mt-4 mb-5"
+      >
+        <LanguageSwitcher variant="dark" layoutKey="langPillGate" />
+      </motion.div>
+
+      {/* Dual Counter-Rotating Sacred Mandala Halos */}
+      <motion.div
+        aria-hidden="true"
+        animate={{ rotate: 360 }}
+        transition={{ duration: 100, repeat: Infinity, ease: 'linear' }}
+        className="pointer-events-none absolute w-[560px] h-[560px] sm:w-[820px] sm:h-[820px] text-[#E8C97A]/14"
+      >
+        <MandalaSvg className="w-full h-full" />
+      </motion.div>
+
+      <motion.div
+        aria-hidden="true"
+        animate={{ rotate: -360 }}
+        transition={{ duration: 140, repeat: Infinity, ease: 'linear' }}
+        className="pointer-events-none absolute w-[380px] h-[380px] sm:w-[540px] sm:h-[540px] text-[#C89B3C]/16"
+      >
+        <MandalaSvg className="w-full h-full" />
+      </motion.div>
+
+      {/* Ambient Warm Radial Diya Glow */}
+      <motion.div
+        aria-hidden="true"
+        animate={{ opacity: [0.65, 1, 0.65], scale: [0.97, 1.03, 0.97] }}
+        transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(232,201,122,0.22)_0%,transparent_60%)]"
+      />
+
+      {/* Invitation Gate Card */}
+      <motion.div
+        initial={{ opacity: 0, y: 28, scale: 0.95 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+        className="relative z-10 w-full max-w-md"
+      >
+        <div className="relative rounded-[28px] bg-[#FAF3E4] p-6 sm:p-9 text-center shadow-[0_32px_90px_rgba(0,0,0,0.65)] border border-[#C89B3C]/65 overflow-hidden">
+          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(200,155,60,0.14),transparent_55%)]" />
+          <div className="pointer-events-none absolute inset-2.5 rounded-[20px] border border-[#C89B3C]/40" />
+
+          <CornerOrnament className="pointer-events-none absolute top-3.5 left-3.5 w-8 h-8 text-[#C89B3C]" />
+          <CornerOrnament className="pointer-events-none absolute top-3.5 right-3.5 w-8 h-8 text-[#C89B3C]" flipX />
+          <CornerOrnament className="pointer-events-none absolute bottom-3.5 left-3.5 w-8 h-8 text-[#C89B3C]" flipY />
+          <CornerOrnament className="pointer-events-none absolute bottom-3.5 right-3.5 w-8 h-8 text-[#C89B3C]" flipX flipY />
+
+          <div className="relative z-10 flex flex-col items-center">
+            <motion.img
+              src={sathiyaIcon}
+              alt="Sacred Sathiya"
+              initial={{ scale: 0.8, rotate: -12 }}
+              animate={{ scale: 1, rotate: 0 }}
+              transition={{ duration: 0.7, ease: 'easeOut' }}
+              className="w-13 h-13 mb-2 drop-shadow-sm"
+            />
+            <p className="font-serif-royal text-xs sm:text-sm tracking-[0.2em] uppercase text-[#7A162A] font-semibold">
+              {t.gate.mantra}
+            </p>
+
+            <GoldDivider className="my-4" />
+
+            <p className="font-serif-royal italic text-sm sm:text-base text-[#6B474B]">
+              {t.gate.invitedPrefix}
+            </p>
+            <h1
+              className={`gold-shimmer-text mt-1 leading-tight py-1 ${
+                lang === 'en'
+                  ? 'font-script text-5xl sm:text-6xl'
+                  : 'font-serif-royal text-4xl sm:text-5xl font-bold'
+              }`}
+            >
+              {t.gate.coupleNames}
+            </h1>
+            <p className="mt-1 text-xs sm:text-sm font-medium tracking-[0.14em] uppercase text-[#9E7322]">
+              {t.gate.datePlace}
+            </p>
+
+            <form onSubmit={handleSubmit} className="w-full mt-7 space-y-4" noValidate>
+              <div className="text-left">
+                <label
+                  htmlFor="invite-code-input"
+                  className="block text-xs font-semibold uppercase tracking-[0.12em] text-[#5C1020] mb-2 text-center"
+                >
+                  {t.gate.inputLabel}
+                </label>
+
+                <motion.div
+                  key={shakeKey}
+                  animate={shakeKey > 0 ? { x: [0, -8, 8, -5, 5, 0] } : {}}
+                  transition={{ duration: 0.35 }}
+                  className="relative"
+                >
+                  <KeyRound
+                    className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9E7322]"
+                    aria-hidden="true"
+                  />
+                  <input
+                    id="invite-code-input"
+                    name="inviteCode"
+                    type="text"
+                    inputMode="text"
+                    enterKeyHint="go"
+                    autoCapitalize="off"
+                    autoCorrect="off"
+                    spellCheck={false}
+                    autoComplete="off"
+                    style={{ textTransform: 'none' }}
+                    value={code}
+                    onChange={handleInputChange}
+                    placeholder={t.gate.placeholder}
+                    aria-invalid={Boolean(error)}
+                    aria-describedby={error ? 'invite-code-error' : 'invite-code-hint'}
+                    className="w-full rounded-xl border border-[#C89B3C]/70 bg-[#FFFDF8] pl-10 pr-4 py-3.5 text-base font-medium text-[#2D1418] placeholder:text-[#9E7E7A] focus:outline-none focus:ring-2 focus:ring-[#C89B3C] focus:border-[#7A162A] transition-shadow shadow-inner"
+                  />
+                </motion.div>
+
+                <p id="invite-code-hint" className="mt-2 text-[11px] text-[#6B474B] text-center">
+                  {t.gate.hint}
+                </p>
+
+                {error && (
+                  <motion.div
+                    id="invite-code-error"
+                    role="alert"
+                    initial={{ opacity: 0, y: -4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="mt-3 flex items-start gap-2 rounded-lg border border-[#7A162A]/30 bg-[#7A162A]/8 px-3 py-2 text-left text-xs text-[#7A162A]"
+                  >
+                    <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+                    <span>{error}</span>
+                  </motion.div>
+                )}
+              </div>
+
+              <motion.button
+                type="submit"
+                whileHover={{ y: -2, boxShadow: '0 14px 30px rgba(92,16,32,0.42)' }}
+                whileTap={{ scale: 0.98 }}
+                className="w-full cursor-pointer inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#5C1020] via-[#7A162A] to-[#5C1020] px-6 py-3.5 text-sm font-semibold tracking-wider uppercase text-[#FAF4E8] shadow-[0_10px_24px_rgba(92,16,32,0.35)] border border-[#E8C97A]/60 hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B3C] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF4E8] transition-all"
+              >
+                <Sparkles className="w-4 h-4 text-[#E8C97A]" aria-hidden="true" />
+                <span>{t.gate.unlockBtn}</span>
+              </motion.button>
+            </form>
+          </div>
+        </div>
+      </motion.div>
+    </div>
+  );
+}

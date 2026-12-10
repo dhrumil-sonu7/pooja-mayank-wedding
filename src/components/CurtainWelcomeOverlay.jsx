@@ -1,0 +1,376 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { motion } from 'motion/react';
+import { ArrowRight, Sparkles } from 'lucide-react';
+import coupleNamasteVideo from '../../assets/videos/bride&groom_namaste.mp4';
+import brideNamastePng from '../../assets/images/bride_namaste.png';
+import groomNamastePng from '../../assets/images/groom_namaste.png';
+import { useLanguage } from '../context/LanguageContext';
+import { CornerOrnament, GoldDivider, MandalaSvg } from './MandalaDecor';
+
+const CANVAS_SIZE = 280;
+
+/**
+ * Plays an MP4 video onto a transparent <canvas> by flood-filling only the
+ * exterior white background from the 4 edges, preserving white clothing inside outlines.
+ */
+function TransparentNamasteVideo({ src, onFallback }) {
+  const videoRef = useRef(null);
+  const canvasRef = useRef(null);
+  const [hasFrame, setHasFrame] = useState(false);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    const canvas = canvasRef.current;
+    if (!video || !canvas) return;
+
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    if (!ctx) {
+      onFallback();
+      return;
+    }
+
+    let rafId = 0;
+    let active = true;
+
+    const total = CANVAS_SIZE * CANVAS_SIZE;
+    const visited = new Uint8Array(total);
+    const bgMask = new Uint8Array(total);
+    const queue = new Int32Array(total);
+
+    const processFrame = () => {
+      if (!active) return;
+
+      if (video.readyState >= 2 && video.videoWidth > 0) {
+        ctx.clearRect(0, 0, CANVAS_SIZE, CANVAS_SIZE);
+        ctx.drawImage(video, 0, 0, CANVAS_SIZE, CANVAS_SIZE);
+
+        const imgData = ctx.getImageData(0, 0, CANVAS_SIZE, CANVAS_SIZE);
+        const d = imgData.data;
+
+        visited.fill(0);
+        bgMask.fill(0);
+        let head = 0;
+        let tail = 0;
+
+        const enqueue = (idx) => {
+          if (visited[idx] === 0) {
+            visited[idx] = 1;
+            queue[tail++] = idx;
+          }
+        };
+
+        for (let x = 0; x < CANVAS_SIZE; x++) {
+          enqueue(x);
+          enqueue((CANVAS_SIZE - 1) * CANVAS_SIZE + x);
+        }
+        for (let y = 0; y < CANVAS_SIZE; y++) {
+          enqueue(y * CANVAS_SIZE);
+          enqueue(y * CANVAS_SIZE + (CANVAS_SIZE - 1));
+        }
+
+        while (head < tail) {
+          const idx = queue[head++];
+          const p = idx * 4;
+          const r = d[p];
+          const g = d[p + 1];
+          const b = d[p + 2];
+          const maxC = r > g ? (r > b ? r : b) : g > b ? g : b;
+          const minC = r < g ? (r < b ? r : b) : g < b ? g : b;
+
+          if (r >= 224 && g >= 224 && b >= 224 && maxC - minC < 30) {
+            bgMask[idx] = 1;
+            d[p + 3] = 0;
+
+            const x = idx % CANVAS_SIZE;
+            const y = (idx - x) / CANVAS_SIZE;
+            if (x > 0) enqueue(idx - 1);
+            if (x < CANVAS_SIZE - 1) enqueue(idx + 1);
+            if (y > 0) enqueue(idx - CANVAS_SIZE);
+            if (y < CANVAS_SIZE - 1) enqueue(idx + CANVAS_SIZE);
+          }
+        }
+
+        // Feather 1px fringe along the cutout edge
+        for (let y = 1; y < CANVAS_SIZE - 1; y++) {
+          const row = y * CANVAS_SIZE;
+          for (let x = 1; x < CANVAS_SIZE - 1; x++) {
+            const idx = row + x;
+            if (bgMask[idx] === 0) {
+              const p = idx * 4;
+              const r = d[p];
+              const g = d[p + 1];
+              const b = d[p + 2];
+              const maxC = r > g ? (r > b ? r : b) : g > b ? g : b;
+              const minC = r < g ? (r < b ? r : b) : g < b ? g : b;
+              if (r > 200 && g > 200 && b > 200 && maxC - minC < 32) {
+                if (
+                  bgMask[idx - 1] ||
+                  bgMask[idx + 1] ||
+                  bgMask[idx - CANVAS_SIZE] ||
+                  bgMask[idx + CANVAS_SIZE]
+                ) {
+                  const lum = (r + g + b) / 3;
+                  d[p + 3] = Math.max(0, Math.min(255, Math.round((245 - lum) * 4.5)));
+                }
+              }
+            }
+          }
+        }
+
+        ctx.putImageData(imgData, 0, 0);
+        setHasFrame(true);
+      }
+
+      rafId = requestAnimationFrame(processFrame);
+    };
+
+    const startPlay = async () => {
+      try {
+        await video.play();
+      } catch {
+        onFallback();
+      }
+    };
+
+    startPlay();
+    rafId = requestAnimationFrame(processFrame);
+
+    return () => {
+      active = false;
+      cancelAnimationFrame(rafId);
+    };
+  }, [onFallback]);
+
+  return (
+    <>
+      <video
+        ref={videoRef}
+        src={src}
+        muted
+        playsInline
+        autoPlay
+        loop
+        preload="auto"
+        onError={onFallback}
+        className="pointer-events-none absolute w-px h-px opacity-0"
+      />
+      <canvas
+        ref={canvasRef}
+        width={CANVAS_SIZE}
+        height={CANVAS_SIZE}
+        className={`w-full h-full object-contain drop-shadow-[0_12px_20px_rgba(58,8,18,0.22)] transition-opacity duration-300 ${
+          hasFrame ? 'opacity-100' : 'opacity-0'
+        }`}
+      />
+      {!hasFrame && (
+        <div className="absolute inset-0 flex items-end justify-center gap-3 px-2 pt-2">
+          <img
+            src={brideNamastePng}
+            alt="Bride Pooja welcoming with Namaste"
+            className="h-[92%] w-auto object-contain drop-shadow-[0_10px_18px_rgba(58,8,18,0.2)]"
+          />
+          <img
+            src={groomNamastePng}
+            alt="Groom Mayank welcoming with Namaste"
+            className="h-[95%] w-auto object-contain drop-shadow-[0_10px_18px_rgba(58,8,18,0.2)]"
+          />
+        </div>
+      )}
+    </>
+  );
+}
+
+export default function CurtainWelcomeOverlay({ guest, onComplete }) {
+  const { t } = useLanguage();
+  const [curtainsParted, setCurtainsParted] = useState(false);
+  const [exiting, setExiting] = useState(false);
+  const [videoFailed, setVideoFailed] = useState(false);
+
+  useEffect(() => {
+    const partTimer = setTimeout(() => setCurtainsParted(true), 90);
+    const exitTimer = setTimeout(() => {
+      setExiting(true);
+    }, 4500);
+
+    return () => {
+      clearTimeout(partTimer);
+      clearTimeout(exitTimer);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!exiting) return;
+    const doneTimer = setTimeout(() => {
+      onComplete();
+    }, 700);
+    return () => clearTimeout(doneTimer);
+  }, [exiting, onComplete]);
+
+  const handleSkip = () => {
+    if (!exiting) setExiting(true);
+  };
+
+  return (
+    <motion.div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Personalized Wedding Welcome"
+      initial={{ opacity: 1 }}
+      animate={{ opacity: exiting ? 0 : 1 }}
+      transition={{ duration: 0.7, ease: 'easeInOut' }}
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden"
+    >
+      {/* Blurred Translucent Backdrop over Main Invitation */}
+      <motion.div
+        aria-hidden="true"
+        initial={{ opacity: 0.35 }}
+        animate={{ opacity: exiting ? 0 : 1 }}
+        transition={{ duration: 0.7 }}
+        className="absolute inset-0 bg-[#2A050D]/52 backdrop-blur-md"
+      />
+
+      {/* Luminous Spotlight Mandala Halo behind Welcome Medallion */}
+      <motion.div
+        aria-hidden="true"
+        initial={{ opacity: 0, scale: 0.7, rotate: 0 }}
+        animate={
+          exiting
+            ? { opacity: 0, scale: 0.85 }
+            : { opacity: curtainsParted ? 1 : 0, scale: curtainsParted ? 1.05 : 0.75, rotate: 45 }
+        }
+        transition={{ duration: 1.8, ease: 'easeOut' }}
+        className="pointer-events-none absolute w-[480px] h-[480px] sm:w-[660px] sm:h-[660px] text-[#E8C97A]/28"
+      >
+        <MandalaSvg className="w-full h-full" />
+      </motion.div>
+
+      {/* Step 2 & 3: Foreground Bride & Groom Namaste (Transparent Background) + Personalized Greeting */}
+      <motion.div
+        initial={{ opacity: 0, scale: 0.84, y: 26 }}
+        animate={
+          exiting
+            ? { opacity: 0, scale: 0.92, y: -14 }
+            : { opacity: curtainsParted ? 1 : 0, scale: curtainsParted ? 1 : 0.88, y: 0 }
+        }
+        transition={{ duration: 0.85, delay: exiting ? 0 : 0.38, ease: [0.22, 1, 0.36, 1] }}
+        className="relative z-20 mx-4 w-full max-w-md rounded-[28px] bg-[#FAF2E2]/95 bg-card-silk px-6 py-7 sm:px-8 sm:py-8 text-center shadow-[0_32px_95px_rgba(0,0,0,0.58)] border border-[#C89B3C]/70"
+      >
+        <div className="pointer-events-none absolute inset-2.5 rounded-[20px] border border-[#C89B3C]/40" />
+        <CornerOrnament className="pointer-events-none absolute top-3.5 left-3.5 w-7 h-7 text-[#C89B3C]" />
+        <CornerOrnament className="pointer-events-none absolute top-3.5 right-3.5 w-7 h-7 text-[#C89B3C]" flipX />
+        <CornerOrnament className="pointer-events-none absolute bottom-3.5 left-3.5 w-7 h-7 text-[#C89B3C]" flipY />
+        <CornerOrnament className="pointer-events-none absolute bottom-3.5 right-3.5 w-7 h-7 text-[#C89B3C]" flipX flipY />
+
+        <div className="relative z-10 flex flex-col items-center">
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-[#5C1020]/10 border border-[#C89B3C]/40 px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#7A162A]">
+            <Sparkles className="w-3.5 h-3.5 text-[#C89B3C]" aria-hidden="true" />
+            <span>{t.welcome.badge}</span>
+          </div>
+
+          {/* Transparent Background Namaste Stage (NO white box!) */}
+          <div className="mt-4 relative w-64 h-64 sm:w-72 sm:h-72 flex items-center justify-center">
+            {/* Soft golden mandala halo behind the couple */}
+            <motion.div
+              aria-hidden="true"
+              animate={{ rotate: 360 }}
+              transition={{ duration: 40, repeat: Infinity, ease: 'linear' }}
+              className="pointer-events-none absolute inset-2 text-[#C89B3C]/35"
+            >
+              <MandalaSvg className="w-full h-full" />
+            </motion.div>
+
+            <div className="relative z-10 w-full h-full flex items-center justify-center">
+              {!videoFailed ? (
+                <TransparentNamasteVideo
+                  src={coupleNamasteVideo}
+                  onFallback={() => setVideoFailed(true)}
+                />
+              ) : (
+                <div className="flex items-end justify-center gap-3 w-full h-full px-2 pt-2">
+                  <img
+                    src={brideNamastePng}
+                    alt="Bride Pooja welcoming with Namaste"
+                    className="h-[92%] w-auto object-contain drop-shadow-[0_10px_18px_rgba(58,8,18,0.2)]"
+                  />
+                  <img
+                    src={groomNamastePng}
+                    alt="Groom Mayank welcoming with Namaste"
+                    className="h-[95%] w-auto object-contain drop-shadow-[0_10px_18px_rgba(58,8,18,0.2)]"
+                  />
+                </div>
+              )}
+            </div>
+          </div>
+
+          <GoldDivider className="my-3" />
+
+          <motion.p
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.65, delay: 0.8 }}
+            className="font-serif-royal text-2xl sm:text-[26px] font-semibold text-[#4A0D18] leading-snug"
+          >
+            {t.welcome.greetingFor(guest)}
+          </motion.p>
+
+          <p className="mt-1.5 text-xs sm:text-sm text-[#6B474B]">
+            {t.welcome.subtitlePrefix}{' '}
+            <span className="font-semibold text-[#5C1020]">{t.welcome.coupleShort}</span>
+          </p>
+
+          {/* Progress shimmer bar */}
+          <div className="mt-5 w-full max-w-[220px] h-1 rounded-full bg-[#C89B3C]/20 overflow-hidden">
+            <motion.div
+              initial={{ scaleX: 0 }}
+              animate={{ scaleX: 1 }}
+              transition={{ duration: 4.3, ease: 'linear' }}
+              style={{ transformOrigin: 'left' }}
+              className="h-full w-full bg-gradient-to-r from-[#9E7322] via-[#E8C97A] to-[#7A162A]"
+            />
+          </div>
+
+          <button
+            type="button"
+            onClick={handleSkip}
+            className="mt-4 cursor-pointer inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#7A162A] hover:text-[#4A0D18] focus:outline-none focus-visible:underline"
+          >
+            <span>{t.welcome.enterBtn}</span>
+            <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+          </button>
+        </div>
+      </motion.div>
+
+      {/* Royal Top Valance / Pelmet */}
+      <motion.div
+        aria-hidden="true"
+        initial={{ y: 0, opacity: 1 }}
+        animate={{ y: exiting ? -40 : 0, opacity: exiting ? 0 : 1 }}
+        transition={{ duration: 0.6 }}
+        className="pointer-events-none absolute top-0 inset-x-0 z-40 h-5 sm:h-7 bg-gradient-to-b from-[#2A040B] to-[#5C1020] border-b-2 border-[#E8C97A] shadow-lg"
+      />
+
+      {/* Step 1: Theatrical Left & Right Royal Maroon Velvet Curtains */}
+      <motion.div
+        aria-hidden="true"
+        initial={{ x: '0%' }}
+        animate={{ x: curtainsParted ? '-103%' : '0%' }}
+        transition={{ duration: 1.35, ease: [0.77, 0, 0.175, 1] }}
+        className="curtain-velvet-left pointer-events-none absolute inset-y-0 left-0 z-30 w-1/2 border-r-4 border-[#C89B3C]"
+      >
+        <div className="absolute inset-y-0 right-1.5 w-px bg-[#E8C97A]/55" />
+        <div className="absolute inset-y-0 right-4 w-0.5 bg-[#C89B3C]/25" />
+      </motion.div>
+
+      <motion.div
+        aria-hidden="true"
+        initial={{ x: '0%' }}
+        animate={{ x: curtainsParted ? '103%' : '0%' }}
+        transition={{ duration: 1.35, ease: [0.77, 0, 0.175, 1] }}
+        className="curtain-velvet-right pointer-events-none absolute inset-y-0 right-0 z-30 w-1/2 border-l-4 border-[#C89B3C]"
+      >
+        <div className="absolute inset-y-0 left-1.5 w-px bg-[#E8C97A]/55" />
+        <div className="absolute inset-y-0 left-4 w-0.5 bg-[#C89B3C]/25" />
+      </motion.div>
+    </motion.div>
+  );
+}
