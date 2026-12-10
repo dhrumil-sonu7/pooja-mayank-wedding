@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { motion } from 'motion/react';
 import { KeyRound, Sparkles, AlertCircle } from 'lucide-react';
 import sathiyaIcon from '../../assets/icons/sathiya.svg';
+import mandalaGoldClean from '../../assets/images/mandala-gold-clean.png';
 import { lookupGuest, normalizeCode } from '../data/guests';
 import { useLanguage } from '../context/LanguageContext';
 import LanguageSwitcher from './LanguageSwitcher';
@@ -57,32 +58,56 @@ export default function GuestGate({ initialCode = '', initialError = '', onUnloc
         <LanguageSwitcher variant="dark" layoutKey="langPillGate" />
       </motion.div>
 
-      {/* Dual Counter-Rotating Sacred Mandala Halos */}
-      <motion.div
+      {/* Background-Only Glowing Mandala & Diya Aura Layer */}
+      <div
         aria-hidden="true"
-        animate={{ rotate: 360 }}
-        transition={{ duration: 100, repeat: Infinity, ease: 'linear' }}
-        className="pointer-events-none absolute w-[560px] h-[560px] sm:w-[820px] sm:h-[820px] text-[#E8C97A]/14"
+        className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center overflow-hidden"
       >
-        <MandalaSvg className="w-full h-full" />
-      </motion.div>
+        {/* Warm Golden Radial Backlight Glow Behind Mandala */}
+        <motion.div
+          animate={{ opacity: [0.55, 0.95, 0.55], scale: [0.95, 1.06, 0.95] }}
+          transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
+          className="absolute w-[680px] h-[680px] sm:w-[980px] sm:h-[980px] rounded-full bg-[radial-gradient(circle_at_center,rgba(244,216,138,0.34)_0%,rgba(200,155,60,0.16)_38%,transparent_68%)] blur-xl"
+        />
 
-      <motion.div
-        aria-hidden="true"
-        animate={{ rotate: -360 }}
-        transition={{ duration: 140, repeat: Infinity, ease: 'linear' }}
-        className="pointer-events-none absolute w-[380px] h-[380px] sm:w-[540px] sm:h-[540px] text-[#C89B3C]/16"
-      >
-        <MandalaSvg className="w-full h-full" />
-      </motion.div>
+        {/* Outer Glowing Ornate Gold Mandala Halo */}
+        <motion.div
+          animate={{
+            rotate: 360,
+            opacity: [0.22, 0.42, 0.22],
+            scale: [0.985, 1.02, 0.985],
+          }}
+          transition={{
+            rotate: { duration: 110, repeat: Infinity, ease: 'linear' },
+            opacity: { duration: 4.5, repeat: Infinity, ease: 'easeInOut' },
+            scale: { duration: 4.5, repeat: Infinity, ease: 'easeInOut' },
+          }}
+          style={{ filter: 'drop-shadow(0 0 22px rgba(244, 216, 138, 0.55))' }}
+          className="absolute w-[620px] h-[620px] sm:w-[900px] sm:h-[900px]"
+        >
+          <img
+            src={mandalaGoldClean}
+            alt=""
+            className="w-full h-full object-contain opacity-85 select-none"
+          />
+        </motion.div>
 
-      {/* Ambient Warm Radial Diya Glow */}
-      <motion.div
-        aria-hidden="true"
-        animate={{ opacity: [0.65, 1, 0.65], scale: [0.97, 1.03, 0.97] }}
-        transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(232,201,122,0.22)_0%,transparent_60%)]"
-      />
+        {/* Secondary Counter-Rotating Glowing Mandala Filigree */}
+        <motion.div
+          animate={{
+            rotate: -360,
+            opacity: [0.24, 0.45, 0.24],
+          }}
+          transition={{
+            rotate: { duration: 140, repeat: Infinity, ease: 'linear' },
+            opacity: { duration: 5.5, repeat: Infinity, ease: 'easeInOut' },
+          }}
+          style={{ filter: 'drop-shadow(0 0 14px rgba(232, 201, 122, 0.65))' }}
+          className="absolute w-[520px] h-[520px] sm:w-[740px] sm:h-[740px] text-[#F4D88A]"
+        >
+          <MandalaSvg className="w-full h-full" />
+        </motion.div>
+      </div>
 
       {/* Invitation Gate Card */}
       <motion.div
@@ -123,30 +148,27 @@ export default function GuestGate({ initialCode = '', initialError = '', onUnloc
               className="mt-2 flex flex-wrap items-center justify-center gap-x-3.5 sm:gap-x-5 gap-y-1 px-2 py-1"
             >
               <span
-                className={`gold-shimmer-text inline-block px-1.5 leading-[1.2] ${
-                  lang === 'en'
-                    ? 'font-script text-[2.65rem] sm:text-[3.35rem]'
-                    : 'font-serif-royal text-3xl sm:text-4xl font-bold tracking-wide'
-                }`}
+                className={`gold-shimmer-text inline-block px-1.5 leading-[1.2] ${lang === 'en'
+                  ? 'font-script text-[2.65rem] sm:text-[3.35rem]'
+                  : 'font-serif-royal text-3xl sm:text-4xl font-bold tracking-wide'
+                  }`}
               >
                 {t.gate.brideShort}
               </span>
               <span
                 aria-hidden="true"
-                className={`inline-flex items-center justify-center ${
-                  lang === 'en'
-                    ? 'font-serif-royal italic text-2xl sm:text-3xl text-[#9E7322] translate-y-0.5'
-                    : 'font-serif-royal text-xl sm:text-2xl font-semibold text-[#9E7322]'
-                }`}
+                className={`inline-flex items-center justify-center ${lang === 'en'
+                  ? 'font-serif-royal italic text-2xl sm:text-3xl text-[#9E7322] translate-y-0.5'
+                  : 'font-serif-royal text-xl sm:text-2xl font-semibold text-[#9E7322]'
+                  }`}
               >
                 {t.gate.joiner}
               </span>
               <span
-                className={`gold-shimmer-text inline-block px-1.5 leading-[1.2] ${
-                  lang === 'en'
-                    ? 'font-script text-[2.65rem] sm:text-[3.35rem]'
-                    : 'font-serif-royal text-3xl sm:text-4xl font-bold tracking-wide'
-                }`}
+                className={`gold-shimmer-text inline-block px-1.5 leading-[1.2] ${lang === 'en'
+                  ? 'font-script text-[2.65rem] sm:text-[3.35rem]'
+                  : 'font-serif-royal text-3xl sm:text-4xl font-bold tracking-wide'
+                  }`}
               >
                 {t.gate.groomShort}
               </span>
