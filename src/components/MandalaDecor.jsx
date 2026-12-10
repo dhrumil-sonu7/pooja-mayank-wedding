@@ -206,18 +206,18 @@ export function RoyalAtmosphere() {
 
   return (
     <div
-      style={{ contain: 'layout style' }}
       className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
+      style={{ contain: 'layout style paint' }}
       aria-hidden="true"
     >
-      {/* Warm Royal Ambient Radial Glows (naturally feathered gradients, no heavy GPU blur) */}
-      <div className="absolute -top-24 left-1/2 -translate-x-1/2 w-[900px] h-[420px] rounded-full bg-[radial-gradient(circle,rgba(122,22,42,0.16)_0%,transparent_72%)]" />
-      <div className="absolute top-[42%] -left-32 w-[480px] h-[480px] rounded-full bg-[radial-gradient(circle,rgba(232,175,65,0.24)_0%,transparent_72%)]" />
-      <div className="absolute top-[66%] -right-32 w-[520px] h-[520px] rounded-full bg-[radial-gradient(circle,rgba(154,27,50,0.15)_0%,transparent_72%)]" />
+      {/* Warm Royal Ambient Radial Glows (smooth radial stops, zero CSS blur pass) */}
+      <div className="absolute -top-24 left-1/2 -translate-x-1/2 w-[900px] h-[420px] rounded-full bg-[radial-gradient(circle,rgba(122,22,42,0.16)_0%,rgba(122,22,42,0.05)_45%,transparent_72%)]" />
+      <div className="absolute top-[42%] -left-32 w-[480px] h-[480px] rounded-full bg-[radial-gradient(circle,rgba(232,175,65,0.22)_0%,rgba(232,175,65,0.06)_44%,transparent_70%)]" />
+      <div className="absolute top-[66%] -right-32 w-[520px] h-[520px] rounded-full bg-[radial-gradient(circle,rgba(154,27,50,0.15)_0%,rgba(154,27,50,0.04)_44%,transparent_70%)]" />
 
       {/* 1. Top-Left Orbital Gold Paisley Mandala */}
       <motion.div
-        style={{ x: orbitX1, y: orbitY1, rotate: mandalaSpinCW, willChange: 'transform' }}
+        style={{ x: orbitX1, y: orbitY1, rotate: mandalaSpinCW, willChange: 'transform', backfaceVisibility: 'hidden' }}
         className="absolute -left-28 sm:-left-36 top-[4%] w-[300px] h-[300px] sm:w-[540px] sm:h-[540px] opacity-32 select-none"
       >
         <img
@@ -231,7 +231,7 @@ export function RoyalAtmosphere() {
 
       {/* 2. Upper-Right Orbital Gold Paisley Mandala */}
       <motion.div
-        style={{ x: orbitX2, y: orbitY2, rotate: mandalaSpinCCW, willChange: 'transform' }}
+        style={{ x: orbitX2, y: orbitY2, rotate: mandalaSpinCCW, willChange: 'transform', backfaceVisibility: 'hidden' }}
         className="absolute -right-28 sm:-right-36 top-[26%] w-[320px] h-[320px] sm:w-[560px] sm:h-[560px] opacity-30 select-none"
       >
         <img
@@ -245,7 +245,7 @@ export function RoyalAtmosphere() {
 
       {/* 3. Center Royal Mandala Halo */}
       <motion.div
-        style={{ rotate: mandalaSpinCenter, scale: centerScale, willChange: 'transform' }}
+        style={{ rotate: mandalaSpinCenter, scale: centerScale, willChange: 'transform', backfaceVisibility: 'hidden' }}
         className="absolute left-1/2 -translate-x-1/2 top-1/2 -translate-y-1/2 w-[420px] h-[420px] sm:w-[700px] sm:h-[700px] opacity-22 select-none"
       >
         <img
@@ -259,7 +259,7 @@ export function RoyalAtmosphere() {
 
       {/* 4. Mid-Lower-Left Orbital Mandala */}
       <motion.div
-        style={{ x: orbitX3, y: orbitY3, rotate: mandalaSpinCW, willChange: 'transform' }}
+        style={{ x: orbitX3, y: orbitY3, rotate: mandalaSpinCW, willChange: 'transform', backfaceVisibility: 'hidden' }}
         className="absolute -left-24 sm:-left-32 top-[58%] w-[280px] h-[280px] sm:w-[480px] sm:h-[480px] opacity-28 select-none"
       >
         <img
@@ -273,7 +273,7 @@ export function RoyalAtmosphere() {
 
       {/* 5. Lower-Right Orbital Mandala */}
       <motion.div
-        style={{ x: orbitX1, y: orbitY2, rotate: mandalaSpinCCW, willChange: 'transform' }}
+        style={{ x: orbitX1, y: orbitY2, rotate: mandalaSpinCCW, willChange: 'transform', backfaceVisibility: 'hidden' }}
         className="absolute -right-24 sm:-right-32 bottom-[4%] w-[300px] h-[300px] sm:w-[500px] sm:h-[500px] opacity-30 select-none"
       >
         <img

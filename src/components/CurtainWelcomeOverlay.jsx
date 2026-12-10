@@ -12,11 +12,11 @@ const CANVAS_SIZE = 224;
 /**
  * Plays an MP4 video onto a transparent <canvas> by flood-filling only the
  * exterior white background from the 4 edges, preserving white clothing inside outlines.
+ * Throttles processing to decoded video frames and caches processed RGBA frames for smooth FPS.
  */
 function TransparentNamasteVideo({ src, onFallback }) {
   const videoRef = useRef(null);
   const canvasRef = useRef(null);
-  const hasFrameRef = useRef(false);
   const [hasFrame, setHasFrame] = useState(false);
 
   useEffect(() => {
@@ -32,22 +32,33 @@ function TransparentNamasteVideo({ src, onFallback }) {
 
     let rafId = 0;
     let vfcId = 0;
+    let startDelayId = 0;
     let active = true;
-    let lastProcessedAt = 0;
-    let lastVideoTime = -1;
+    let hasFrameSent = false;
+    let lastFrameKey = -1;
 
     const total = CANVAS_SIZE * CANVAS_SIZE;
     const visited = new Uint8Array(total);
     const bgMask = new Uint8Array(total);
     const queue = new Int32Array(total);
+    const frameCache = new Map();
 
-    const processCurrentFrame = () => {
-      if (!active) return;
-      if (video.readyState < 2 || video.videoWidth <= 0) return;
+    const renderVideoFrame = () => {
+      if (!active || video.readyState < 2 || video.videoWidth <= 0) return;
 
-      const vTime = video.currentTime;
-      if (vTime === lastVideoTime && hasFrameRef.current) return;
-      lastVideoTime = vTime;
+      const frameKey = Math.round(video.currentTime * 24);
+      if (frameKey === lastFrameKey) return;
+      lastFrameKey = frameKey;
+
+      const cached = frameCache.get(frameKey);
+      if (cached) {
+        ctx.putImageData(cached, 0, 0);
+        if (!hasFrameSent) {
+          hasFrameSent = true;
+          setHasFrame(true);
+        }
+        return;
+      }
 
       ctx.clearRect(0, 0, CANVAS_SIZE, CANVAS_SIZE);
       ctx.drawImage(video, 0, 0, CANVAS_SIZE, CANVAS_SIZE);
@@ -126,27 +137,27 @@ function TransparentNamasteVideo({ src, onFallback }) {
       }
 
       ctx.putImageData(imgData, 0, 0);
-      if (!hasFrameRef.current) {
-        hasFrameRef.current = true;
+      if (frameCache.size < 96) {
+        frameCache.set(frameKey, imgData);
+      }
+      if (!hasFrameSent) {
+        hasFrameSent = true;
         setHasFrame(true);
       }
     };
 
     const usesVfc = typeof video.requestVideoFrameCallback === 'function';
 
-    const onVideoFrame = () => {
+    const onVfc = () => {
       if (!active) return;
-      processCurrentFrame();
-      vfcId = video.requestVideoFrameCallback(onVideoFrame);
+      renderVideoFrame();
+      vfcId = video.requestVideoFrameCallback(onVfc);
     };
 
-    const onRafTick = (now) => {
+    const onRaf = () => {
       if (!active) return;
-      if (now - lastProcessedAt >= 42) {
-        lastProcessedAt = now;
-        processCurrentFrame();
-      }
-      rafId = requestAnimationFrame(onRafTick);
+      renderVideoFrame();
+      rafId = requestAnimationFrame(onRaf);
     };
 
     const startPlay = async () => {
@@ -158,18 +169,24 @@ function TransparentNamasteVideo({ src, onFallback }) {
     };
 
     startPlay();
-    if (usesVfc) {
-      vfcId = video.requestVideoFrameCallback(onVideoFrame);
-    } else {
-      rafId = requestAnimationFrame(onRafTick);
-    }
+    // Let curtain opening settle smoothly for the first ~220ms before running pixel extraction
+    startDelayId = setTimeout(() => {
+      if (!active) return;
+      if (usesVfc) {
+        vfcId = video.requestVideoFrameCallback(onVfc);
+      } else {
+        rafId = requestAnimationFrame(onRaf);
+      }
+    }, 220);
 
     return () => {
       active = false;
+      clearTimeout(startDelayId);
       cancelAnimationFrame(rafId);
-      if (usesVfc && typeof video.cancelVideoFrameCallback === 'function' && vfcId) {
+      if (usesVfc && vfcId && typeof video.cancelVideoFrameCallback === 'function') {
         video.cancelVideoFrameCallback(vfcId);
       }
+      frameCache.clear();
     };
   }, [onFallback]);
 
@@ -199,13 +216,11 @@ function TransparentNamasteVideo({ src, onFallback }) {
           <img
             src={brideNamastePng}
             alt="Bride Pooja welcoming with Namaste"
-            decoding="async"
             className="h-[92%] w-auto object-contain"
           />
           <img
             src={groomNamastePng}
             alt="Groom Mayank welcoming with Namaste"
-            decoding="async"
             className="h-[95%] w-auto object-contain"
           />
         </div>
@@ -221,13 +236,24 @@ export default function CurtainWelcomeOverlay({ guest, onComplete }) {
   const [videoFailed, setVideoFailed] = useState(false);
 
   useEffect(() => {
-    // Allow closed full-screen curtains & background DOM mount to settle before parting smoothly at 60fps
-    const partTimer = setTimeout(() => setCurtainsParted(true), 240);
+    let raf1 = 0;
+    let raf2 = 0;
+    let partTimer = 0;
+
+    // Guarantee both closed curtains paint full-screen first on mobile before parting
+    raf1 = requestAnimationFrame(() => {
+      raf2 = requestAnimationFrame(() => {
+        partTimer = setTimeout(() => setCurtainsParted(true), 80);
+      });
+    });
+
     const exitTimer = setTimeout(() => {
       setExiting(true);
-    }, 4650);
+    }, 4500);
 
     return () => {
+      cancelAnimationFrame(raf1);
+      cancelAnimationFrame(raf2);
       clearTimeout(partTimer);
       clearTimeout(exitTimer);
     };
@@ -237,7 +263,7 @@ export default function CurtainWelcomeOverlay({ guest, onComplete }) {
     if (!exiting) return;
     const doneTimer = setTimeout(() => {
       onComplete();
-    }, 680);
+    }, 700);
     return () => clearTimeout(doneTimer);
   }, [exiting, onComplete]);
 
@@ -252,17 +278,17 @@ export default function CurtainWelcomeOverlay({ guest, onComplete }) {
       aria-label="Personalized Wedding Welcome"
       initial={{ opacity: 1 }}
       animate={{ opacity: exiting ? 0 : 1 }}
-      transition={{ duration: 0.65, ease: 'easeInOut' }}
-      style={{ willChange: 'opacity', contain: 'layout style' }}
-      className="fixed top-0 left-0 right-0 bottom-0 h-dvh min-h-screen w-screen z-50 flex items-center justify-center overflow-hidden"
+      transition={{ duration: 0.7, ease: 'easeInOut' }}
+      className="fixed inset-0 min-h-[100lvh] z-50 flex items-center justify-center overflow-hidden"
     >
-      {/* Translucent Royal Backdrop over Main Invitation */}
+      {/* Blurred Translucent Backdrop over Main Invitation */}
       <motion.div
         aria-hidden="true"
-        initial={{ opacity: 0.45 }}
+        initial={{ opacity: 0.35 }}
         animate={{ opacity: exiting ? 0 : 1 }}
-        transition={{ duration: 0.65 }}
-        className="absolute inset-0 bg-[#2A050D]/72 backdrop-blur-[4px]"
+        transition={{ duration: 0.7 }}
+        style={{ willChange: 'opacity' }}
+        className="absolute inset-0 bg-[#2A050D]/52 backdrop-blur-sm"
       />
 
       {/* Luminous Spotlight Mandala Halo behind Welcome Medallion */}
@@ -326,14 +352,12 @@ export default function CurtainWelcomeOverlay({ guest, onComplete }) {
                   <img
                     src={brideNamastePng}
                     alt="Bride Pooja welcoming with Namaste"
-                    decoding="async"
-                    className="h-[92%] w-auto object-contain"
+                    className="h-[92%] w-auto object-contain drop-shadow-[0_10px_18px_rgba(58,8,18,0.2)]"
                   />
                   <img
                     src={groomNamastePng}
                     alt="Groom Mayank welcoming with Namaste"
-                    decoding="async"
-                    className="h-[95%] w-auto object-contain"
+                    className="h-[95%] w-auto object-contain drop-shadow-[0_10px_18px_rgba(58,8,18,0.2)]"
                   />
                 </div>
               )}
@@ -393,8 +417,8 @@ export default function CurtainWelcomeOverlay({ guest, onComplete }) {
         initial={{ x: '0%' }}
         animate={{ x: curtainsParted ? '-103%' : '0%' }}
         transition={{ duration: 1.35, ease: [0.77, 0, 0.175, 1] }}
-        style={{ willChange: 'transform' }}
-        className="curtain-velvet-left pointer-events-none absolute top-0 bottom-0 left-0 z-30 h-full w-1/2 border-r-4 border-[#C89B3C]"
+        style={{ willChange: 'transform', backfaceVisibility: 'hidden', transform: 'translateZ(0)' }}
+        className="curtain-velvet-left pointer-events-none absolute inset-y-0 left-0 z-30 w-1/2 border-r-4 border-[#C89B3C]"
       >
         <div className="absolute inset-y-0 right-1.5 w-px bg-[#E8C97A]/55" />
         <div className="absolute inset-y-0 right-4 w-0.5 bg-[#C89B3C]/25" />
@@ -405,8 +429,8 @@ export default function CurtainWelcomeOverlay({ guest, onComplete }) {
         initial={{ x: '0%' }}
         animate={{ x: curtainsParted ? '103%' : '0%' }}
         transition={{ duration: 1.35, ease: [0.77, 0, 0.175, 1] }}
-        style={{ willChange: 'transform' }}
-        className="curtain-velvet-right pointer-events-none absolute top-0 bottom-0 right-0 z-30 h-full w-1/2 border-l-4 border-[#C89B3C]"
+        style={{ willChange: 'transform', backfaceVisibility: 'hidden', transform: 'translateZ(0)' }}
+        className="curtain-velvet-right pointer-events-none absolute inset-y-0 right-0 z-30 w-1/2 border-l-4 border-[#C89B3C]"
       >
         <div className="absolute inset-y-0 left-1.5 w-px bg-[#E8C97A]/55" />
         <div className="absolute inset-y-0 left-4 w-0.5 bg-[#C89B3C]/25" />

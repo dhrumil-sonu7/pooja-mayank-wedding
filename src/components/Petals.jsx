@@ -1,18 +1,40 @@
 import React, { useMemo } from 'react';
 
-function MarigoldPetalSvg({ size }) {
+function SharedPetalDefs() {
   return (
-    <svg width={size} height={size * 1.15} viewBox="0 0 32 36" fill="none" aria-hidden="true">
+    <svg width="0" height="0" className="absolute pointer-events-none" aria-hidden="true">
       <defs>
-        <radialGradient id="marigoldGrad" cx="35%" cy="30%" r="75%">
+        <radialGradient id="petalMarigoldGrad" cx="35%" cy="30%" r="75%">
           <stop offset="0%" stopColor="#FFE57F" />
           <stop offset="55%" stopColor="#F59E0B" />
           <stop offset="100%" stopColor="#C2410C" />
         </radialGradient>
+        <linearGradient id="petalGoldenGrad" x1="4" y1="2" x2="28" y2="34" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#FFF5C0" />
+          <stop offset="48%" stopColor="#D4A848" />
+          <stop offset="100%" stopColor="#8C6219" />
+        </linearGradient>
+        <linearGradient id="petalGoldHeartGrad" x1="4" y1="4" x2="28" y2="28" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#FFF3B0" />
+          <stop offset="45%" stopColor="#E5B95C" />
+          <stop offset="100%" stopColor="#9E7322" />
+        </linearGradient>
+        <linearGradient id="petalMaroonHeartGrad" x1="4" y1="4" x2="28" y2="28" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#9A1B32" />
+          <stop offset="55%" stopColor="#6B1222" />
+          <stop offset="100%" stopColor="#3B0812" />
+        </linearGradient>
       </defs>
+    </svg>
+  );
+}
+
+function MarigoldPetalSvg({ size }) {
+  return (
+    <svg width={size} height={size * 1.15} viewBox="0 0 32 36" fill="none" shapeRendering="optimizeSpeed" aria-hidden="true">
       <path
         d="M16 2 C24 6, 30 14, 27 24 C24 31, 19 34, 16 34 C13 34, 8 31, 5 24 C2 14, 8 6, 16 2 Z"
-        fill="url(#marigoldGrad)"
+        fill="url(#petalMarigoldGrad)"
       />
       <path d="M16 6 C17 15, 17 24, 16 31" stroke="#FDE68A" strokeOpacity="0.65" strokeWidth="1" strokeLinecap="round" />
     </svg>
@@ -21,17 +43,10 @@ function MarigoldPetalSvg({ size }) {
 
 function GoldenPetalSvg({ size }) {
   return (
-    <svg width={size} height={size * 1.15} viewBox="0 0 32 36" fill="none" aria-hidden="true">
-      <defs>
-        <linearGradient id="goldenPetalGrad" x1="4" y1="2" x2="28" y2="34" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#FFF5C0" />
-          <stop offset="48%" stopColor="#D4A848" />
-          <stop offset="100%" stopColor="#8C6219" />
-        </linearGradient>
-      </defs>
+    <svg width={size} height={size * 1.15} viewBox="0 0 32 36" fill="none" shapeRendering="optimizeSpeed" aria-hidden="true">
       <path
         d="M16 2 C23 7, 29 16, 25 26 C22 32, 18 34, 16 34 C14 34, 10 32, 7 26 C3 16, 9 7, 16 2 Z"
-        fill="url(#goldenPetalGrad)"
+        fill="url(#petalGoldenGrad)"
       />
       <path d="M16 5 C15 14, 15 24, 16 31" stroke="#FFFBEB" strokeOpacity="0.7" strokeWidth="1" strokeLinecap="round" />
     </svg>
@@ -40,17 +55,10 @@ function GoldenPetalSvg({ size }) {
 
 function GoldenHeartSvg({ size }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 32 32" fill="none" aria-hidden="true">
-      <defs>
-        <linearGradient id="goldHeartGrad" x1="4" y1="4" x2="28" y2="28" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#FFF3B0" />
-          <stop offset="45%" stopColor="#E5B95C" />
-          <stop offset="100%" stopColor="#9E7322" />
-        </linearGradient>
-      </defs>
+    <svg width={size} height={size} viewBox="0 0 32 32" fill="none" shapeRendering="optimizeSpeed" aria-hidden="true">
       <path
         d="M16 28 C16 28, 4 20.4, 4 11.6 C4 7.4, 7.3 4.2, 11.2 4.2 C13.5 4.2, 15.2 5.4, 16 7 C16.8 5.4, 18.5 4.2, 20.8 4.2 C24.7 4.2, 28 7.4, 28 11.6 C28 20.4, 16 28, 16 28 Z"
-        fill="url(#goldHeartGrad)"
+        fill="url(#petalGoldHeartGrad)"
         stroke="#FFF8DC"
         strokeOpacity="0.65"
         strokeWidth="0.9"
@@ -61,17 +69,10 @@ function GoldenHeartSvg({ size }) {
 
 function MaroonHeartSvg({ size }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 32 32" fill="none" aria-hidden="true">
-      <defs>
-        <linearGradient id="maroonHeartGrad" x1="4" y1="4" x2="28" y2="28" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#9A1B32" />
-          <stop offset="55%" stopColor="#6B1222" />
-          <stop offset="100%" stopColor="#3B0812" />
-        </linearGradient>
-      </defs>
+    <svg width={size} height={size} viewBox="0 0 32 32" fill="none" shapeRendering="optimizeSpeed" aria-hidden="true">
       <path
         d="M16 28 C16 28, 4 20.4, 4 11.6 C4 7.4, 7.3 4.2, 11.2 4.2 C13.5 4.2, 15.2 5.4, 16 7 C16.8 5.4, 18.5 4.2, 20.8 4.2 C24.7 4.2, 28 7.4, 28 11.6 C28 20.4, 16 28, 16 28 Z"
-        fill="url(#maroonHeartGrad)"
+        fill="url(#petalMaroonHeartGrad)"
         stroke="#E8C97A"
         strokeOpacity="0.8"
         strokeWidth="1.1"
@@ -115,11 +116,12 @@ export default function Petals({ active = true }) {
 
   return (
     <div
-      style={{ contain: 'layout style' }}
       className="pointer-events-none fixed inset-0 z-[60] overflow-hidden"
+      style={{ contain: 'layout style' }}
       aria-hidden="true"
       data-testid="petals-layer"
     >
+      <SharedPetalDefs />
       {petals.map((p) => (
         <span
           key={p.id}

@@ -213,8 +213,9 @@ function ScrollDayCard({ day, index, openCalMenuId, setOpenCalMenuId, downloaded
           y: cardY,
           rotateX: cardRotateX,
           opacity: cardOpacity,
-          transformPerspective: 1200,
+          transformStyle: 'preserve-3d',
           willChange: 'transform, opacity',
+          backfaceVisibility: 'hidden',
         }}
         className={`relative rounded-[30px] ${theme.cardSurface} royal-card-shadow overflow-hidden border border-[#C89B3C]/65`}
       >
@@ -469,7 +470,7 @@ export default function ScheduleSection() {
       {/* Floating Sticky Chapter Scroll Rail (left-aligned on mobile to avoid overlapping MusicToggle) */}
       <nav
         aria-label="Wedding celebration chapters"
-        className="fixed bottom-4 left-3 sm:left-1/2 sm:-translate-x-1/2 z-30 flex items-center gap-0.5 sm:gap-1 rounded-full border border-[#C89B3C]/70 bg-[#32060F]/95 px-1.5 sm:px-2 py-1.5 text-[10px] sm:text-[11px] font-semibold text-[#FAF4E8] shadow-[0_12px_32px_rgba(0,0,0,0.35)]"
+        className="fixed bottom-4 left-3 sm:left-1/2 sm:-translate-x-1/2 z-30 flex items-center gap-0.5 sm:gap-1 rounded-full border border-[#C89B3C]/70 bg-[#32060F]/90 px-1.5 sm:px-2 py-1.5 text-[10px] sm:text-[11px] font-semibold text-[#FAF4E8] shadow-[0_12px_32px_rgba(0,0,0,0.35)] backdrop-blur-md"
       >
         {JOURNEY_STEPS.map((step) => {
           const isCurrent = activeStep === step.id;

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { KeyRound, Sparkles, AlertCircle } from 'lucide-react';
 import sathiyaIcon from '../../assets/icons/sathiya.svg';
@@ -13,14 +13,9 @@ export default function GuestGate({ initialCode = '', initialError = '', onUnloc
   const [code, setCode] = useState(() => normalizeCode(initialCode));
   const [error, setError] = useState(initialError);
   const [shakeKey, setShakeKey] = useState(0);
-  const unlockingRef = useRef(false);
-  const unlockTimerRef = useRef(null);
 
   useEffect(() => {
     window.scrollTo(0, 0);
-    return () => {
-      if (unlockTimerRef.current) clearTimeout(unlockTimerRef.current);
-    };
   }, []);
 
   const handleInputChange = (e) => {
@@ -31,8 +26,6 @@ export default function GuestGate({ initialCode = '', initialError = '', onUnloc
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (unlockingRef.current) return;
-
     const cleaned = normalizeCode(code);
     setCode(cleaned);
 
@@ -49,21 +42,10 @@ export default function GuestGate({ initialCode = '', initialError = '', onUnloc
       return;
     }
 
-    unlockingRef.current = true;
-
-    // Dismiss mobile virtual keyboard before mounting full-screen curtains
-    const activeEl = typeof document !== 'undefined' ? document.activeElement : null;
-    const wasInputFocused =
-      activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA');
-    if (wasInputFocused && typeof activeEl.blur === 'function') {
-      activeEl.blur();
+    if (typeof document !== 'undefined' && document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
     }
-
-    if (wasInputFocused && typeof window !== 'undefined' && window.innerWidth < 768) {
-      unlockTimerRef.current = setTimeout(() => onUnlock(guest), 130);
-    } else {
-      onUnlock(guest);
-    }
+    onUnlock(guest);
   };
 
   return (
@@ -86,15 +68,15 @@ export default function GuestGate({ initialCode = '', initialError = '', onUnloc
       {/* Background-Only Glowing Mandala & Diya Aura Layer */}
       <div
         aria-hidden="true"
-        style={{ contain: 'layout style' }}
+        style={{ contain: 'layout style paint' }}
         className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center overflow-hidden"
       >
-        {/* Warm Golden Radial Backlight Glow Behind Mandala */}
+        {/* Warm Golden Radial Backlight Glow Behind Mandala (pure radial gradient, zero CSS blur pass) */}
         <motion.div
-          animate={{ opacity: [0.6, 0.96, 0.6], scale: [0.96, 1.05, 0.96] }}
+          animate={{ opacity: [0.6, 1, 0.6], scale: [0.96, 1.05, 0.96] }}
           transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
           style={{ willChange: 'transform, opacity' }}
-          className="absolute w-[680px] h-[680px] sm:w-[980px] sm:h-[980px] rounded-full bg-[radial-gradient(circle_at_center,rgba(244,216,138,0.38)_0%,rgba(200,155,60,0.18)_42%,transparent_72%)]"
+          className="absolute w-[680px] h-[680px] sm:w-[980px] sm:h-[980px] rounded-full bg-[radial-gradient(circle_at_center,rgba(244,216,138,0.34)_0%,rgba(200,155,60,0.16)_36%,rgba(200,155,60,0.05)_54%,transparent_72%)]"
         />
 
         {/* Outer Glowing Ornate Gold Mandala Halo */}
@@ -109,7 +91,7 @@ export default function GuestGate({ initialCode = '', initialError = '', onUnloc
             opacity: { duration: 4.5, repeat: Infinity, ease: 'easeInOut' },
             scale: { duration: 4.5, repeat: Infinity, ease: 'easeInOut' },
           }}
-          style={{ willChange: 'transform, opacity' }}
+          style={{ willChange: 'transform, opacity', backfaceVisibility: 'hidden' }}
           className="absolute w-[620px] h-[620px] sm:w-[900px] sm:h-[900px]"
         >
           <img
@@ -124,13 +106,13 @@ export default function GuestGate({ initialCode = '', initialError = '', onUnloc
         <motion.div
           animate={{
             rotate: -360,
-            opacity: [0.26, 0.46, 0.26],
+            opacity: [0.26, 0.48, 0.26],
           }}
           transition={{
             rotate: { duration: 140, repeat: Infinity, ease: 'linear' },
             opacity: { duration: 5.5, repeat: Infinity, ease: 'easeInOut' },
           }}
-          style={{ willChange: 'transform, opacity' }}
+          style={{ willChange: 'transform, opacity', backfaceVisibility: 'hidden' }}
           className="absolute w-[520px] h-[520px] sm:w-[740px] sm:h-[740px] text-[#F4D88A]"
         >
           <MandalaSvg className="w-full h-full" />

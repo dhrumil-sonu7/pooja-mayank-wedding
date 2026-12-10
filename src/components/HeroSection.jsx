@@ -187,8 +187,9 @@ export default function HeroSection({ guest, onReplayWelcome }) {
             rotateX: cardRotateX,
             y: cardY,
             opacity: cardOpacity,
-            transformPerspective: 1200,
+            transformStyle: 'preserve-3d',
             willChange: 'transform, opacity',
+            backfaceVisibility: 'hidden',
           }}
           initial={{ opacity: 0, y: 28, scale: 0.96 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -244,7 +245,6 @@ export default function HeroSection({ guest, onReplayWelcome }) {
                       <img
                         src={bridePhoto}
                         alt={t.hero.brideName}
-                        decoding="async"
                         style={{
                           objectPosition: '50% 62%',
                           transform: 'scale(1.38)',
@@ -294,7 +294,6 @@ export default function HeroSection({ guest, onReplayWelcome }) {
                       <img
                         src={groomPhoto}
                         alt={t.hero.groomName}
-                        decoding="async"
                         style={{
                           objectPosition: '50% 78%',
                           transform: 'scale(1.3)',
@@ -339,7 +338,6 @@ export default function HeroSection({ guest, onReplayWelcome }) {
                         <img
                           src={couplePhoto}
                           alt="Pooja & Mayank together"
-                          decoding="async"
                           style={{
                             objectPosition: '50% 58%',
                             transform: 'scale(1.3)',

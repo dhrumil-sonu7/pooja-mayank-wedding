@@ -64,7 +64,6 @@
 
 /* Royal maroon velvet curtain vertical pleat texture */
 .curtain-velvet-left {
-  will-change: transform;
   background:
     repeating-linear-gradient(
       90deg,
@@ -75,10 +74,11 @@
     ),
     linear-gradient(135deg, #2d050d 0%, #641124 48%, #380711 100%);
   box-shadow: inset -20px 0 40px rgba(0, 0, 0, 0.58), 12px 0 36px rgba(0, 0, 0, 0.5);
+  will-change: transform;
+  backface-visibility: hidden;
 }
 
 .curtain-velvet-right {
-  will-change: transform;
   background:
     repeating-linear-gradient(
       90deg,
@@ -89,6 +89,8 @@
     ),
     linear-gradient(225deg, #2d050d 0%, #641124 48%, #380711 100%);
   box-shadow: inset 20px 0 40px rgba(0, 0, 0, 0.58), -12px 0 36px rgba(0, 0, 0, 0.5);
+  will-change: transform;
+  backface-visibility: hidden;
 }
 
 @keyframes goldShimmerFlow {
@@ -198,6 +200,7 @@
 .petal-fall-item,
 .petal-sway-item {
   will-change: transform;
+  backface-visibility: hidden;
 }
 
 .gold-sparkle {

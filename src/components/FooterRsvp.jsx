@@ -34,8 +34,9 @@ export default function FooterRsvp({ guest }) {
             rotateX,
             y,
             opacity,
-            transformPerspective: 1200,
+            transformStyle: 'preserve-3d',
             willChange: 'transform, opacity',
+            backfaceVisibility: 'hidden',
           }}
           className="relative rounded-[30px] bg-gradient-to-b from-[#550F1E] via-[#3F0914] to-[#29040C] px-6 py-10 sm:px-10 sm:py-12 text-center text-[#FAF4E8] shadow-[0_28px_75px_rgba(46,7,15,0.45)] border border-[#C89B3C]/65 overflow-hidden"
         >
