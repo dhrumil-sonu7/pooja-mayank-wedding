@@ -206,12 +206,13 @@ function AppContent() {
         />
       ) : (
         <div className="relative min-h-dvh bg-royal-palace">
-          {/* Main Wedding Invitation Content (viewport blur handled cleanly by CurtainWelcomeOverlay) */}
+          {/* Main Wedding Invitation Content (softly blurred during curtain welcome) */}
           <div
-            className="transition-transform duration-700 ease-out"
+            className="transition-[filter,transform] duration-700 ease-out"
             style={{
+              filter: phase === 'welcome' ? 'blur(10px)' : 'blur(0px)',
               transform: phase === 'welcome' ? 'scale(0.99)' : 'scale(1)',
-              willChange: phase === 'welcome' ? 'transform' : 'auto',
+              willChange: phase === 'welcome' ? 'filter, transform' : 'auto',
             }}
             aria-hidden={phase === 'welcome'}
           >

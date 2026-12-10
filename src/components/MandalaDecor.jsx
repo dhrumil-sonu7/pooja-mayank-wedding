@@ -210,10 +210,10 @@ export function RoyalAtmosphere() {
       style={{ contain: 'layout style paint' }}
       aria-hidden="true"
     >
-      {/* Warm Royal Ambient Radial Glows (smooth radial stops, zero CSS blur pass) */}
-      <div className="absolute -top-24 left-1/2 -translate-x-1/2 w-[900px] h-[420px] rounded-full bg-[radial-gradient(circle,rgba(122,22,42,0.16)_0%,rgba(122,22,42,0.05)_45%,transparent_72%)]" />
-      <div className="absolute top-[42%] -left-32 w-[480px] h-[480px] rounded-full bg-[radial-gradient(circle,rgba(232,175,65,0.22)_0%,rgba(232,175,65,0.06)_44%,transparent_70%)]" />
-      <div className="absolute top-[66%] -right-32 w-[520px] h-[520px] rounded-full bg-[radial-gradient(circle,rgba(154,27,50,0.15)_0%,rgba(154,27,50,0.04)_44%,transparent_70%)]" />
+      {/* Warm Royal Ambient Radial Glows */}
+      <div className="absolute -top-24 left-1/2 -translate-x-1/2 w-[900px] h-[420px] rounded-full bg-[radial-gradient(circle,rgba(122,22,42,0.16)_0%,transparent_70%)] blur-2xl" />
+      <div className="absolute top-[42%] -left-32 w-[480px] h-[480px] rounded-full bg-[radial-gradient(circle,rgba(232,175,65,0.24)_0%,transparent_68%)] blur-2xl" />
+      <div className="absolute top-[66%] -right-32 w-[520px] h-[520px] rounded-full bg-[radial-gradient(circle,rgba(154,27,50,0.15)_0%,transparent_68%)] blur-2xl" />
 
       {/* 1. Top-Left Orbital Gold Paisley Mandala */}
       <motion.div

@@ -135,7 +135,7 @@ export default function Petals({ active = true }) {
           }}
         >
           <span
-            className="petal-sway-item block"
+            className="petal-sway-item block drop-shadow-[0_2px_6px_rgba(140,98,25,0.28)]"
             style={{
               animation: `petal-sway ${(p.dur / 3).toFixed(2)}s ease-in-out infinite alternate`,
               '--sway': `${p.sway}px`,

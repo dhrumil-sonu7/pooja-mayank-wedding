@@ -60,7 +60,7 @@ export default function SacredHeader() {
   return (
     <header
       style={{ willChange: 'transform', transform: 'translateZ(0)' }}
-      className="sticky top-0 z-30 w-full border-b border-[#C89B3C]/50 bg-[#FAF2E2]/95 backdrop-blur-xs shadow-[0_6px_26px_rgba(58,8,18,0.1)]"
+      className="sticky top-0 z-30 w-full border-b border-[#C89B3C]/50 bg-[#FAF2E2]/94 backdrop-blur-md shadow-[0_6px_26px_rgba(58,8,18,0.1)]"
     >
       <div className="mx-auto max-w-5xl px-3 sm:px-6 pt-2 pb-1.5 sm:pt-2.5 sm:pb-2">
         <div className="grid grid-cols-3 items-center gap-2">

@@ -71,19 +71,19 @@ export default function GuestGate({ initialCode = '', initialError = '', onUnloc
         style={{ contain: 'layout style paint' }}
         className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center overflow-hidden"
       >
-        {/* Warm Golden Radial Backlight Glow Behind Mandala (pure radial gradient, zero CSS blur pass) */}
+        {/* Warm Golden Radial Backlight Glow Behind Mandala */}
         <motion.div
-          animate={{ opacity: [0.6, 1, 0.6], scale: [0.96, 1.05, 0.96] }}
+          animate={{ opacity: [0.55, 0.95, 0.55], scale: [0.95, 1.06, 0.95] }}
           transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
           style={{ willChange: 'transform, opacity' }}
-          className="absolute w-[680px] h-[680px] sm:w-[980px] sm:h-[980px] rounded-full bg-[radial-gradient(circle_at_center,rgba(244,216,138,0.34)_0%,rgba(200,155,60,0.16)_36%,rgba(200,155,60,0.05)_54%,transparent_72%)]"
+          className="absolute w-[680px] h-[680px] sm:w-[980px] sm:h-[980px] rounded-full bg-[radial-gradient(circle_at_center,rgba(244,216,138,0.34)_0%,rgba(200,155,60,0.16)_38%,transparent_68%)] blur-xl"
         />
 
         {/* Outer Glowing Ornate Gold Mandala Halo */}
         <motion.div
           animate={{
             rotate: 360,
-            opacity: [0.24, 0.44, 0.24],
+            opacity: [0.22, 0.42, 0.22],
             scale: [0.985, 1.02, 0.985],
           }}
           transition={{
@@ -91,14 +91,18 @@ export default function GuestGate({ initialCode = '', initialError = '', onUnloc
             opacity: { duration: 4.5, repeat: Infinity, ease: 'easeInOut' },
             scale: { duration: 4.5, repeat: Infinity, ease: 'easeInOut' },
           }}
-          style={{ willChange: 'transform, opacity', backfaceVisibility: 'hidden' }}
+          style={{
+            filter: 'drop-shadow(0 0 22px rgba(244, 216, 138, 0.55))',
+            willChange: 'transform, opacity',
+            backfaceVisibility: 'hidden',
+          }}
           className="absolute w-[620px] h-[620px] sm:w-[900px] sm:h-[900px]"
         >
           <img
             src={mandalaGoldClean}
             alt=""
             decoding="async"
-            className="w-full h-full object-contain opacity-90 select-none"
+            className="w-full h-full object-contain opacity-85 select-none"
           />
         </motion.div>
 
@@ -106,13 +110,17 @@ export default function GuestGate({ initialCode = '', initialError = '', onUnloc
         <motion.div
           animate={{
             rotate: -360,
-            opacity: [0.26, 0.48, 0.26],
+            opacity: [0.24, 0.45, 0.24],
           }}
           transition={{
             rotate: { duration: 140, repeat: Infinity, ease: 'linear' },
             opacity: { duration: 5.5, repeat: Infinity, ease: 'easeInOut' },
           }}
-          style={{ willChange: 'transform, opacity', backfaceVisibility: 'hidden' }}
+          style={{
+            filter: 'drop-shadow(0 0 14px rgba(232, 201, 122, 0.65))',
+            willChange: 'transform, opacity',
+            backfaceVisibility: 'hidden',
+          }}
           className="absolute w-[520px] h-[520px] sm:w-[740px] sm:h-[740px] text-[#F4D88A]"
         >
           <MandalaSvg className="w-full h-full" />

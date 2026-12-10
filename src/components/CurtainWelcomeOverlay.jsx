@@ -7,7 +7,7 @@ import groomNamastePng from '../../assets/images/groom_namaste.png';
 import { useLanguage } from '../context/LanguageContext';
 import { CornerOrnament, GoldDivider, MandalaSvg } from './MandalaDecor';
 
-const CANVAS_SIZE = 224;
+const CANVAS_SIZE = 280;
 
 /**
  * Plays an MP4 video onto a transparent <canvas> by flood-filling only the
@@ -207,7 +207,7 @@ function TransparentNamasteVideo({ src, onFallback }) {
         ref={canvasRef}
         width={CANVAS_SIZE}
         height={CANVAS_SIZE}
-        className={`w-full h-full object-contain transition-opacity duration-300 ${
+        className={`w-full h-full object-contain drop-shadow-[0_12px_20px_rgba(58,8,18,0.22)] transition-opacity duration-300 ${
           hasFrame ? 'opacity-100' : 'opacity-0'
         }`}
       />
@@ -216,12 +216,12 @@ function TransparentNamasteVideo({ src, onFallback }) {
           <img
             src={brideNamastePng}
             alt="Bride Pooja welcoming with Namaste"
-            className="h-[92%] w-auto object-contain"
+            className="h-[92%] w-auto object-contain drop-shadow-[0_10px_18px_rgba(58,8,18,0.2)]"
           />
           <img
             src={groomNamastePng}
             alt="Groom Mayank welcoming with Namaste"
-            className="h-[95%] w-auto object-contain"
+            className="h-[95%] w-auto object-contain drop-shadow-[0_10px_18px_rgba(58,8,18,0.2)]"
           />
         </div>
       )}
@@ -288,7 +288,7 @@ export default function CurtainWelcomeOverlay({ guest, onComplete }) {
         animate={{ opacity: exiting ? 0 : 1 }}
         transition={{ duration: 0.7 }}
         style={{ willChange: 'opacity' }}
-        className="absolute inset-0 bg-[#2A050D]/52 backdrop-blur-sm"
+        className="absolute inset-0 bg-[#2A050D]/52 backdrop-blur-md"
       />
 
       {/* Luminous Spotlight Mandala Halo behind Welcome Medallion */}
