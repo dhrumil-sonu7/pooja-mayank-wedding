@@ -20,7 +20,8 @@ Edit `guests.json` in the project root.
 - **Background Music (`assets/audio/`)**:
   - Drop any `.mp3`, `.m4a`, `.ogg`, or `.wav` file into `assets/audio/` to replace the built-in Raag Bhupali synth.
 
-## 4. Sacred Icons (`assets/icons/`)
+## 4. Sacred Icons & Website Tab Icon (`assets/icons/`)
+- `favicon.png` (or `.jpg`, `.jpeg`, `.webp`, `.svg`, `.ico`) — Custom browser tab icon (auto-detected; defaults to `sathiya.svg` until uploaded).
 - `ganesha-idol.jpg` — Left Sacred Header idol (`|| Shree Ganeshay Namah ||`)
 - `sathiya.svg` — Center Sacred Header animated Sathiya
 - `shreenathji-idol.jpg` — Right Sacred Header idol (`||Shreenathji Prasannostu ||`)
