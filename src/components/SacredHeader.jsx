@@ -122,11 +122,13 @@ export default function SacredHeader() {
             className="min-w-0 flex flex-col items-center text-center"
           >
             <BlessingShower label="Shreenathji Blessing">
-              <img
-                src={shreenathjiIdolImg}
-                alt="Shreenathji Idol"
-                className="w-full h-full rounded-full object-cover object-center"
-              />
+              <div className="w-full h-full rounded-full bg-white p-1 sm:p-1.5 overflow-hidden flex items-center justify-center">
+                <img
+                  src={shreenathjiIdolImg}
+                  alt="Shreenathji Idol"
+                  className="w-full h-full object-contain object-center"
+                />
+              </div>
             </BlessingShower>
             <span className="mt-1 whitespace-nowrap font-serif-royal text-[clamp(8px,2.35vw,13.5px)] sm:text-sm font-semibold tracking-normal sm:tracking-wide text-[#4A0D18] leading-tight">
               {t.header.shreenathji}
