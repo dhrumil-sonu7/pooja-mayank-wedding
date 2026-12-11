@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { KeyRound, Sparkles, AlertCircle } from 'lucide-react';
-import sathiyaIcon from '../../assets/icons/sathiya.svg';
+import ganeshaIdolImg from '../../assets/icons/ganesha-idol.jpg';
 import mandalaGoldClean from '../../assets/images/mandala-gold-clean.png';
 import { lookupGuest, normalizeCode } from '../data/guests';
 import { useLanguage } from '../context/LanguageContext';
@@ -49,9 +49,9 @@ export default function GuestGate({ initialCode = '', initialError = '', onUnloc
   };
 
   return (
-    <div className="relative min-h-dvh w-full overflow-x-hidden bg-gradient-to-b from-[#26040B] via-[#4A0D18] to-[#23040A] flex flex-col items-center justify-center px-4 pt-8 pb-4 sm:py-5">
+    <div className="relative min-h-dvh w-full overflow-hidden bg-gradient-to-b from-[#26040B] via-[#4A0D18] to-[#23040A] flex flex-col items-center justify-center px-4 pt-8 pb-4 sm:py-5">
       {/* Top Festive Toran across screen */}
-      <div className="pointer-events-none absolute top-0 inset-x-0 z-10 opacity-90">
+      <div className="pointer-events-none absolute top-0 inset-x-0 z-20 opacity-90">
         <FloralToran />
       </div>
 
@@ -65,93 +65,99 @@ export default function GuestGate({ initialCode = '', initialError = '', onUnloc
         <LanguageSwitcher variant="dark" layoutKey="langPillGate" />
       </motion.div>
 
-      {/* Background-Only Glowing Mandala & Diya Aura Layer */}
-      <div
-        aria-hidden="true"
-        style={{ contain: 'layout style paint' }}
-        className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center overflow-hidden"
-      >
-        {/* Warm Golden Radial Backlight Glow Behind Mandala */}
-        <motion.div
-          animate={{ opacity: [0.55, 0.95, 0.55], scale: [0.95, 1.06, 0.95] }}
-          transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
-          style={{ willChange: 'transform, opacity' }}
-          className="absolute w-[680px] h-[680px] sm:w-[980px] sm:h-[980px] rounded-full bg-[radial-gradient(circle_at_center,rgba(244,216,138,0.34)_0%,rgba(200,155,60,0.16)_38%,transparent_68%)] blur-xl"
-        />
-
-        {/* Outer Glowing Ornate Gold Mandala Halo */}
-        <motion.div
-          animate={{
-            rotate: 360,
-            opacity: [0.22, 0.42, 0.22],
-            scale: [0.985, 1.02, 0.985],
-          }}
-          transition={{
-            rotate: { duration: 110, repeat: Infinity, ease: 'linear' },
-            opacity: { duration: 4.5, repeat: Infinity, ease: 'easeInOut' },
-            scale: { duration: 4.5, repeat: Infinity, ease: 'easeInOut' },
-          }}
-          style={{
-            filter: 'drop-shadow(0 0 22px rgba(244, 216, 138, 0.55))',
-            willChange: 'transform, opacity',
-            backfaceVisibility: 'hidden',
-          }}
-          className="absolute w-[620px] h-[620px] sm:w-[900px] sm:h-[900px]"
+      {/* Invitation Gate Card + Card-Centered Glowing Mandala Layer */}
+      <div className="relative z-10 w-full max-w-md flex items-center justify-center">
+        {/* Background-Only Glowing Mandala & Diya Aura Layer (strictly centered on the card block) */}
+        <div
+          aria-hidden="true"
+          style={{ contain: 'layout style' }}
+          className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center overflow-visible"
         >
-          <img
-            src={mandalaGoldClean}
-            alt=""
-            decoding="async"
-            className="w-full h-full object-contain opacity-85 select-none"
+          {/* Warm Golden Radial Backlight Glow Behind Mandala */}
+          <motion.div
+            animate={{ opacity: [0.55, 0.95, 0.55], scale: [0.95, 1.06, 0.95] }}
+            transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
+            style={{ willChange: 'transform, opacity' }}
+            className="absolute w-[620px] h-[620px] sm:w-[920px] sm:h-[920px] rounded-full bg-[radial-gradient(circle_at_center,rgba(244,216,138,0.34)_0%,rgba(200,155,60,0.16)_38%,transparent_68%)] blur-xl"
           />
-        </motion.div>
 
-        {/* Secondary Counter-Rotating Glowing Mandala Filigree */}
-        <motion.div
-          animate={{
-            rotate: -360,
-            opacity: [0.24, 0.45, 0.24],
-          }}
-          transition={{
-            rotate: { duration: 140, repeat: Infinity, ease: 'linear' },
-            opacity: { duration: 5.5, repeat: Infinity, ease: 'easeInOut' },
-          }}
-          style={{
-            filter: 'drop-shadow(0 0 14px rgba(232, 201, 122, 0.65))',
-            willChange: 'transform, opacity',
-            backfaceVisibility: 'hidden',
-          }}
-          className="absolute w-[520px] h-[520px] sm:w-[740px] sm:h-[740px] text-[#F4D88A]"
-        >
-          <MandalaSvg className="w-full h-full" />
-        </motion.div>
-      </div>
-
-      {/* Invitation Gate Card */}
-      <motion.div
-        initial={{ opacity: 0, y: 28, scale: 0.95 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-        className="relative z-10 w-full max-w-md"
-      >
-        <div className="relative rounded-[26px] bg-[#FAF3E4] px-5 py-5 sm:px-8 sm:py-6 text-center shadow-[0_32px_90px_rgba(0,0,0,0.65)] border border-[#C89B3C]/65 overflow-hidden">
-          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(200,155,60,0.14),transparent_55%)]" />
-          <div className="pointer-events-none absolute inset-2 rounded-[20px] border border-[#C89B3C]/40" />
-
-          <CornerOrnament className="pointer-events-none absolute top-3 left-3 w-7 h-7 text-[#C89B3C]" />
-          <CornerOrnament className="pointer-events-none absolute top-3 right-3 w-7 h-7 text-[#C89B3C]" flipX />
-          <CornerOrnament className="pointer-events-none absolute bottom-3 left-3 w-7 h-7 text-[#C89B3C]" flipY />
-          <CornerOrnament className="pointer-events-none absolute bottom-3 right-3 w-7 h-7 text-[#C89B3C]" flipX flipY />
-
-          <div className="relative z-10 flex flex-col items-center">
-            <motion.img
-              src={sathiyaIcon}
-              alt="Sacred Sathiya"
-              initial={{ scale: 0.8, rotate: -12 }}
-              animate={{ scale: 1, rotate: 0 }}
-              transition={{ duration: 0.7, ease: 'easeOut' }}
-              className="w-10 h-10 sm:w-11 sm:h-11 mb-1 drop-shadow-sm"
+          {/* Outer Glowing Ornate Gold Mandala Halo */}
+          <motion.div
+            animate={{
+              rotate: 360,
+              opacity: [0.22, 0.42, 0.22],
+              scale: [0.985, 1.02, 0.985],
+            }}
+            transition={{
+              rotate: { duration: 110, repeat: Infinity, ease: 'linear' },
+              opacity: { duration: 4.5, repeat: Infinity, ease: 'easeInOut' },
+              scale: { duration: 4.5, repeat: Infinity, ease: 'easeInOut' },
+            }}
+            style={{
+              filter: 'drop-shadow(0 0 22px rgba(244, 216, 138, 0.55))',
+              willChange: 'transform, opacity',
+              backfaceVisibility: 'hidden',
+            }}
+            className="absolute w-[560px] h-[560px] sm:w-[860px] sm:h-[860px]"
+          >
+            <img
+              src={mandalaGoldClean}
+              alt=""
+              decoding="async"
+              className="w-full h-full object-contain opacity-85 select-none"
             />
+          </motion.div>
+
+          {/* Secondary Counter-Rotating Glowing Mandala Filigree */}
+          <motion.div
+            animate={{
+              rotate: -360,
+              opacity: [0.24, 0.45, 0.24],
+            }}
+            transition={{
+              rotate: { duration: 140, repeat: Infinity, ease: 'linear' },
+              opacity: { duration: 5.5, repeat: Infinity, ease: 'easeInOut' },
+            }}
+            style={{
+              filter: 'drop-shadow(0 0 14px rgba(232, 201, 122, 0.65))',
+              willChange: 'transform, opacity',
+              backfaceVisibility: 'hidden',
+            }}
+            className="absolute w-[480px] h-[480px] sm:w-[720px] sm:h-[720px] text-[#F4D88A]"
+          >
+            <MandalaSvg className="w-full h-full" />
+          </motion.div>
+        </div>
+
+        {/* Invitation Gate Card */}
+        <motion.div
+          initial={{ opacity: 0, y: 28, scale: 0.95 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+          className="relative z-10 w-full"
+        >
+          <div className="relative rounded-[26px] bg-[#FAF3E4] px-5 py-5 sm:px-8 sm:py-6 text-center shadow-[0_32px_90px_rgba(0,0,0,0.65)] border border-[#C89B3C]/65 overflow-hidden">
+            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(200,155,60,0.14),transparent_55%)]" />
+            <div className="pointer-events-none absolute inset-2 rounded-[20px] border border-[#C89B3C]/40" />
+
+            <CornerOrnament className="pointer-events-none absolute top-3 left-3 w-7 h-7 text-[#C89B3C]" />
+            <CornerOrnament className="pointer-events-none absolute top-3 right-3 w-7 h-7 text-[#C89B3C]" flipX />
+            <CornerOrnament className="pointer-events-none absolute bottom-3 left-3 w-7 h-7 text-[#C89B3C]" flipY />
+            <CornerOrnament className="pointer-events-none absolute bottom-3 right-3 w-7 h-7 text-[#C89B3C]" flipX flipY />
+
+            <div className="relative z-10 flex flex-col items-center">
+              <motion.div
+                initial={{ scale: 0.8, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                transition={{ duration: 0.7, ease: 'easeOut' }}
+                className="w-12 h-12 sm:w-13 sm:h-13 mb-1.5 rounded-full bg-[#FFFDF8] border border-[#C89B3C]/70 p-1 shadow-sm flex items-center justify-center overflow-hidden"
+              >
+                <img
+                  src={ganeshaIdolImg}
+                  alt="Lord Ganesha Idol"
+                  className="w-full h-full object-contain mix-blend-multiply"
+                />
+              </motion.div>
             <p className="font-serif-royal text-[11px] sm:text-xs tracking-[0.2em] uppercase text-[#7A162A] font-semibold">
               {t.gate.mantra}
             </p>
@@ -272,6 +278,7 @@ export default function GuestGate({ initialCode = '', initialError = '', onUnloc
           </div>
         </div>
       </motion.div>
+      </div>
     </div>
   );
 }

@@ -32,7 +32,6 @@ function TransparentNamasteVideo({ src, onFallback }) {
 
     let rafId = 0;
     let vfcId = 0;
-    let startDelayId = 0;
     let active = true;
     let hasFrameSent = false;
     let lastFrameKey = -1;
@@ -185,20 +184,24 @@ function TransparentNamasteVideo({ src, onFallback }) {
       }
     };
 
+    const onLoadedData = () => {
+      if (active) renderVideoFrame();
+    };
+    video.addEventListener('loadeddata', onLoadedData);
     startPlay();
-    // Let curtain opening settle smoothly for the first ~220ms before running pixel extraction
-    startDelayId = setTimeout(() => {
-      if (!active) return;
-      if (usesVfc) {
-        vfcId = video.requestVideoFrameCallback(onVfc);
-      } else {
-        rafId = requestAnimationFrame(onRaf);
-      }
-    }, 220);
+
+    if (video.readyState >= 2) {
+      renderVideoFrame();
+    }
+    if (usesVfc) {
+      vfcId = video.requestVideoFrameCallback(onVfc);
+    } else {
+      rafId = requestAnimationFrame(onRaf);
+    }
 
     return () => {
       active = false;
-      clearTimeout(startDelayId);
+      video.removeEventListener('loadeddata', onLoadedData);
       cancelAnimationFrame(rafId);
       if (usesVfc && vfcId && typeof video.cancelVideoFrameCallback === 'function') {
         video.cancelVideoFrameCallback(vfcId);
@@ -224,24 +227,10 @@ function TransparentNamasteVideo({ src, onFallback }) {
         ref={canvasRef}
         width={224}
         height={MAX_CANVAS_SIDE}
-        className={`w-full h-full object-contain rounded-2xl drop-shadow-[0_12px_20px_rgba(58,8,18,0.22)] transition-opacity duration-300 ${
+        className={`w-full h-full object-contain rounded-2xl drop-shadow-[0_12px_20px_rgba(58,8,18,0.22)] transition-opacity duration-200 ${
           hasFrame ? 'opacity-100' : 'opacity-0'
         }`}
       />
-      {!hasFrame && (
-        <div className="absolute inset-0 flex items-end justify-center gap-3 px-2 pt-2">
-          <img
-            src={brideNamastePng}
-            alt="Bride Pooja welcoming with Namaste"
-            className="h-[92%] w-auto object-contain drop-shadow-[0_10px_18px_rgba(58,8,18,0.2)]"
-          />
-          <img
-            src={groomNamastePng}
-            alt="Groom Mayank welcoming with Namaste"
-            className="h-[95%] w-auto object-contain drop-shadow-[0_10px_18px_rgba(58,8,18,0.2)]"
-          />
-        </div>
-      )}
     </>
   );
 }

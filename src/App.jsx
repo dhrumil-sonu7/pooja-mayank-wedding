@@ -18,8 +18,7 @@ import bridePhoto from '../assets/images/bride.jpeg';
 import groomPhoto from '../assets/images/groom.jpeg';
 import couplePhotoDefault from '../assets/images/couple.jpeg';
 import mandalaGoldClean from '../assets/images/mandala-gold-clean.png';
-import brideNamastePng from '../assets/images/bride_namaste.png';
-import groomNamastePng from '../assets/images/groom_namaste.png';
+import coupleNamasteVideo from '../assets/videos/bride&groom_namaste.mp4';
 import ganeshaIdolImg from '../assets/icons/ganesha-idol.jpg';
 import shreenathjiIdolImg from '../assets/icons/shreenathji-idol.jpg';
 
@@ -107,8 +106,6 @@ function AppContent() {
       if (cancelled) return;
       const urls = [
         mandalaGoldClean,
-        brideNamastePng,
-        groomNamastePng,
         ganeshaIdolImg,
         shreenathjiIdolImg,
         bridePhoto,
@@ -123,6 +120,13 @@ function AppContent() {
           img.decode().catch(() => {});
         }
       });
+
+      const preloadVideo = document.createElement('video');
+      preloadVideo.preload = 'auto';
+      preloadVideo.muted = true;
+      preloadVideo.playsInline = true;
+      preloadVideo.src = coupleNamasteVideo;
+      preloadVideo.load();
     }, 250);
     return () => {
       cancelled = true;
