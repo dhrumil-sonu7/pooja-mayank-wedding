@@ -171,7 +171,7 @@ function AppContent() {
   }, []);
 
   const handleReplayWelcome = useCallback(() => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
     setWelcomeKey((k) => k + 1);
     setPhase('welcome');
   }, []);
@@ -209,35 +209,39 @@ function AppContent() {
           onUnlock={handleUnlock}
         />
       ) : (
-        <div className="relative min-h-dvh bg-royal-palace">
-          {/* Main Wedding Invitation Content (viewport blur handled cleanly by CurtainWelcomeOverlay) */}
-          <div
-            className="transition-transform duration-700 ease-out"
-            style={{
-              transform: phase === 'welcome' ? 'scale(0.99)' : 'scale(1)',
-              willChange: phase === 'welcome' ? 'transform' : 'auto',
-            }}
-            aria-hidden={phase === 'welcome'}
-          >
-            <RoyalAtmosphere />
-            <SacredHeader />
-            <main>
-              <HeroSection
-                guest={guest}
-                onReplayWelcome={handleReplayWelcome}
-              />
-              <ScheduleSection />
-              <BlessingsSection
-                guest={guest}
-                onBeforeMediaRecord={handleBeforeMediaRecord}
-                onAfterMediaRecord={handleAfterMediaRecord}
-              />
-              <ScrollJourneyConnector label={t.schedule.connectors.toRsvp} />
-            </main>
-            <FooterRsvp guest={guest} />
+        <>
+          <div className="relative min-h-dvh bg-royal-palace overflow-x-clip">
+            {/* Main Wedding Invitation Content (viewport blur handled cleanly by CurtainWelcomeOverlay) */}
+            <div
+              className="transition-transform duration-700 ease-out"
+              style={{
+                transform: phase === 'welcome' ? 'scale(0.99)' : 'scale(1)',
+                willChange: phase === 'welcome' ? 'transform' : 'auto',
+              }}
+              aria-hidden={phase === 'welcome'}
+            >
+              <RoyalAtmosphere />
+              <SacredHeader />
+              <main>
+                <HeroSection
+                  guest={guest}
+                  onReplayWelcome={handleReplayWelcome}
+                />
+                <ScheduleSection />
+                <BlessingsSection
+                  guest={guest}
+                  onBeforeMediaRecord={handleBeforeMediaRecord}
+                  onAfterMediaRecord={handleAfterMediaRecord}
+                />
+                <ScrollJourneyConnector label={t.schedule.connectors.toRsvp} />
+              </main>
+              <FooterRsvp guest={guest} />
+            </div>
+
+            <MusicToggle playing={musicPlaying} onToggle={toggleMusic} />
           </div>
 
-          {/* Theatrical Curtain Reveal + Namaste Video Welcome Overlay */}
+          {/* Theatrical Curtain Reveal + Namaste Video Welcome Overlay (root viewport-pinned) */}
           <AnimatePresence>
             {phase === 'welcome' && (
               <CurtainWelcomeOverlay
@@ -247,9 +251,7 @@ function AppContent() {
               />
             )}
           </AnimatePresence>
-
-          <MusicToggle playing={musicPlaying} onToggle={toggleMusic} />
-        </div>
+        </>
       )}
     </MotionConfig>
   );

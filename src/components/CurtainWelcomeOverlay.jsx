@@ -285,7 +285,7 @@ export default function CurtainWelcomeOverlay({ guest, onComplete }) {
       initial={{ opacity: 1 }}
       animate={{ opacity: exiting ? 0 : 1 }}
       transition={{ duration: 0.7, ease: 'easeInOut' }}
-      className="fixed inset-0 min-h-[100lvh] z-50 flex items-center justify-center overflow-hidden"
+      className="fixed inset-0 w-full h-dvh z-50 flex items-center justify-center p-4 overflow-hidden"
     >
       {/* Blurred Translucent Backdrop over Main Invitation */}
       <motion.div
@@ -314,14 +314,14 @@ export default function CurtainWelcomeOverlay({ guest, onComplete }) {
 
       {/* Step 2 & 3: Foreground Bride & Groom Namaste (Transparent Background) + Personalized Greeting */}
       <motion.div
-        initial={{ opacity: 0, scale: 0.84, y: 26 }}
+        initial={{ opacity: 0, scale: 0.84, y: 20 }}
         animate={
           exiting
             ? { opacity: 0, scale: 0.92, y: -14 }
             : { opacity: curtainsParted ? 1 : 0, scale: curtainsParted ? 1 : 0.88, y: 0 }
         }
         transition={{ duration: 0.9, delay: exiting ? 0 : 0.62, ease: [0.22, 1, 0.36, 1] }}
-        className="relative z-20 mx-4 w-full max-w-md rounded-[28px] bg-[#FAF2E2]/95 bg-card-silk px-6 py-7 sm:px-8 sm:py-8 text-center shadow-[0_32px_95px_rgba(0,0,0,0.58)] border border-[#C89B3C]/70"
+        className="relative z-20 mx-auto w-full max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-[28px] bg-[#FAF2E2]/95 bg-card-silk px-5 py-5 sm:px-8 sm:py-7 text-center shadow-[0_32px_95px_rgba(0,0,0,0.58)] border border-[#C89B3C]/70"
       >
         <div className="pointer-events-none absolute inset-2.5 rounded-[20px] border border-[#C89B3C]/40" />
         <CornerOrnament className="pointer-events-none absolute top-3.5 left-3.5 w-7 h-7 text-[#C89B3C]" />
@@ -336,7 +336,7 @@ export default function CurtainWelcomeOverlay({ guest, onComplete }) {
           </div>
 
           {/* Transparent Background Namaste Stage (NO white box!) */}
-          <div className="mt-3 relative w-52 h-64 sm:w-60 sm:h-72 flex items-center justify-center">
+          <div className="mt-3 relative w-52 h-60 sm:w-60 sm:h-72 flex items-center justify-center">
             {/* Soft golden mandala halo behind the couple */}
             <motion.div
               aria-hidden="true"
@@ -370,7 +370,7 @@ export default function CurtainWelcomeOverlay({ guest, onComplete }) {
             </div>
           </div>
 
-          <GoldDivider className="my-3" />
+          <GoldDivider className="my-2.5" />
 
           <motion.p
             initial={{ opacity: 0, y: 12 }}
@@ -387,7 +387,7 @@ export default function CurtainWelcomeOverlay({ guest, onComplete }) {
           </p>
 
           {/* Progress shimmer bar */}
-          <div className="mt-5 w-full max-w-[220px] h-1 rounded-full bg-[#C89B3C]/20 overflow-hidden">
+          <div className="mt-4 w-full max-w-[220px] h-1 rounded-full bg-[#C89B3C]/20 overflow-hidden">
             <motion.div
               initial={{ scaleX: 0 }}
               animate={{ scaleX: 1 }}
@@ -400,7 +400,7 @@ export default function CurtainWelcomeOverlay({ guest, onComplete }) {
           <button
             type="button"
             onClick={handleSkip}
-            className="mt-4 cursor-pointer inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#7A162A] hover:text-[#4A0D18] focus:outline-none focus-visible:underline"
+            className="mt-3 cursor-pointer inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#7A162A] hover:text-[#4A0D18] focus:outline-none focus-visible:underline"
           >
             <span>{t.welcome.enterBtn}</span>
             <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { KeyRound, Sparkles, AlertCircle } from 'lucide-react';
 import ganeshaIdolImg from '../../assets/icons/ganesha-idol.jpg';
@@ -13,9 +13,14 @@ export default function GuestGate({ initialCode = '', initialError = '', onUnloc
   const [code, setCode] = useState(() => normalizeCode(initialCode));
   const [error, setError] = useState(initialError);
   const [shakeKey, setShakeKey] = useState(0);
+  const unlockingRef = useRef(false);
+  const unlockTimerRef = useRef(null);
 
   useEffect(() => {
     window.scrollTo(0, 0);
+    return () => {
+      if (unlockTimerRef.current) clearTimeout(unlockTimerRef.current);
+    };
   }, []);
 
   const handleInputChange = (e) => {
@@ -26,6 +31,7 @@ export default function GuestGate({ initialCode = '', initialError = '', onUnloc
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    if (unlockingRef.current) return;
     const cleaned = normalizeCode(code);
     setCode(cleaned);
 
@@ -42,10 +48,19 @@ export default function GuestGate({ initialCode = '', initialError = '', onUnloc
       return;
     }
 
-    if (typeof document !== 'undefined' && document.activeElement instanceof HTMLElement) {
-      document.activeElement.blur();
+    unlockingRef.current = true;
+    const activeEl = typeof document !== 'undefined' ? document.activeElement : null;
+    const wasInputFocused =
+      activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA');
+    if (wasInputFocused && typeof activeEl.blur === 'function') {
+      activeEl.blur();
     }
-    onUnlock(guest);
+
+    if (wasInputFocused && typeof window !== 'undefined' && window.innerWidth < 768) {
+      unlockTimerRef.current = setTimeout(() => onUnlock(guest), 130);
+    } else {
+      onUnlock(guest);
+    }
   };
 
   return (
