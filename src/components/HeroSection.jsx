@@ -255,7 +255,7 @@ export default function HeroSection({ guest, onReplayWelcome }) {
                     </div>
                   </div>
                   <h1
-                    className={`mt-3 gold-shimmer-text leading-tight py-0.5 ${
+                    className={`mt-2 gold-shimmer-text leading-[1.28] px-4 pt-1.5 pb-1 ${
                       lang === 'en'
                         ? 'font-script text-5xl sm:text-5xl'
                         : 'font-serif-royal text-3xl sm:text-4xl font-bold'
@@ -304,7 +304,7 @@ export default function HeroSection({ guest, onReplayWelcome }) {
                     </div>
                   </div>
                   <h2
-                    className={`mt-3 gold-shimmer-text leading-tight py-0.5 ${
+                    className={`mt-2 gold-shimmer-text leading-[1.28] px-4 pt-1.5 pb-1 ${
                       lang === 'en'
                         ? 'font-script text-5xl sm:text-5xl'
                         : 'font-serif-royal text-3xl sm:text-4xl font-bold'

@@ -163,10 +163,10 @@ export default function GuestGate({ initialCode = '', initialError = '', onUnloc
             </p>
             <h1
               aria-label={t.gate.coupleNames}
-              className="mt-1.5 flex flex-col items-center justify-center px-2"
+              className="mt-1 flex flex-col items-center justify-center px-2"
             >
               <span
-                className={`gold-shimmer-text inline-block px-2 leading-[1.08] ${
+                className={`gold-shimmer-text inline-block px-4 pt-2 pb-1 -mt-1.5 leading-[1.28] ${
                   lang === 'en'
                     ? 'font-script text-[2.45rem] sm:text-[2.95rem]'
                     : 'font-serif-royal text-2xl sm:text-3xl font-bold tracking-wide'
@@ -176,7 +176,7 @@ export default function GuestGate({ initialCode = '', initialError = '', onUnloc
               </span>
               <span
                 aria-hidden="true"
-                className="my-0.5 inline-flex items-center justify-center gap-2 text-[#9E7322]"
+                className="-my-0.5 inline-flex items-center justify-center gap-2 text-[#9E7322]"
               >
                 <span className="h-px w-5 bg-gradient-to-r from-transparent to-[#C89B3C]/75" />
                 <span
@@ -191,7 +191,7 @@ export default function GuestGate({ initialCode = '', initialError = '', onUnloc
                 <span className="h-px w-5 bg-gradient-to-l from-transparent to-[#C89B3C]/75" />
               </span>
               <span
-                className={`gold-shimmer-text inline-block px-2 leading-[1.08] ${
+                className={`gold-shimmer-text inline-block px-4 pt-2 pb-1 -mt-1 leading-[1.28] ${
                   lang === 'en'
                     ? 'font-script text-[2.45rem] sm:text-[2.95rem]'
                     : 'font-serif-royal text-2xl sm:text-3xl font-bold tracking-wide'
