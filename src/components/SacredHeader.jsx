@@ -122,10 +122,11 @@ export default function SacredHeader() {
             className="min-w-0 flex flex-col items-center text-center"
           >
             <BlessingShower label="Shreenathji Blessing">
-              <div className="w-full h-full rounded-full bg-white p-1 sm:p-1.5 overflow-hidden flex items-center justify-center">
+              <div className="w-full h-full rounded-full bg-white overflow-hidden flex items-center justify-center">
                 <img
                   src={shreenathjiIdolImg}
                   alt="Shreenathji Idol"
+                  style={{ transform: 'translateX(7.5%) scale(1.09)' }}
                   className="w-full h-full object-contain object-center"
                 />
               </div>
