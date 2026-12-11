@@ -201,7 +201,7 @@ function AppContent() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <Petals active />
+      <Petals active trackItinerary={phase === 'main'} />
       {phase === 'gate' || !guest ? (
         <GuestGate
           initialCode={initial.initialCode}

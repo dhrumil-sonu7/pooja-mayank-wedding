@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 
 function SharedPetalDefs() {
   return (
@@ -94,12 +94,22 @@ const KINDS = [
   'maroon-heart',
 ];
 
-export default function Petals({ active = true }) {
-  const petals = useMemo(
-    () =>
-      Array.from({ length: 20 }, (_, i) => ({
+export default function Petals({ active = true, trackItinerary = false }) {
+  const containerRef = useRef(null);
+  const [inItinerary, setInItinerary] = useState(false);
+
+  const petals = useMemo(() => {
+    let petalSeq = 0;
+    return Array.from({ length: 20 }, (_, i) => {
+      const kind = KINDS[i % KINDS.length];
+      const isPetal = kind === 'marigold' || kind === 'golden-petal';
+      const seq = isPetal ? petalSeq++ : -1;
+      return {
         id: i,
-        kind: KINDS[i % KINDS.length],
+        kind,
+        isPetal,
+        // Keep ~1/3 of petals (4 of 12) gently falling in itinerary; keep 100% of hearts untouched
+        fadeInItinerary: isPetal && seq % 3 !== 0,
         left: Math.random() * 100,
         size: 14 + Math.random() * 16,
         dur: 10 + Math.random() * 9,
@@ -108,14 +118,77 @@ export default function Petals({ active = true }) {
         spin: 160 + Math.random() * 360,
         sway: 16 + Math.random() * 26,
         opacity: 0.48 + Math.random() * 0.4,
-      })),
-    [],
-  );
+      };
+    });
+  }, []);
+
+  // Detect when viewport is inside Chapter I (Mehendi & Vivah Khel) through Chapter III (Grand Finale)
+  useEffect(() => {
+    if (!trackItinerary || typeof window === 'undefined') {
+      setInItinerary(false);
+      return undefined;
+    }
+
+    let rafId = 0;
+    const checkZone = () => {
+      rafId = 0;
+      const day1 = document.getElementById('day-1');
+      const day3 = document.getElementById('day-3');
+      const blessings = document.getElementById('blessings');
+      if (!day1 || !day3) {
+        setInItinerary(false);
+        return;
+      }
+
+      const vh = window.innerHeight || 800;
+      const enteredDay1 = day1.getBoundingClientRect().top <= vh * 0.62;
+      const beforeDay3End = day3.getBoundingClientRect().bottom >= vh * 0.32;
+      const beforeBlessings = !blessings || blessings.getBoundingClientRect().top > vh * 0.65;
+
+      setInItinerary(enteredDay1 && beforeDay3End && beforeBlessings);
+    };
+
+    const scheduleCheck = () => {
+      if (!rafId) rafId = requestAnimationFrame(checkZone);
+    };
+
+    checkZone();
+    window.addEventListener('scroll', scheduleCheck, { passive: true });
+    window.addEventListener('resize', scheduleCheck, { passive: true });
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', scheduleCheck);
+      window.removeEventListener('resize', scheduleCheck);
+    };
+  }, [trackItinerary]);
+
+  // Smoothly slow petal speed (without resetting positions!) during Chapter I–III; hearts stay normal speed
+  useEffect(() => {
+    const root = containerRef.current;
+    if (!root) return;
+    const rate = inItinerary ? 0.5 : 1;
+    const nodes = root.querySelectorAll('[data-petal-anim="true"]');
+    nodes.forEach((el) => {
+      if (typeof el.getAnimations !== 'function') return;
+      el.getAnimations().forEach((anim) => {
+        try {
+          if (typeof anim.updatePlaybackRate === 'function') {
+            anim.updatePlaybackRate(rate);
+          } else {
+            anim.playbackRate = rate;
+          }
+        } catch {
+          // ignore unsupported animations
+        }
+      });
+    });
+  }, [inItinerary, active]);
 
   if (!active) return null;
 
   return (
     <div
+      ref={containerRef}
       className="pointer-events-none fixed inset-0 z-[60] overflow-hidden"
       style={{ contain: 'layout style' }}
       aria-hidden="true"
@@ -125,26 +198,34 @@ export default function Petals({ active = true }) {
       {petals.map((p) => (
         <span
           key={p.id}
+          data-petal-anim={p.isPetal ? 'true' : undefined}
           className="petal-fall-item absolute -top-10"
           style={{
             left: `${p.left}%`,
-            opacity: p.opacity,
             animation: `petal-fall ${p.dur}s linear ${p.delay}s infinite`,
             '--drift': `${p.drift}px`,
             '--spin': `${p.spin}deg`,
           }}
         >
           <span
-            className="petal-sway-item block drop-shadow-[0_2px_6px_rgba(140,98,25,0.28)]"
+            className="block transition-opacity duration-700 ease-in-out"
             style={{
-              animation: `petal-sway ${(p.dur / 3).toFixed(2)}s ease-in-out infinite alternate`,
-              '--sway': `${p.sway}px`,
+              opacity: inItinerary && p.fadeInItinerary ? 0 : p.opacity,
             }}
           >
-            {p.kind === 'marigold' && <MarigoldPetalSvg size={p.size} />}
-            {p.kind === 'golden-petal' && <GoldenPetalSvg size={p.size} />}
-            {p.kind === 'golden-heart' && <GoldenHeartSvg size={p.size * 0.95} />}
-            {p.kind === 'maroon-heart' && <MaroonHeartSvg size={p.size * 0.95} />}
+            <span
+              data-petal-anim={p.isPetal ? 'true' : undefined}
+              className="petal-sway-item block drop-shadow-[0_2px_6px_rgba(140,98,25,0.28)]"
+              style={{
+                animation: `petal-sway ${(p.dur / 3).toFixed(2)}s ease-in-out infinite alternate`,
+                '--sway': `${p.sway}px`,
+              }}
+            >
+              {p.kind === 'marigold' && <MarigoldPetalSvg size={p.size} />}
+              {p.kind === 'golden-petal' && <GoldenPetalSvg size={p.size} />}
+              {p.kind === 'golden-heart' && <GoldenHeartSvg size={p.size * 0.95} />}
+              {p.kind === 'maroon-heart' && <MaroonHeartSvg size={p.size * 0.95} />}
+            </span>
           </span>
         </span>
       ))}
