@@ -2,6 +2,7 @@ import React, { useRef } from 'react';
 import { motion, useScroll, useSpring, useTransform } from 'motion/react';
 import { ArrowUp, Heart, MessageCircle, Phone } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import CraftedByCredit from './CraftedByCredit';
 import { CornerOrnament, FloralToran, GoldDivider } from './MandalaDecor';
 
 export default function FooterRsvp({ guest }) {
@@ -26,7 +27,7 @@ export default function FooterRsvp({ guest }) {
   };
 
   return (
-    <footer id="rsvp" ref={footerRef} className="relative z-10 pt-2 pb-24 px-4 scroll-mt-24">
+    <footer id="rsvp" ref={footerRef} className="relative z-10 pt-2 pb-16 sm:pb-20 px-4 scroll-mt-24">
       <div className="mx-auto max-w-4xl perspective-stage">
         <motion.div
           style={{
@@ -133,6 +134,8 @@ export default function FooterRsvp({ guest }) {
           </div>
         </motion.div>
       </div>
+
+      <CraftedByCredit variant="light" className="mt-7 sm:mt-8" />
     </footer>
   );
 }

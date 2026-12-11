@@ -86,6 +86,7 @@ function AppContent() {
   const [initial] = useState(resolveInitialState);
   const [guest, setGuest] = useState(initial.guest);
   const [phase, setPhase] = useState(initial.phase); // 'gate' | 'welcome' | 'main' | 'host'
+  const [mainSectionsReady, setMainSectionsReady] = useState(initial.phase === 'main');
   const [welcomeKey, setWelcomeKey] = useState(0);
   const [musicPlaying, setMusicPlaying] = useState(false);
   const wasPlayingBeforeRecordRef = useRef(false);
@@ -117,7 +118,7 @@ function AppContent() {
         img.decoding = 'async';
         img.src = src;
         if (typeof img.decode === 'function') {
-          img.decode().catch(() => {});
+          img.decode().catch(() => { });
         }
       });
 
@@ -156,6 +157,10 @@ function AppContent() {
     };
   }, [phase]);
 
+  const prepareAudio = useCallback(() => {
+    audioRef.current?.prime();
+  }, []);
+
   const handleUnlock = useCallback(async (unlockedGuest) => {
     setGuest(unlockedGuest);
     setWelcomeKey((k) => k + 1);
@@ -167,6 +172,7 @@ function AppContent() {
   }, []);
 
   const handleWelcomeComplete = useCallback(() => {
+    setMainSectionsReady(true);
     setPhase('main');
   }, []);
 
@@ -201,11 +207,12 @@ function AppContent() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <Petals active trackItinerary={phase === 'main'} />
+      <Petals active={phase !== 'welcome'} trackItinerary={phase === 'main'} />
       {phase === 'gate' || !guest ? (
         <GuestGate
           initialCode={initial.initialCode}
           initialError={initial.initialError}
+          onPrepareAudio={prepareAudio}
           onUnlock={handleUnlock}
         />
       ) : (
@@ -228,15 +235,19 @@ function AppContent() {
                   guest={guest}
                   onReplayWelcome={handleReplayWelcome}
                 />
-                <ScheduleSection />
-                <BlessingsSection
-                  guest={guest}
-                  onBeforeMediaRecord={handleBeforeMediaRecord}
-                  onAfterMediaRecord={handleAfterMediaRecord}
-                />
-                <ScrollJourneyConnector label={t.schedule.connectors.toRsvp} />
+                {mainSectionsReady && (
+                  <>
+                    <ScheduleSection />
+                    <BlessingsSection
+                      guest={guest}
+                      onBeforeMediaRecord={handleBeforeMediaRecord}
+                      onAfterMediaRecord={handleAfterMediaRecord}
+                    />
+                    <ScrollJourneyConnector label={t.schedule.connectors.toRsvp} />
+                  </>
+                )}
               </main>
-              <FooterRsvp guest={guest} />
+              {mainSectionsReady && <FooterRsvp guest={guest} />}
             </div>
 
             <MusicToggle playing={musicPlaying} onToggle={toggleMusic} />

@@ -255,6 +255,12 @@ export const TRANSLATIONS = {
       whatsappMessage: (guestNames) =>
         `Namaste Dhrumil! Warmest congratulations on Pooja & Mayank's Shubh Vivah. Confirming RSVP from ${guestNames} — we look forward to blessing the couple and celebrating together!`,
     },
+    crafted: {
+      prefix: 'Crafted By',
+      name: 'Dhrumil Somani',
+      whatsappText:
+        "Hi Dhrumil! Loved the digital wedding invitation crafted for Pooja & Mayank's Shubh Vivah.",
+    },
   },
 
   gu: {
@@ -508,6 +514,12 @@ export const TRANSLATIONS = {
       whatsappMessage: (guestNames) =>
         `નમસ્તે ધ્રુમિલ! પૂજા અને મયંકના શુભ વિવાહની હાર્દિક શુભેચ્છાઓ. ${guestNames} તરફથી RSVP કન્ફર્મ કરીએ છીએ — ઉત્સવમાં સાથે જોડાવા અમે આતુર છીએ!`,
     },
+    crafted: {
+      prefix: 'સર્જન ·',
+      name: 'ધ્રુમિલ સોમાની',
+      whatsappText:
+        'નમસ્તે ધ્રુમિલ! પૂજા અને મયંકના શુભ વિવાહનું ડિજિટલ આમંત્રણ ખૂબ જ સુંદર બન્યું છે.',
+    },
   },
 
   hi: {
@@ -760,6 +772,12 @@ export const TRANSLATIONS = {
       backToTop: 'ऊपर जाएँ',
       whatsappMessage: (guestNames) =>
         `नमस्ते ध्रुमिल! पूजा और मयंक के शुभ विवाह की हार्दिक शुभकामनाएँ। ${guestNames} की ओर से RSVP कन्फर्म कर रहे हैं — उत्सव में शामिल होने के लिए हम उत्सुक हैं!`,
+    },
+    crafted: {
+      prefix: 'सृजन ·',
+      name: 'ध्रुमिल सोमानी',
+      whatsappText:
+        'नमस्ते ध्रुमिल! पूजा और मयंक के शुभ विवाह का डिजिटल आमंत्रण बेहद सुंदर बना है।',
     },
   },
 };

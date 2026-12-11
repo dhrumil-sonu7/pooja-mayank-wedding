@@ -6,20 +6,53 @@ import mandalaGoldClean from '../../assets/images/mandala-gold-clean.png';
 import { lookupGuest, normalizeCode } from '../data/guests';
 import { useLanguage } from '../context/LanguageContext';
 import LanguageSwitcher from './LanguageSwitcher';
+import CraftedByCredit from './CraftedByCredit';
 import { CornerOrnament, FloralToran, GoldDivider, MandalaSvg } from './MandalaDecor';
 
-export default function GuestGate({ initialCode = '', initialError = '', onUnlock }) {
+export default function GuestGate({ initialCode = '', initialError = '', onPrepareAudio, onUnlock }) {
   const { lang, t } = useLanguage();
   const [code, setCode] = useState(() => normalizeCode(initialCode));
   const [error, setError] = useState(initialError);
   const [shakeKey, setShakeKey] = useState(0);
+  const [isUnlocking, setIsUnlocking] = useState(false);
+  const inputRef = useRef(null);
   const unlockingRef = useRef(false);
-  const unlockTimerRef = useRef(null);
+  const inputFocusedRef = useRef(false);
+  const lastBlurTimeRef = useRef(0);
+  const restViewportRef = useRef({
+    width: typeof window !== 'undefined' ? window.innerWidth : 0,
+    height:
+      typeof window !== 'undefined'
+        ? Math.max(window.innerHeight || 0, window.visualViewport?.height || 0)
+        : 0,
+  });
+  const unlockCleanupRef = useRef(null);
 
   useEffect(() => {
     window.scrollTo(0, 0);
+
+    const updateRestingHeight = () => {
+      if (typeof window === 'undefined' || unlockingRef.current) return;
+      const vw = window.innerWidth;
+      const vh = window.visualViewport?.height || window.innerHeight;
+      // Reset height baseline if orientation / width changes
+      if (Math.abs(vw - restViewportRef.current.width) > 40) {
+        restViewportRef.current = { width: vw, height: vh };
+        return;
+      }
+      if (!inputFocusedRef.current) {
+        restViewportRef.current.height = Math.max(restViewportRef.current.height, vh);
+      }
+    };
+
+    const vv = typeof window !== 'undefined' ? window.visualViewport : null;
+    window.addEventListener('resize', updateRestingHeight, { passive: true });
+    vv?.addEventListener('resize', updateRestingHeight, { passive: true });
+
     return () => {
-      if (unlockTimerRef.current) clearTimeout(unlockTimerRef.current);
+      window.removeEventListener('resize', updateRestingHeight);
+      vv?.removeEventListener('resize', updateRestingHeight);
+      if (unlockCleanupRef.current) unlockCleanupRef.current();
     };
   }, []);
 
@@ -49,18 +82,78 @@ export default function GuestGate({ initialCode = '', initialError = '', onUnloc
     }
 
     unlockingRef.current = true;
+    setIsUnlocking(true);
+    onPrepareAudio?.();
+
+    const vv = typeof window !== 'undefined' ? window.visualViewport : null;
+    const getCurrentHeight = () => (vv ? vv.height : window.innerHeight);
     const activeEl = typeof document !== 'undefined' ? document.activeElement : null;
-    const wasInputFocused =
-      activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA');
-    if (wasInputFocused && typeof activeEl.blur === 'function') {
+    const isInputFocused =
+      inputFocusedRef.current ||
+      activeEl === inputRef.current ||
+      (activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA'));
+    const recentlyFocused = Date.now() - lastBlurTimeRef.current < 550;
+    const viewportShrunk =
+      restViewportRef.current.height > 0 && getCurrentHeight() < restViewportRef.current.height - 70;
+    const isMobileEnv =
+      typeof window !== 'undefined' &&
+      (window.innerWidth < 1024 || (typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0));
+
+    // Dismiss the mobile keyboard right on the Guest Gate before opening any curtains
+    if (inputRef.current && typeof inputRef.current.blur === 'function') {
+      inputRef.current.blur();
+    }
+    if (activeEl && typeof activeEl.blur === 'function') {
       activeEl.blur();
     }
 
-    if (wasInputFocused && typeof window !== 'undefined' && window.innerWidth < 768) {
-      unlockTimerRef.current = setTimeout(() => onUnlock(guest), 130);
-    } else {
+    const shouldWaitForKeyboard = viewportShrunk || ((isInputFocused || recentlyFocused) && isMobileEnv);
+
+    if (!shouldWaitForKeyboard) {
       onUnlock(guest);
+      return;
     }
+
+    let finished = false;
+    let settleTimer = 0;
+    let fallbackTimer = 0;
+    let rafId = 0;
+
+    const cleanup = () => {
+      window.removeEventListener('resize', onViewportChange);
+      vv?.removeEventListener('resize', onViewportChange);
+      clearTimeout(settleTimer);
+      clearTimeout(fallbackTimer);
+      cancelAnimationFrame(rafId);
+    };
+
+    const completeUnlock = () => {
+      if (finished) return;
+      finished = true;
+      cleanup();
+      unlockCleanupRef.current = null;
+      window.scrollTo(0, 0);
+      rafId = requestAnimationFrame(() => {
+        onUnlock(guest);
+      });
+    };
+
+    const onViewportChange = () => {
+      if (finished) return;
+      clearTimeout(settleTimer);
+      const currentH = getCurrentHeight();
+      const restored = currentH >= restViewportRef.current.height - 24;
+      // Wait just long enough after final resize for the OS keyboard dismiss transition to finish
+      settleTimer = setTimeout(completeUnlock, restored ? 110 : 230);
+    };
+
+    window.addEventListener('resize', onViewportChange, { passive: true });
+    vv?.addEventListener('resize', onViewportChange, { passive: true });
+
+    // Safety cap: if device uses an overlay/floating keyboard with no resize events, proceed once animation completes
+    fallbackTimer = setTimeout(completeUnlock, viewportShrunk ? 620 : 420);
+
+    unlockCleanupRef.current = cleanup;
   };
 
   return (
@@ -90,17 +183,17 @@ export default function GuestGate({ initialCode = '', initialError = '', onUnloc
         >
           {/* Warm Golden Radial Backlight Glow Behind Mandala */}
           <motion.div
-            animate={{ opacity: [0.55, 0.95, 0.55], scale: [0.95, 1.06, 0.95] }}
+            animate={{ opacity: [0.6, 0.95, 0.6], scale: [0.96, 1.05, 0.96] }}
             transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
             style={{ willChange: 'transform, opacity' }}
-            className="absolute w-[620px] h-[620px] sm:w-[920px] sm:h-[920px] rounded-full bg-[radial-gradient(circle_at_center,rgba(244,216,138,0.34)_0%,rgba(200,155,60,0.16)_38%,transparent_68%)] blur-xl"
+            className="absolute w-[620px] h-[620px] sm:w-[920px] sm:h-[920px] rounded-full bg-[radial-gradient(circle_at_center,rgba(244,216,138,0.34)_0%,rgba(200,155,60,0.16)_38%,transparent_68%)]"
           />
 
           {/* Outer Glowing Ornate Gold Mandala Halo */}
           <motion.div
             animate={{
               rotate: 360,
-              opacity: [0.22, 0.42, 0.22],
+              opacity: [0.24, 0.44, 0.24],
               scale: [0.985, 1.02, 0.985],
             }}
             transition={{
@@ -109,7 +202,6 @@ export default function GuestGate({ initialCode = '', initialError = '', onUnloc
               scale: { duration: 4.5, repeat: Infinity, ease: 'easeInOut' },
             }}
             style={{
-              filter: 'drop-shadow(0 0 22px rgba(244, 216, 138, 0.55))',
               willChange: 'transform, opacity',
               backfaceVisibility: 'hidden',
             }}
@@ -134,7 +226,6 @@ export default function GuestGate({ initialCode = '', initialError = '', onUnloc
               opacity: { duration: 5.5, repeat: Infinity, ease: 'easeInOut' },
             }}
             style={{
-              filter: 'drop-shadow(0 0 14px rgba(232, 201, 122, 0.65))',
               willChange: 'transform, opacity',
               backfaceVisibility: 'hidden',
             }}
@@ -243,6 +334,7 @@ export default function GuestGate({ initialCode = '', initialError = '', onUnloc
                     aria-hidden="true"
                   />
                   <input
+                    ref={inputRef}
                     id="invite-code-input"
                     name="inviteCode"
                     type="text"
@@ -252,8 +344,16 @@ export default function GuestGate({ initialCode = '', initialError = '', onUnloc
                     autoCorrect="off"
                     spellCheck={false}
                     autoComplete="off"
+                    readOnly={isUnlocking}
                     style={{ textTransform: 'none' }}
                     value={code}
+                    onFocus={() => {
+                      inputFocusedRef.current = true;
+                    }}
+                    onBlur={() => {
+                      inputFocusedRef.current = false;
+                      lastBlurTimeRef.current = Date.now();
+                    }}
                     onChange={handleInputChange}
                     placeholder={t.gate.placeholder}
                     aria-invalid={Boolean(error)}
@@ -282,9 +382,13 @@ export default function GuestGate({ initialCode = '', initialError = '', onUnloc
 
               <motion.button
                 type="submit"
-                whileHover={{ y: -2, boxShadow: '0 14px 30px rgba(92,16,32,0.42)' }}
-                whileTap={{ scale: 0.98 }}
-                className="w-full cursor-pointer inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#5C1020] via-[#7A162A] to-[#5C1020] px-5 py-3 text-sm sm:text-[15px] font-semibold tracking-[0.04em] text-[#FAF4E8] shadow-[0_10px_24px_rgba(92,16,32,0.35)] border border-[#E8C97A]/60 hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B3C] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF4E8] transition-all"
+                disabled={isUnlocking}
+                aria-busy={isUnlocking}
+                whileHover={isUnlocking ? undefined : { y: -2, boxShadow: '0 14px 30px rgba(92,16,32,0.42)' }}
+                whileTap={isUnlocking ? undefined : { scale: 0.98 }}
+                className={`w-full cursor-pointer inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#5C1020] via-[#7A162A] to-[#5C1020] px-5 py-3 text-sm sm:text-[15px] font-semibold tracking-[0.04em] text-[#FAF4E8] shadow-[0_10px_24px_rgba(92,16,32,0.35)] border border-[#E8C97A]/60 hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B3C] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF4E8] transition-all ${
+                  isUnlocking ? 'opacity-90 pointer-events-none' : ''
+                }`}
               >
                 <Sparkles className="w-4 h-4 shrink-0 text-[#E8C97A]" aria-hidden="true" />
                 <span>{t.gate.unlockBtn}</span>
@@ -294,6 +398,8 @@ export default function GuestGate({ initialCode = '', initialError = '', onUnloc
         </div>
       </motion.div>
       </div>
+
+      <CraftedByCredit variant="dark" className="mt-4 sm:mt-5" />
     </div>
   );
 }

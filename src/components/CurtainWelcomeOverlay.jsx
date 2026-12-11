@@ -70,7 +70,7 @@ function TransparentNamasteVideo({ src, onFallback }) {
     const renderVideoFrame = () => {
       if (!active || switchedNative || video.readyState < 2 || !ensureDimensions()) return;
 
-      const frameKey = Math.round(video.currentTime * 24);
+      const frameKey = Math.round(video.currentTime * 20);
       if (frameKey === lastFrameKey) return;
       lastFrameKey = frameKey;
 
@@ -167,7 +167,7 @@ function TransparentNamasteVideo({ src, onFallback }) {
       }
 
       ctx.putImageData(imgData, 0, 0);
-      if (frameCache.size < 96) {
+      if (frameCache.size < 48) {
         frameCache.set(frameKey, imgData);
       }
       if (!hasFrameSent) {
@@ -202,20 +202,22 @@ function TransparentNamasteVideo({ src, onFallback }) {
       if (active) renderVideoFrame();
     };
     video.addEventListener('loadeddata', onLoadedData);
-    startPlay();
 
     if (video.readyState >= 2) {
       renderVideoFrame();
     }
-    // Defer continuous frame loop briefly so initial curtain glide launches at full FPS
+    // Defer playback & continuous pixel loop briefly so the velvet curtains launch at 60fps
     loopDelayId = setTimeout(() => {
       if (!active) return;
-      if (usesVfc) {
-        vfcId = video.requestVideoFrameCallback(onVfc);
-      } else {
-        rafId = requestAnimationFrame(onRaf);
+      startPlay();
+      if (!switchedNative) {
+        if (usesVfc) {
+          vfcId = video.requestVideoFrameCallback(onVfc);
+        } else {
+          rafId = requestAnimationFrame(onRaf);
+        }
       }
-    }, 360);
+    }, 420);
 
     return () => {
       active = false;
@@ -236,7 +238,6 @@ function TransparentNamasteVideo({ src, onFallback }) {
         src={src}
         muted
         playsInline
-        autoPlay
         loop
         preload="auto"
         onError={onFallback}
@@ -310,12 +311,12 @@ export default function CurtainWelcomeOverlay({ guest, onComplete }) {
       initial={{ opacity: 1 }}
       animate={{ opacity: exiting ? 0 : 1 }}
       transition={{ duration: 0.7, ease: 'easeInOut' }}
-      className="fixed inset-0 w-full h-dvh z-50 flex items-center justify-center p-4 overflow-hidden"
+      className="fixed inset-0 w-full h-full z-50 flex items-center justify-center p-4 overflow-hidden"
     >
-      {/* Full Deep Viewport Blur Behind Welcome Medallion (fades via opacity for 60fps mobile performance) */}
+      {/* Full Deep Viewport Blur Behind Welcome Medallion (steady while curtains glide; fades smoothly on exit) */}
       <motion.div
         aria-hidden="true"
-        initial={{ opacity: 0.35 }}
+        initial={{ opacity: 1 }}
         animate={{ opacity: exiting ? 0 : 1 }}
         transition={{ duration: 0.7 }}
         style={{ willChange: 'opacity', transform: 'translateZ(0)' }}
@@ -332,6 +333,7 @@ export default function CurtainWelcomeOverlay({ guest, onComplete }) {
             : { opacity: curtainsParted ? 1 : 0, scale: curtainsParted ? 1.05 : 0.75, rotate: 45 }
         }
         transition={{ duration: 1.8, ease: 'easeOut' }}
+        style={{ willChange: 'transform, opacity' }}
         className="pointer-events-none absolute w-[480px] h-[480px] sm:w-[660px] sm:h-[660px] text-[#E8C97A]/28"
       >
         <MandalaSvg className="w-full h-full" />

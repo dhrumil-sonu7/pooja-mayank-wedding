@@ -90,6 +90,35 @@ export function createWeddingAudioController() {
   };
 
   return {
+    prime() {
+      if (audioEl) {
+        if (audioEl.paused) {
+          const prevMuted = audioEl.muted;
+          audioEl.muted = true;
+          const p = audioEl.play();
+          if (p && typeof p.then === 'function') {
+            p.then(() => {
+              audioEl.pause();
+              audioEl.currentTime = 0;
+              audioEl.muted = prevMuted;
+            }).catch(() => {
+              audioEl.muted = prevMuted;
+            });
+          } else {
+            audioEl.muted = prevMuted;
+          }
+        }
+        return;
+      }
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!audioCtx) {
+        audioCtx = new Ctx();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+    },
     async play() {
       if (audioEl) {
         try {
