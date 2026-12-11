@@ -110,8 +110,10 @@ export default function FooterRsvp({ guest }) {
             </div>
 
             <p
-              className={`mt-7 gold-foil-text-light py-1 ${
-                lang === 'en' ? 'font-script text-4xl' : 'font-serif-royal text-3xl font-bold'
+              className={`mt-6 gold-foil-text-light ${
+                lang === 'en'
+                  ? 'font-script text-4xl leading-[1.35] px-4 pt-2 pb-1.5'
+                  : 'font-serif-royal text-3xl font-bold leading-snug py-1'
               }`}
             >
               {tr.coupleFooter}

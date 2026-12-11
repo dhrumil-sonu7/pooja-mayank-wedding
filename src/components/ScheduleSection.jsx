@@ -502,10 +502,10 @@ export default function ScheduleSection() {
             {t.schedule.eyebrow}
           </p>
           <h2
-            className={`gold-shimmer-text mt-1 py-1 ${
+            className={`gold-shimmer-text mt-1 ${
               lang === 'en'
-                ? 'font-script text-4xl sm:text-6xl'
-                : 'font-serif-royal text-3xl sm:text-5xl font-bold'
+                ? 'font-script text-4xl sm:text-6xl leading-[1.35] px-4 pt-3 pb-2.5 -mt-1 -mb-1'
+                : 'font-serif-royal text-3xl sm:text-5xl font-bold leading-snug py-1'
             }`}
           >
             {t.schedule.heading}

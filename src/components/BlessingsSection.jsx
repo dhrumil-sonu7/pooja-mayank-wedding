@@ -358,10 +358,10 @@ export default function BlessingsSection({ guest, onBeforeMediaRecord, onAfterMe
               <span>{tb.chapter}</span>
             </span>
             <h2
-              className={`mt-2 text-[#FFF3C4] leading-tight ${
+              className={`mt-2 text-[#FFF3C4] ${
                 lang === 'en'
-                  ? 'font-script text-4xl sm:text-5xl'
-                  : 'font-serif-royal text-3xl sm:text-4xl font-bold'
+                  ? 'font-script text-4xl sm:text-5xl leading-[1.28] px-3 pt-1.5 pb-1'
+                  : 'font-serif-royal text-3xl sm:text-4xl font-bold leading-snug'
               }`}
             >
               {tb.heading}

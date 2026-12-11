@@ -373,10 +373,10 @@ export default function HeroSection({ guest, onReplayWelcome }) {
                     <div className="relative border-t-2 border-[#C89B3C] bg-gradient-to-r from-[#360711] via-[#5C1020] to-[#360711] px-4 py-3 sm:px-6 sm:py-3.5 flex items-center justify-between gap-3">
                       <div className="text-left">
                         <p
-                          className={`text-[#FFF3C4] leading-none drop-shadow-[0_2px_6px_rgba(0,0,0,0.45)] ${
+                          className={`text-[#FFF3C4] drop-shadow-[0_2px_6px_rgba(0,0,0,0.45)] ${
                             lang === 'en'
-                              ? 'font-script text-3xl sm:text-4xl'
-                              : 'font-serif-royal text-2xl sm:text-3xl font-bold'
+                              ? 'font-script text-3xl sm:text-4xl leading-[1.28] pt-1 pb-0.5 pr-2'
+                              : 'font-serif-royal text-2xl sm:text-3xl font-bold leading-snug'
                           }`}
                         >
                           {t.hero.coupleCaptionTitle}

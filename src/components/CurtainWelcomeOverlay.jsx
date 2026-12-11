@@ -7,17 +7,18 @@ import groomNamastePng from '../../assets/images/groom_namaste.png';
 import { useLanguage } from '../context/LanguageContext';
 import { CornerOrnament, GoldDivider, MandalaSvg } from './MandalaDecor';
 
-const MAX_CANVAS_SIDE = 260;
+const MAX_CANVAS_SIDE = 460;
 
 /**
- * Plays an MP4 video onto a transparent <canvas> at its native aspect ratio by flood-filling
- * only the exterior white background from the 4 edges, preserving white clothing inside outlines.
- * Throttles processing to decoded video frames and caches processed RGBA frames for smooth FPS.
+ * Plays an MP4 video onto a high-res transparent <canvas> at its native aspect ratio by
+ * flood-filling only the exterior white background from the 4 edges (preserving white outfits).
+ * If no white exterior background is detected, switches directly to the native HD <video> element.
  */
 function TransparentNamasteVideo({ src, onFallback }) {
   const videoRef = useRef(null);
   const canvasRef = useRef(null);
   const [hasFrame, setHasFrame] = useState(false);
+  const [useNativeVideo, setUseNativeVideo] = useState(false);
 
   useEffect(() => {
     const video = videoRef.current;
@@ -35,6 +36,7 @@ function TransparentNamasteVideo({ src, onFallback }) {
     let loopDelayId = 0;
     let active = true;
     let hasFrameSent = false;
+    let switchedNative = false;
     let lastFrameKey = -1;
 
     let cw = 0;
@@ -66,7 +68,7 @@ function TransparentNamasteVideo({ src, onFallback }) {
     };
 
     const renderVideoFrame = () => {
-      if (!active || video.readyState < 2 || !ensureDimensions()) return;
+      if (!active || switchedNative || video.readyState < 2 || !ensureDimensions()) return;
 
       const frameKey = Math.round(video.currentTime * 24);
       if (frameKey === lastFrameKey) return;
@@ -83,6 +85,8 @@ function TransparentNamasteVideo({ src, onFallback }) {
       }
 
       ctx.clearRect(0, 0, cw, ch);
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
       ctx.drawImage(video, 0, 0, cw, ch);
 
       const imgData = ctx.getImageData(0, 0, cw, ch);
@@ -92,6 +96,7 @@ function TransparentNamasteVideo({ src, onFallback }) {
       bgMask.fill(0);
       let head = 0;
       let tail = 0;
+      let bgCount = 0;
 
       const enqueue = (idx) => {
         if (visited[idx] === 0) {
@@ -119,6 +124,7 @@ function TransparentNamasteVideo({ src, onFallback }) {
         const minC = r < g ? (r < b ? r : b) : g < b ? g : b;
 
         if (r >= 224 && g >= 224 && b >= 224 && maxC - minC < 30) {
+          bgCount++;
           bgMask[idx] = 1;
           d[p + 3] = 0;
 
@@ -129,6 +135,13 @@ function TransparentNamasteVideo({ src, onFallback }) {
           if (y > 0) enqueue(idx - cw);
           if (y < ch - 1) enqueue(idx + cw);
         }
+      }
+
+      // If video has no white border background, show native HD <video> directly for maximum clarity
+      if (!hasFrameSent && bgCount < 16) {
+        switchedNative = true;
+        setUseNativeVideo(true);
+        return;
       }
 
       // Feather 1px fringe along the cutout edge
@@ -227,16 +240,22 @@ function TransparentNamasteVideo({ src, onFallback }) {
         loop
         preload="auto"
         onError={onFallback}
-        className="pointer-events-none absolute w-px h-px opacity-0"
+        className={
+          useNativeVideo
+            ? 'w-full h-full object-contain rounded-2xl drop-shadow-[0_12px_20px_rgba(58,8,18,0.22)]'
+            : 'pointer-events-none absolute w-px h-px opacity-0'
+        }
       />
-      <canvas
-        ref={canvasRef}
-        width={235}
-        height={MAX_CANVAS_SIDE}
-        className={`w-full h-full object-contain rounded-2xl drop-shadow-[0_12px_20px_rgba(58,8,18,0.22)] transition-opacity duration-200 ${
-          hasFrame ? 'opacity-100' : 'opacity-0'
-        }`}
-      />
+      {!useNativeVideo && (
+        <canvas
+          ref={canvasRef}
+          width={415}
+          height={MAX_CANVAS_SIDE}
+          className={`w-full h-full object-contain rounded-2xl drop-shadow-[0_12px_20px_rgba(58,8,18,0.22)] transition-opacity duration-200 ${
+            hasFrame ? 'opacity-100' : 'opacity-0'
+          }`}
+        />
+      )}
     </>
   );
 }
