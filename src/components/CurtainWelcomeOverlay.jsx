@@ -7,7 +7,7 @@ import groomNamastePng from '../../assets/images/groom_namaste.png';
 import { useLanguage } from '../context/LanguageContext';
 import { CornerOrnament, GoldDivider, MandalaSvg } from './MandalaDecor';
 
-const MAX_CANVAS_SIDE = 340;
+const MAX_CANVAS_SIDE = 260;
 
 /**
  * Plays an MP4 video onto a transparent <canvas> at its native aspect ratio by flood-filling
@@ -32,6 +32,7 @@ function TransparentNamasteVideo({ src, onFallback }) {
 
     let rafId = 0;
     let vfcId = 0;
+    let loopDelayId = 0;
     let active = true;
     let hasFrameSent = false;
     let lastFrameKey = -1;
@@ -193,14 +194,19 @@ function TransparentNamasteVideo({ src, onFallback }) {
     if (video.readyState >= 2) {
       renderVideoFrame();
     }
-    if (usesVfc) {
-      vfcId = video.requestVideoFrameCallback(onVfc);
-    } else {
-      rafId = requestAnimationFrame(onRaf);
-    }
+    // Defer continuous frame loop briefly so initial curtain glide launches at full FPS
+    loopDelayId = setTimeout(() => {
+      if (!active) return;
+      if (usesVfc) {
+        vfcId = video.requestVideoFrameCallback(onVfc);
+      } else {
+        rafId = requestAnimationFrame(onRaf);
+      }
+    }, 360);
 
     return () => {
       active = false;
+      clearTimeout(loopDelayId);
       video.removeEventListener('loadeddata', onLoadedData);
       cancelAnimationFrame(rafId);
       if (usesVfc && vfcId && typeof video.cancelVideoFrameCallback === 'function') {
@@ -287,13 +293,14 @@ export default function CurtainWelcomeOverlay({ guest, onComplete }) {
       transition={{ duration: 0.7, ease: 'easeInOut' }}
       className="fixed inset-0 w-full h-dvh z-50 flex items-center justify-center p-4 overflow-hidden"
     >
-      {/* Blurred Translucent Backdrop over Main Invitation */}
+      {/* Full Deep Viewport Blur Behind Welcome Medallion (fades via opacity for 60fps mobile performance) */}
       <motion.div
         aria-hidden="true"
         initial={{ opacity: 0.35 }}
         animate={{ opacity: exiting ? 0 : 1 }}
         transition={{ duration: 0.7 }}
-        className="absolute inset-0 bg-[#2A050D]/52 backdrop-blur-md"
+        style={{ willChange: 'opacity', transform: 'translateZ(0)' }}
+        className="absolute inset-0 bg-[#2A050D]/56 backdrop-blur-[18px]"
       />
 
       {/* Luminous Spotlight Mandala Halo behind Welcome Medallion */}
