@@ -7,11 +7,11 @@ import groomNamastePng from '../../assets/images/groom_namaste.png';
 import { useLanguage } from '../context/LanguageContext';
 import { CornerOrnament, GoldDivider, MandalaSvg } from './MandalaDecor';
 
-const CANVAS_SIZE = 280;
+const MAX_CANVAS_SIDE = 340;
 
 /**
- * Plays an MP4 video onto a transparent <canvas> by flood-filling only the
- * exterior white background from the 4 edges, preserving white clothing inside outlines.
+ * Plays an MP4 video onto a transparent <canvas> at its native aspect ratio by flood-filling
+ * only the exterior white background from the 4 edges, preserving white clothing inside outlines.
  * Throttles processing to decoded video frames and caches processed RGBA frames for smooth FPS.
  */
 function TransparentNamasteVideo({ src, onFallback }) {
@@ -37,14 +37,36 @@ function TransparentNamasteVideo({ src, onFallback }) {
     let hasFrameSent = false;
     let lastFrameKey = -1;
 
-    const total = CANVAS_SIZE * CANVAS_SIZE;
-    const visited = new Uint8Array(total);
-    const bgMask = new Uint8Array(total);
-    const queue = new Int32Array(total);
+    let cw = 0;
+    let ch = 0;
+    let total = 0;
+    let visited = null;
+    let bgMask = null;
+    let queue = null;
     const frameCache = new Map();
 
+    const ensureDimensions = () => {
+      const vw = video.videoWidth;
+      const vh = video.videoHeight;
+      if (!vw || !vh) return false;
+      const nextW = vw >= vh ? MAX_CANVAS_SIDE : Math.max(1, Math.round((MAX_CANVAS_SIDE * vw) / vh));
+      const nextH = vw >= vh ? Math.max(1, Math.round((MAX_CANVAS_SIDE * vh) / vw)) : MAX_CANVAS_SIDE;
+      if (nextW === cw && nextH === ch && visited) return true;
+
+      cw = nextW;
+      ch = nextH;
+      canvas.width = cw;
+      canvas.height = ch;
+      total = cw * ch;
+      visited = new Uint8Array(total);
+      bgMask = new Uint8Array(total);
+      queue = new Int32Array(total);
+      frameCache.clear();
+      return true;
+    };
+
     const renderVideoFrame = () => {
-      if (!active || video.readyState < 2 || video.videoWidth <= 0) return;
+      if (!active || video.readyState < 2 || !ensureDimensions()) return;
 
       const frameKey = Math.round(video.currentTime * 24);
       if (frameKey === lastFrameKey) return;
@@ -60,10 +82,10 @@ function TransparentNamasteVideo({ src, onFallback }) {
         return;
       }
 
-      ctx.clearRect(0, 0, CANVAS_SIZE, CANVAS_SIZE);
-      ctx.drawImage(video, 0, 0, CANVAS_SIZE, CANVAS_SIZE);
+      ctx.clearRect(0, 0, cw, ch);
+      ctx.drawImage(video, 0, 0, cw, ch);
 
-      const imgData = ctx.getImageData(0, 0, CANVAS_SIZE, CANVAS_SIZE);
+      const imgData = ctx.getImageData(0, 0, cw, ch);
       const d = imgData.data;
 
       visited.fill(0);
@@ -78,13 +100,13 @@ function TransparentNamasteVideo({ src, onFallback }) {
         }
       };
 
-      for (let x = 0; x < CANVAS_SIZE; x++) {
+      for (let x = 0; x < cw; x++) {
         enqueue(x);
-        enqueue((CANVAS_SIZE - 1) * CANVAS_SIZE + x);
+        enqueue((ch - 1) * cw + x);
       }
-      for (let y = 0; y < CANVAS_SIZE; y++) {
-        enqueue(y * CANVAS_SIZE);
-        enqueue(y * CANVAS_SIZE + (CANVAS_SIZE - 1));
+      for (let y = 0; y < ch; y++) {
+        enqueue(y * cw);
+        enqueue(y * cw + (cw - 1));
       }
 
       while (head < tail) {
@@ -100,19 +122,19 @@ function TransparentNamasteVideo({ src, onFallback }) {
           bgMask[idx] = 1;
           d[p + 3] = 0;
 
-          const x = idx % CANVAS_SIZE;
-          const y = (idx - x) / CANVAS_SIZE;
+          const x = idx % cw;
+          const y = (idx - x) / cw;
           if (x > 0) enqueue(idx - 1);
-          if (x < CANVAS_SIZE - 1) enqueue(idx + 1);
-          if (y > 0) enqueue(idx - CANVAS_SIZE);
-          if (y < CANVAS_SIZE - 1) enqueue(idx + CANVAS_SIZE);
+          if (x < cw - 1) enqueue(idx + 1);
+          if (y > 0) enqueue(idx - cw);
+          if (y < ch - 1) enqueue(idx + cw);
         }
       }
 
       // Feather 1px fringe along the cutout edge
-      for (let y = 1; y < CANVAS_SIZE - 1; y++) {
-        const row = y * CANVAS_SIZE;
-        for (let x = 1; x < CANVAS_SIZE - 1; x++) {
+      for (let y = 1; y < ch - 1; y++) {
+        const row = y * cw;
+        for (let x = 1; x < cw - 1; x++) {
           const idx = row + x;
           if (bgMask[idx] === 0) {
             const p = idx * 4;
@@ -122,12 +144,7 @@ function TransparentNamasteVideo({ src, onFallback }) {
             const maxC = r > g ? (r > b ? r : b) : g > b ? g : b;
             const minC = r < g ? (r < b ? r : b) : g < b ? g : b;
             if (r > 200 && g > 200 && b > 200 && maxC - minC < 32) {
-              if (
-                bgMask[idx - 1] ||
-                bgMask[idx + 1] ||
-                bgMask[idx - CANVAS_SIZE] ||
-                bgMask[idx + CANVAS_SIZE]
-              ) {
+              if (bgMask[idx - 1] || bgMask[idx + 1] || bgMask[idx - cw] || bgMask[idx + cw]) {
                 const lum = (r + g + b) / 3;
                 d[p + 3] = Math.max(0, Math.min(255, Math.round((245 - lum) * 4.5)));
               }
@@ -205,9 +222,9 @@ function TransparentNamasteVideo({ src, onFallback }) {
       />
       <canvas
         ref={canvasRef}
-        width={CANVAS_SIZE}
-        height={CANVAS_SIZE}
-        className={`w-full h-full object-contain drop-shadow-[0_12px_20px_rgba(58,8,18,0.22)] transition-opacity duration-300 ${
+        width={MAX_CANVAS_SIDE}
+        height={191}
+        className={`w-full h-full object-contain rounded-2xl drop-shadow-[0_12px_20px_rgba(58,8,18,0.22)] transition-opacity duration-300 ${
           hasFrame ? 'opacity-100' : 'opacity-0'
         }`}
       />
@@ -330,7 +347,7 @@ export default function CurtainWelcomeOverlay({ guest, onComplete }) {
           </div>
 
           {/* Transparent Background Namaste Stage (NO white box!) */}
-          <div className="mt-4 relative w-64 h-64 sm:w-72 sm:h-72 flex items-center justify-center">
+          <div className="mt-4 relative w-full max-w-[330px] h-52 sm:h-56 flex items-center justify-center">
             {/* Soft golden mandala halo behind the couple */}
             <motion.div
               aria-hidden="true"
