@@ -88,6 +88,7 @@ function DayVideoSlot({ dayId, theme, locDay, tSchedule }) {
   const videoRef = useRef(null);
   const [muted, setMuted] = useState(true);
   const [playing, setPlaying] = useState(true);
+  const [videoAspect, setVideoAspect] = useState('4 / 3');
 
   const toggleMute = () => {
     if (!videoRef.current) return;
@@ -107,16 +108,26 @@ function DayVideoSlot({ dayId, theme, locDay, tSchedule }) {
     }
   };
 
+  const handleVideoMetadata = (e) => {
+    const v = e.currentTarget;
+    if (v.videoWidth > 0 && v.videoHeight > 0) {
+      setVideoAspect(`${v.videoWidth} / ${v.videoHeight}`);
+    }
+  };
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 20, scale: 0.96 }}
       whileInView={{ opacity: 1, y: 0, scale: 1 }}
       viewport={{ once: true, amount: 0.35 }}
       transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-      className="mt-6 rounded-2xl p-1.5 bg-gradient-to-br from-[#F4D88A]/80 via-[#C89B3C]/70 to-[#8C6219]/80 shadow-md"
+      className="mt-6 mx-auto w-full max-w-2xl rounded-2xl p-1.5 bg-gradient-to-br from-[#F4D88A]/80 via-[#C89B3C]/70 to-[#8C6219]/80 shadow-md"
     >
       {videoUrl ? (
-        <div className="relative aspect-video w-full overflow-hidden rounded-[14px] bg-[#1D060A]">
+        <div
+          style={{ aspectRatio: videoAspect }}
+          className="relative w-full overflow-hidden rounded-[14px] bg-[#1D060A]"
+        >
           <video
             ref={videoRef}
             src={videoUrl}
@@ -125,7 +136,8 @@ function DayVideoSlot({ dayId, theme, locDay, tSchedule }) {
             loop
             playsInline
             preload="metadata"
-            className="w-full h-full object-cover"
+            onLoadedMetadata={handleVideoMetadata}
+            className="block w-full h-full object-contain"
           />
           <div className="absolute bottom-3 right-3 flex items-center gap-2">
             <button

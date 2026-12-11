@@ -166,11 +166,10 @@ export default function GuestGate({ initialCode = '', initialError = '', onUnloc
               className="mt-1 flex flex-col items-center justify-center px-2"
             >
               <span
-                className={`gold-shimmer-text inline-block px-4 pt-2 pb-1 -mt-1.5 leading-[1.28] ${
-                  lang === 'en'
+                className={`gold-shimmer-text inline-block px-4 pt-2 pb-1 -mt-1.5 leading-[1.28] ${lang === 'en'
                     ? 'font-script text-[2.45rem] sm:text-[2.95rem]'
                     : 'font-serif-royal text-2xl sm:text-3xl font-bold tracking-wide'
-                }`}
+                  }`}
               >
                 {t.gate.brideShort}
               </span>
@@ -191,11 +190,10 @@ export default function GuestGate({ initialCode = '', initialError = '', onUnloc
                 <span className="h-px w-5 bg-gradient-to-l from-transparent to-[#C89B3C]/75" />
               </span>
               <span
-                className={`gold-shimmer-text inline-block px-4 pt-2 pb-1 -mt-1 leading-[1.28] ${
-                  lang === 'en'
+                className={`gold-shimmer-text inline-block px-4 pt-2 pb-1 -mt-1 leading-[1.28] ${lang === 'en'
                     ? 'font-script text-[2.45rem] sm:text-[2.95rem]'
                     : 'font-serif-royal text-2xl sm:text-3xl font-bold tracking-wide'
-                }`}
+                  }`}
               >
                 {t.gate.groomShort}
               </span>

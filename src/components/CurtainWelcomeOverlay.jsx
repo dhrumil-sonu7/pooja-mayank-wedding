@@ -222,8 +222,8 @@ function TransparentNamasteVideo({ src, onFallback }) {
       />
       <canvas
         ref={canvasRef}
-        width={MAX_CANVAS_SIDE}
-        height={191}
+        width={224}
+        height={MAX_CANVAS_SIDE}
         className={`w-full h-full object-contain rounded-2xl drop-shadow-[0_12px_20px_rgba(58,8,18,0.22)] transition-opacity duration-300 ${
           hasFrame ? 'opacity-100' : 'opacity-0'
         }`}
@@ -347,7 +347,7 @@ export default function CurtainWelcomeOverlay({ guest, onComplete }) {
           </div>
 
           {/* Transparent Background Namaste Stage (NO white box!) */}
-          <div className="mt-4 relative w-full max-w-[330px] h-52 sm:h-56 flex items-center justify-center">
+          <div className="mt-3 relative w-52 h-64 sm:w-60 sm:h-72 flex items-center justify-center">
             {/* Soft golden mandala halo behind the couple */}
             <motion.div
               aria-hidden="true"
