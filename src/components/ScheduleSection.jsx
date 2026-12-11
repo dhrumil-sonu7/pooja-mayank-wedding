@@ -12,8 +12,6 @@ import {
   Pause,
   Play,
   Sparkles,
-  Volume2,
-  VolumeX,
 } from 'lucide-react';
 import { WEDDING_DAYS } from '../data/events';
 import { buildGoogleCalendarUrl, downloadIcsFile } from '../utils/calendar';
@@ -86,16 +84,8 @@ const DAY_THEMES = {
 function DayVideoSlot({ dayId, theme, locDay, tSchedule }) {
   const videoUrl = resolveDayVideo(dayId);
   const videoRef = useRef(null);
-  const [muted, setMuted] = useState(true);
   const [playing, setPlaying] = useState(true);
   const [videoAspect, setVideoAspect] = useState('4 / 3');
-
-  const toggleMute = () => {
-    if (!videoRef.current) return;
-    const next = !muted;
-    videoRef.current.muted = next;
-    setMuted(next);
-  };
 
   const togglePlay = () => {
     if (!videoRef.current) return;
@@ -139,7 +129,7 @@ function DayVideoSlot({ dayId, theme, locDay, tSchedule }) {
             onLoadedMetadata={handleVideoMetadata}
             className="block w-full h-full object-contain"
           />
-          <div className="absolute bottom-3 right-3 flex items-center gap-2">
+          <div className="absolute bottom-3 right-3">
             <button
               type="button"
               onClick={togglePlay}
@@ -147,14 +137,6 @@ function DayVideoSlot({ dayId, theme, locDay, tSchedule }) {
               className="cursor-pointer flex h-9 w-9 items-center justify-center rounded-full bg-black/60 text-[#FAF4E8] backdrop-blur-sm border border-[#E8C97A]/50 hover:bg-black/80 transition-colors"
             >
               {playing ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
-            </button>
-            <button
-              type="button"
-              onClick={toggleMute}
-              aria-label={muted ? 'Unmute video' : 'Mute video'}
-              className="cursor-pointer flex h-9 w-9 items-center justify-center rounded-full bg-black/60 text-[#FAF4E8] backdrop-blur-sm border border-[#E8C97A]/50 hover:bg-black/80 transition-colors"
-            >
-              {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
             </button>
           </div>
         </div>
