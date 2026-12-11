@@ -260,13 +260,13 @@ export default function CurtainWelcomeOverlay({ guest, onComplete }) {
     // Guarantee both closed curtains paint full-screen first on mobile before parting
     raf1 = requestAnimationFrame(() => {
       raf2 = requestAnimationFrame(() => {
-        partTimer = setTimeout(() => setCurtainsParted(true), 80);
+        partTimer = setTimeout(() => setCurtainsParted(true), 180);
       });
     });
 
     const exitTimer = setTimeout(() => {
       setExiting(true);
-    }, 4500);
+    }, 5200);
 
     return () => {
       cancelAnimationFrame(raf1);
@@ -331,7 +331,7 @@ export default function CurtainWelcomeOverlay({ guest, onComplete }) {
             ? { opacity: 0, scale: 0.92, y: -14 }
             : { opacity: curtainsParted ? 1 : 0, scale: curtainsParted ? 1 : 0.88, y: 0 }
         }
-        transition={{ duration: 0.85, delay: exiting ? 0 : 0.38, ease: [0.22, 1, 0.36, 1] }}
+        transition={{ duration: 0.9, delay: exiting ? 0 : 0.62, ease: [0.22, 1, 0.36, 1] }}
         className="relative z-20 mx-4 w-full max-w-md rounded-[28px] bg-[#FAF2E2]/95 bg-card-silk px-6 py-7 sm:px-8 sm:py-8 text-center shadow-[0_32px_95px_rgba(0,0,0,0.58)] border border-[#C89B3C]/70"
       >
         <div className="pointer-events-none absolute inset-2.5 rounded-[20px] border border-[#C89B3C]/40" />
@@ -386,7 +386,7 @@ export default function CurtainWelcomeOverlay({ guest, onComplete }) {
           <motion.p
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.65, delay: 0.8 }}
+            transition={{ duration: 0.65, delay: 1.05 }}
             className="font-serif-royal text-2xl sm:text-[26px] font-semibold text-[#4A0D18] leading-snug"
           >
             {t.welcome.greetingFor(guest)}
@@ -402,7 +402,7 @@ export default function CurtainWelcomeOverlay({ guest, onComplete }) {
             <motion.div
               initial={{ scaleX: 0 }}
               animate={{ scaleX: 1 }}
-              transition={{ duration: 4.3, ease: 'linear' }}
+              transition={{ duration: 5.0, ease: 'linear' }}
               style={{ transformOrigin: 'left' }}
               className="h-full w-full bg-gradient-to-r from-[#9E7322] via-[#E8C97A] to-[#7A162A]"
             />
@@ -433,7 +433,7 @@ export default function CurtainWelcomeOverlay({ guest, onComplete }) {
         aria-hidden="true"
         initial={{ x: '0%' }}
         animate={{ x: curtainsParted ? '-103%' : '0%' }}
-        transition={{ duration: 1.35, ease: [0.77, 0, 0.175, 1] }}
+        transition={{ duration: 2.0, ease: [0.72, 0, 0.24, 1] }}
         style={{ willChange: 'transform', backfaceVisibility: 'hidden', transform: 'translateZ(0)' }}
         className="curtain-velvet-left pointer-events-none absolute inset-y-0 left-0 z-30 w-1/2 border-r-4 border-[#C89B3C]"
       >
@@ -445,7 +445,7 @@ export default function CurtainWelcomeOverlay({ guest, onComplete }) {
         aria-hidden="true"
         initial={{ x: '0%' }}
         animate={{ x: curtainsParted ? '103%' : '0%' }}
-        transition={{ duration: 1.35, ease: [0.77, 0, 0.175, 1] }}
+        transition={{ duration: 2.0, ease: [0.72, 0, 0.24, 1] }}
         style={{ willChange: 'transform', backfaceVisibility: 'hidden', transform: 'translateZ(0)' }}
         className="curtain-velvet-right pointer-events-none absolute inset-y-0 right-0 z-30 w-1/2 border-l-4 border-[#C89B3C]"
       >
