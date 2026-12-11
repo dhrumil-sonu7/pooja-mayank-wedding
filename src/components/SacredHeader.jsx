@@ -62,14 +62,14 @@ export default function SacredHeader() {
       style={{ willChange: 'transform', transform: 'translateZ(0)' }}
       className="sticky top-0 z-30 w-full border-b border-[#C89B3C]/50 bg-[#FAF2E2]/94 backdrop-blur-md shadow-[0_6px_26px_rgba(58,8,18,0.1)]"
     >
-      <div className="mx-auto max-w-5xl px-3 sm:px-6 pt-2 pb-1.5 sm:pt-2.5 sm:pb-2">
-        <div className="grid grid-cols-3 items-center gap-2">
+      <div className="mx-auto max-w-5xl px-1.5 sm:px-6 pt-2 pb-1.5 sm:pt-2.5 sm:pb-2">
+        <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-1 sm:gap-3">
           {/* Left: Authentic Ganesha Idol Showering Blessings */}
           <motion.div
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.65 }}
-            className="flex flex-col items-center text-center"
+            className="min-w-0 flex flex-col items-center text-center"
           >
             <BlessingShower label="Lord Ganesha Blessing">
               <img
@@ -78,7 +78,7 @@ export default function SacredHeader() {
                 className="w-full h-full rounded-full object-cover"
               />
             </BlessingShower>
-            <span className="mt-1 font-serif-royal text-[11px] sm:text-sm font-semibold tracking-wide text-[#4A0D18] leading-tight">
+            <span className="mt-1 whitespace-nowrap font-serif-royal text-[clamp(8px,2.35vw,13.5px)] sm:text-sm font-semibold tracking-normal sm:tracking-wide text-[#4A0D18] leading-tight">
               {t.header.ganesha}
             </span>
           </motion.div>
@@ -88,9 +88,9 @@ export default function SacredHeader() {
             initial={{ opacity: 0, scale: 0.75 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.65, delay: 0.1 }}
-            className="relative flex flex-col items-center justify-center text-center"
+            className="relative flex flex-col items-center justify-center text-center shrink-0"
           >
-            <div className="relative flex items-center justify-center w-11 h-11 sm:w-13 sm:h-13">
+            <div className="relative flex items-center justify-center w-9 h-9 sm:w-13 sm:h-13">
               <motion.span
                 aria-hidden="true"
                 animate={{ rotate: 360 }}
@@ -108,7 +108,7 @@ export default function SacredHeader() {
                 alt="Sacred Sathiya"
                 animate={{ rotate: [0, 8, 0, -8, 0], scale: [1, 1.07, 1] }}
                 transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
-                className="relative z-10 w-9 h-9 sm:w-11 sm:h-11 object-contain drop-shadow-sm"
+                className="relative z-10 w-7 h-7 sm:w-11 sm:h-11 object-contain drop-shadow-sm"
               />
             </div>
             <span className="sr-only">Sacred Sathiya</span>
@@ -119,7 +119,7 @@ export default function SacredHeader() {
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.65, delay: 0.15 }}
-            className="flex flex-col items-center text-center"
+            className="min-w-0 flex flex-col items-center text-center"
           >
             <BlessingShower label="Shreenathji Blessing">
               <img
@@ -128,7 +128,7 @@ export default function SacredHeader() {
                 className="w-full h-full rounded-full object-cover object-center"
               />
             </BlessingShower>
-            <span className="mt-1 font-serif-royal text-[11px] sm:text-sm font-semibold tracking-wide text-[#4A0D18] leading-tight">
+            <span className="mt-1 whitespace-nowrap font-serif-royal text-[clamp(8px,2.35vw,13.5px)] sm:text-sm font-semibold tracking-normal sm:tracking-wide text-[#4A0D18] leading-tight">
               {t.header.shreenathji}
             </span>
           </motion.div>
