@@ -33,7 +33,6 @@ function TransparentNamasteVideo({ src, onFallback }) {
 
     let rafId = 0;
     let vfcId = 0;
-    let loopDelayId = 0;
     let active = true;
     let hasFrameSent = false;
     let switchedNative = false;
@@ -179,50 +178,60 @@ function TransparentNamasteVideo({ src, onFallback }) {
     const usesVfc = typeof video.requestVideoFrameCallback === 'function';
 
     const onVfc = () => {
-      if (!active) return;
+      if (!active || switchedNative) return;
       renderVideoFrame();
-      vfcId = video.requestVideoFrameCallback(onVfc);
+      if (!switchedNative) {
+        vfcId = video.requestVideoFrameCallback(onVfc);
+      }
     };
 
     const onRaf = () => {
-      if (!active) return;
+      if (!active || switchedNative) return;
       renderVideoFrame();
-      rafId = requestAnimationFrame(onRaf);
+      if (!switchedNative) {
+        rafId = requestAnimationFrame(onRaf);
+      }
     };
 
-    const startPlay = async () => {
-      try {
-        await video.play();
-      } catch {
-        onFallback();
+    const tryPlay = () => {
+      if (!active || !video.paused) return;
+      const p = video.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(() => {
+          // Do not prematurely fall back to static PNGs on transient play() interruption
+        });
       }
     };
 
     const onLoadedData = () => {
-      if (active) renderVideoFrame();
+      if (!active) return;
+      renderVideoFrame();
+      tryPlay();
     };
+
+    const onCanPlay = () => {
+      if (!active) return;
+      tryPlay();
+    };
+
     video.addEventListener('loadeddata', onLoadedData);
+    video.addEventListener('canplay', onCanPlay);
+    tryPlay();
 
     if (video.readyState >= 2) {
       renderVideoFrame();
     }
-    // Defer playback & continuous pixel loop briefly so the velvet curtains launch at 60fps
-    loopDelayId = setTimeout(() => {
-      if (!active) return;
-      startPlay();
-      if (!switchedNative) {
-        if (usesVfc) {
-          vfcId = video.requestVideoFrameCallback(onVfc);
-        } else {
-          rafId = requestAnimationFrame(onRaf);
-        }
-      }
-    }, 420);
+
+    if (usesVfc) {
+      vfcId = video.requestVideoFrameCallback(onVfc);
+    } else {
+      rafId = requestAnimationFrame(onRaf);
+    }
 
     return () => {
       active = false;
-      clearTimeout(loopDelayId);
       video.removeEventListener('loadeddata', onLoadedData);
+      video.removeEventListener('canplay', onCanPlay);
       cancelAnimationFrame(rafId);
       if (usesVfc && vfcId && typeof video.cancelVideoFrameCallback === 'function') {
         video.cancelVideoFrameCallback(vfcId);
@@ -238,21 +247,22 @@ function TransparentNamasteVideo({ src, onFallback }) {
         src={src}
         muted
         playsInline
+        autoPlay
         loop
         preload="auto"
         onError={onFallback}
-        className={
+        className={`w-full h-full object-contain rounded-2xl drop-shadow-[0_12px_20px_rgba(58,8,18,0.22)] transition-opacity duration-200 ${
           useNativeVideo
-            ? 'w-full h-full object-contain rounded-2xl drop-shadow-[0_12px_20px_rgba(58,8,18,0.22)]'
-            : 'pointer-events-none absolute w-px h-px opacity-0'
-        }
+            ? 'relative z-10 opacity-100'
+            : 'pointer-events-none absolute inset-0 opacity-0'
+        }`}
       />
       {!useNativeVideo && (
         <canvas
           ref={canvasRef}
           width={415}
           height={MAX_CANVAS_SIDE}
-          className={`w-full h-full object-contain rounded-2xl drop-shadow-[0_12px_20px_rgba(58,8,18,0.22)] transition-opacity duration-200 ${
+          className={`relative z-10 w-full h-full object-contain rounded-2xl drop-shadow-[0_12px_20px_rgba(58,8,18,0.22)] transition-opacity duration-200 ${
             hasFrame ? 'opacity-100' : 'opacity-0'
           }`}
         />
