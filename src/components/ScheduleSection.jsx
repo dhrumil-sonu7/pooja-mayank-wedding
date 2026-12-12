@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useScroll, useSpring, useTransform } from 'motion/react';
 import {
   CalendarPlus,
@@ -460,39 +461,41 @@ export default function ScheduleSection() {
     setTimeout(() => setDownloadedId(null), 2600);
   };
 
+  const floatingChapterRail = (
+    <nav
+      aria-label="Wedding celebration chapters"
+      style={{ scrollbarWidth: 'none' }}
+      className="fixed bottom-4 left-3 sm:left-1/2 sm:-translate-x-1/2 z-40 max-w-[calc(100vw-5.25rem)] sm:max-w-none overflow-x-auto flex items-center gap-0.5 sm:gap-1 rounded-full border border-[#C89B3C]/70 bg-[#32060F]/92 px-1.5 sm:px-2 py-1.5 text-[10px] sm:text-[11px] font-semibold text-[#FAF4E8] shadow-[0_12px_32px_rgba(0,0,0,0.35)] backdrop-blur-md"
+    >
+      {JOURNEY_STEPS.map((step) => {
+        const isCurrent = activeStep === step.id;
+        return (
+          <button
+            key={step.id}
+            type="button"
+            onClick={() => scrollToSection(step.id, step.id === 'blessings' ? 14 : 64)}
+            className={`relative shrink-0 cursor-pointer touch-manipulation rounded-full px-2.5 sm:px-3.5 py-1 transition-colors ${
+              isCurrent ? 'text-[#2B1116]' : 'text-[#FAF4E8]/80 hover:text-[#F4D88A]'
+            }`}
+          >
+            {isCurrent && (
+              <motion.span
+                layoutId="floatingChapterPill"
+                transition={{ type: 'spring', stiffness: 360, damping: 30 }}
+                className="pointer-events-none absolute inset-0 rounded-full bg-gradient-to-r from-[#C89B3C] via-[#F4D88A] to-[#C89B3C]"
+              />
+            )}
+            <span className="relative z-10 whitespace-nowrap">{t.schedule.nav[step.id]}</span>
+          </button>
+        );
+      })}
+    </nav>
+  );
+
   return (
     <section id="schedule" className="relative z-10 py-6 sm:py-10 px-4">
-      {/* Floating Sticky Chapter Scroll Rail (left-aligned on mobile to avoid overlapping MusicToggle) */}
-      <nav
-        aria-label="Wedding celebration chapters"
-        className="fixed bottom-4 left-3 sm:left-1/2 sm:-translate-x-1/2 z-30 flex items-center gap-0.5 sm:gap-1 rounded-full border border-[#C89B3C]/70 bg-[#32060F]/90 px-1.5 sm:px-2 py-1.5 text-[10px] sm:text-[11px] font-semibold text-[#FAF4E8] shadow-[0_12px_32px_rgba(0,0,0,0.35)] backdrop-blur-md"
-      >
-        {JOURNEY_STEPS.map((step) => {
-          const isCurrent = activeStep === step.id;
-          return (
-            <a
-              key={step.id}
-              href={`#${step.id}`}
-              onClick={(e) => {
-                e.preventDefault();
-                scrollToSection(step.id, step.id === 'blessings' ? 14 : 64);
-              }}
-              className={`relative cursor-pointer rounded-full px-2.5 sm:px-3.5 py-1 transition-colors ${
-                isCurrent ? 'text-[#2B1116]' : 'text-[#FAF4E8]/80 hover:text-[#F4D88A]'
-              }`}
-            >
-              {isCurrent && (
-                <motion.span
-                  layoutId="floatingChapterPill"
-                  transition={{ type: 'spring', stiffness: 360, damping: 30 }}
-                  className="absolute inset-0 rounded-full bg-gradient-to-r from-[#C89B3C] via-[#F4D88A] to-[#C89B3C]"
-                />
-              )}
-              <span className="relative z-10 whitespace-nowrap">{t.schedule.nav[step.id]}</span>
-            </a>
-          );
-        })}
-      </nav>
+      {/* Portal floating bottom chapter bar outside #schedule stacking context so #blessings & #rsvp never cover it */}
+      {typeof document !== 'undefined' ? createPortal(floatingChapterRail, document.body) : floatingChapterRail}
 
       <div className="mx-auto max-w-4xl">
         {/* Section Heading */}

@@ -188,9 +188,7 @@ export default function HeroSection({ guest, onReplayWelcome }) {
             rotateX: cardRotateX,
             y: cardY,
             opacity: cardOpacity,
-            transformStyle: 'preserve-3d',
             willChange: 'transform, opacity',
-            backfaceVisibility: 'hidden',
           }}
           initial={{ opacity: 0, y: 28, scale: 0.96 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -477,36 +475,28 @@ export default function HeroSection({ guest, onReplayWelcome }) {
               </div>
 
               {/* Subtle, Tasteful Blessings Callout + Scroll Prompt CTA */}
-              <div className="mt-8 flex flex-col items-center gap-4">
+              <div className="mt-8 relative z-20 flex flex-col items-center gap-4">
                 <div className="flex flex-col items-center">
-                  <motion.a
-                    href="#blessings"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      scrollToSection('blessings', 14);
-                    }}
-                    whileHover={{ y: -1.5, scale: 1.02 }}
-                    whileTap={{ scale: 0.98 }}
-                    className="cursor-pointer inline-flex items-center gap-2 rounded-full border border-[#C89B3C]/75 bg-[#FFFDF8]/95 px-5 py-2 text-xs sm:text-sm font-semibold tracking-wide text-[#5C1020] shadow-[0_4px_16px_rgba(200,155,60,0.18)] hover:border-[#7A162A] hover:bg-[#5C1020] hover:text-[#FAF4E8] transition-colors group"
+                  <button
+                    type="button"
+                    onClick={() => scrollToSection('blessings', 14)}
+                    className="cursor-pointer touch-manipulation inline-flex items-center gap-2 rounded-full border border-[#C89B3C]/75 bg-[#FFFDF8]/95 px-5 py-2.5 text-xs sm:text-sm font-semibold tracking-wide text-[#5C1020] shadow-[0_4px_16px_rgba(200,155,60,0.18)] hover:border-[#7A162A] hover:bg-[#5C1020] hover:text-[#FAF4E8] active:scale-[0.98] transition-all group"
                   >
                     <HeartHandshake
                       className="w-4 h-4 text-[#9E7322] group-hover:text-[#F4D88A] transition-colors"
                       aria-hidden="true"
                     />
                     <span>{t.hero.shareBlessingsBtn}</span>
-                  </motion.a>
+                  </button>
                   <p className="mt-1.5 font-serif-royal italic text-xs sm:text-sm text-[#5C3A3F]">
                     {t.hero.shareBlessingsHint}
                   </p>
                 </div>
 
-                <a
-                  href="#day-1"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    scrollToSection('day-1', 64);
-                  }}
-                  className="cursor-pointer inline-flex flex-col items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#7A162A] hover:text-[#4A0D18] transition-colors"
+                <button
+                  type="button"
+                  onClick={() => scrollToSection('day-1', 64)}
+                  className="cursor-pointer touch-manipulation inline-flex flex-col items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#7A162A] hover:text-[#4A0D18] transition-colors"
                 >
                   <span>{t.hero.scrollPrompt}</span>
                   <motion.span
@@ -515,7 +505,7 @@ export default function HeroSection({ guest, onReplayWelcome }) {
                   >
                     <ChevronDown className="w-5 h-5 text-[#9E7322]" aria-hidden="true" />
                   </motion.span>
-                </a>
+                </button>
               </div>
             </div>
           </div>
