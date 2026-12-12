@@ -16,6 +16,7 @@ import {
 import { WEDDING_DAYS } from '../data/events';
 import { buildGoogleCalendarUrl, downloadIcsFile } from '../utils/calendar';
 import { useLanguage } from '../context/LanguageContext';
+import { scrollToSection } from '../utils/scrollToSection';
 import { CornerOrnament, GoldDivider, MandalaSvg, ScrollJourneyConnector } from './MandalaDecor';
 import RitualIcon from './RitualIcon';
 
@@ -472,6 +473,10 @@ export default function ScheduleSection() {
             <a
               key={step.id}
               href={`#${step.id}`}
+              onClick={(e) => {
+                e.preventDefault();
+                scrollToSection(step.id, step.id === 'blessings' ? 14 : 64);
+              }}
               className={`relative cursor-pointer rounded-full px-2.5 sm:px-3.5 py-1 transition-colors ${
                 isCurrent ? 'text-[#2B1116]' : 'text-[#FAF4E8]/80 hover:text-[#F4D88A]'
               }`}

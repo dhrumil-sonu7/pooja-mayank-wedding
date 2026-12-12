@@ -19,8 +19,8 @@ import { useLanguage } from '../context/LanguageContext';
 import { CornerOrnament, GoldDivider } from './MandalaDecor';
 
 const BLESSING_TABS = [
-  { id: 'audio', icon: Mic },
   { id: 'video', icon: Video },
+  { id: 'audio', icon: Mic },
   { id: 'text', icon: PenLine },
 ];
 
@@ -331,7 +331,7 @@ export default function BlessingsSection({ guest, onBeforeMediaRecord, onAfterMe
     <section
       id="blessings"
       ref={sectionRef}
-      className="relative z-10 pt-2 pb-4 sm:pt-4 sm:pb-8 px-4 perspective-stage scroll-mt-12"
+      className="relative z-10 pt-2 pb-4 sm:pt-4 sm:pb-8 px-4 perspective-stage scroll-mt-24"
     >
       <div className="mx-auto max-w-4xl">
         <motion.div

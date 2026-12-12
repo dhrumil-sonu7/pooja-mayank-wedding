@@ -5,6 +5,7 @@ import bridePhoto from '../../assets/images/bride.jpeg';
 import groomPhoto from '../../assets/images/groom.jpeg';
 import couplePhotoDefault from '../../assets/images/couple.jpeg';
 import { useLanguage } from '../context/LanguageContext';
+import { scrollToSection } from '../utils/scrollToSection';
 import { CornerOrnament, FloralToran, GoldDivider, MandalaSvg } from './MandalaDecor';
 
 // Optional override if user adds assets/images/couple-photo.(jpg|jpeg|png|webp)
@@ -480,6 +481,10 @@ export default function HeroSection({ guest, onReplayWelcome }) {
                 <div className="flex flex-col items-center">
                   <motion.a
                     href="#blessings"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      scrollToSection('blessings', 14);
+                    }}
                     whileHover={{ y: -1.5, scale: 1.02 }}
                     whileTap={{ scale: 0.98 }}
                     className="cursor-pointer inline-flex items-center gap-2 rounded-full border border-[#C89B3C]/75 bg-[#FFFDF8]/95 px-5 py-2 text-xs sm:text-sm font-semibold tracking-wide text-[#5C1020] shadow-[0_4px_16px_rgba(200,155,60,0.18)] hover:border-[#7A162A] hover:bg-[#5C1020] hover:text-[#FAF4E8] transition-colors group"
@@ -497,6 +502,10 @@ export default function HeroSection({ guest, onReplayWelcome }) {
 
                 <a
                   href="#day-1"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    scrollToSection('day-1', 64);
+                  }}
                   className="cursor-pointer inline-flex flex-col items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#7A162A] hover:text-[#4A0D18] transition-colors"
                 >
                   <span>{t.hero.scrollPrompt}</span>
