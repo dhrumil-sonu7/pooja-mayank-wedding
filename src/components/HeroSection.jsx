@@ -81,7 +81,19 @@ export default function HeroSection({ guest, onReplayWelcome }) {
   const [heartPulseKey, setHeartPulseKey] = useState(0);
   const [heartBursts, setHeartBursts] = useState([]);
   const [photoHeartKey, setPhotoHeartKey] = useState(0);
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 768 : true,
+  );
   const heroRef = useRef(null);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(min-width: 768px)');
+    const sync = () => setIsDesktop(mq.matches);
+    sync();
+    mq.addEventListener?.('change', sync);
+    return () => mq.removeEventListener?.('change', sync);
+  }, []);
 
   const { scrollYProgress } = useScroll({
     target: heroRef,
@@ -144,7 +156,9 @@ export default function HeroSection({ guest, onReplayWelcome }) {
     <section
       id="hero"
       ref={heroRef}
-      className="relative overflow-hidden pt-5 pb-4 sm:pt-8 sm:pb-6 px-4 perspective-stage"
+      className={`relative overflow-hidden pt-5 pb-4 sm:pt-8 sm:pb-6 px-4 ${
+        isDesktop ? 'perspective-stage' : ''
+      }`}
     >
       {/* Scroll-Driven Circular Mandala Behind Hero */}
       <motion.div
@@ -185,7 +199,7 @@ export default function HeroSection({ guest, onReplayWelcome }) {
         <motion.div
           style={{
             scale: cardScale,
-            rotateX: cardRotateX,
+            ...(isDesktop ? { rotateX: cardRotateX } : {}),
             y: cardY,
             opacity: cardOpacity,
             willChange: 'transform, opacity',
@@ -475,7 +489,7 @@ export default function HeroSection({ guest, onReplayWelcome }) {
               </div>
 
               {/* Subtle, Tasteful Blessings Callout + Scroll Prompt CTA */}
-              <div className="mt-8 relative z-20 flex flex-col items-center gap-4">
+              <div className="mt-8 relative z-30 flex flex-col items-center gap-4">
                 <div className="flex flex-col items-center">
                   <button
                     type="button"
