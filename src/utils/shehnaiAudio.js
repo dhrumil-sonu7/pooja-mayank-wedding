@@ -18,17 +18,25 @@ export function createWeddingAudioController() {
   if (customAudioUrl && typeof Audio !== 'undefined') {
     audioEl = new Audio(customAudioUrl);
     audioEl.loop = true;
+    audioEl.preload = 'auto';
     audioEl.volume = 0.45;
   }
 
-  const startSynth = () => {
+  const startSynth = async () => {
     const Ctx = window.AudioContext || window.webkitAudioContext;
-    if (!Ctx) return;
+    if (!Ctx) return false;
     if (!audioCtx) {
       audioCtx = new Ctx();
     }
     if (audioCtx.state === 'suspended') {
-      audioCtx.resume();
+      try {
+        await audioCtx.resume();
+      } catch {
+        return false;
+      }
+    }
+    if (audioCtx.state !== 'running') {
+      return false;
     }
 
     if (!droneGain) {
@@ -57,7 +65,7 @@ export function createWeddingAudioController() {
       droneGain.gain.setTargetAtTime(0.055, audioCtx.currentTime, 0.3);
     }
 
-    if (!noteTimer) {
+      if (!noteTimer) {
       noteTimer = setInterval(() => {
         if (!audioCtx || audioCtx.state !== 'running') return;
         const freq = BHUPALI_NOTES[step % BHUPALI_NOTES.length];
@@ -77,6 +85,7 @@ export function createWeddingAudioController() {
         osc.stop(now + 2.3);
       }, 2100);
     }
+    return true;
   };
 
   const stopSynth = () => {
@@ -128,8 +137,7 @@ export function createWeddingAudioController() {
           return false;
         }
       }
-      startSynth();
-      return true;
+      return await startSynth();
     },
     pause() {
       if (audioEl) {

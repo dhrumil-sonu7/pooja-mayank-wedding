@@ -11,13 +11,13 @@ export default function FooterRsvp({ guest }) {
   const footerRef = useRef(null);
   const { scrollYProgress } = useScroll({
     target: footerRef,
-    offset: ['start 95%', 'end 85%'],
+    offset: ['start 95%', 'end 100%'],
   });
   const smoothProgress = useSpring(scrollYProgress, { stiffness: 120, damping: 22 });
-  const scale = useTransform(smoothProgress, [0, 1], [0.82, 1]);
-  const rotateX = useTransform(smoothProgress, [0, 1], [14, 0]);
-  const y = useTransform(smoothProgress, [0, 1], [80, 0]);
-  const opacity = useTransform(smoothProgress, [0, 0.35, 1], [0.25, 0.92, 1]);
+  const scale = useTransform(smoothProgress, [0, 1], [0.88, 1]);
+  const rotateX = useTransform(smoothProgress, [0, 1], [10, 0]);
+  const y = useTransform(smoothProgress, [0, 1], [48, 0]);
+  const opacity = useTransform(smoothProgress, [0, 0.3, 1], [0.35, 0.94, 1]);
 
   const prefilledMessage = tr.whatsappMessage(guest.names);
   const whatsappUrl = `https://wa.me/917043611905?text=${encodeURIComponent(prefilledMessage)}`;
@@ -131,11 +131,13 @@ export default function FooterRsvp({ guest }) {
               <ArrowUp className="w-3.5 h-3.5" aria-hidden="true" />
               <span>{tr.backToTop}</span>
             </button>
+
+            <div className="mt-7 pt-5 border-t border-[#E8C97A]/20">
+              <CraftedByCredit variant="dark" />
+            </div>
           </div>
         </motion.div>
       </div>
-
-      <CraftedByCredit variant="light" className="mt-7 sm:mt-8" />
     </footer>
   );
 }

@@ -90,14 +90,73 @@ function AppContent() {
   const [welcomeKey, setWelcomeKey] = useState(0);
   const [musicPlaying, setMusicPlaying] = useState(false);
   const wasPlayingBeforeRecordRef = useRef(false);
+  const userMutedRef = useRef(false);
+  const musicPlayingRef = useRef(false);
   const audioRef = useRef(null);
 
   useEffect(() => {
-    audioRef.current = createWeddingAudioController();
-    return () => {
-      audioRef.current?.destroy();
+    musicPlayingRef.current = musicPlaying;
+  }, [musicPlaying]);
+
+  useEffect(() => {
+    const controller = createWeddingAudioController();
+    audioRef.current = controller;
+    if (initial.isHostVault) {
+      return () => {
+        controller.destroy();
+      };
+    }
+
+    let cancelled = false;
+    let listenersAttached = false;
+
+    const removeGestureListeners = () => {
+      if (!listenersAttached) return;
+      listenersAttached = false;
+      window.removeEventListener('pointerdown', handleFirstInteraction, true);
+      window.removeEventListener('click', handleFirstInteraction, true);
+      window.removeEventListener('keydown', handleFirstInteraction, true);
     };
-  }, []);
+
+    const tryStartAudio = async () => {
+      if (cancelled || userMutedRef.current || musicPlayingRef.current) return false;
+      const ok = await controller.play();
+      if (!cancelled && ok) {
+        musicPlayingRef.current = true;
+        setMusicPlaying(true);
+        removeGestureListeners();
+      }
+      return ok;
+    };
+
+    function handleFirstInteraction(e) {
+      if (userMutedRef.current || musicPlayingRef.current) {
+        removeGestureListeners();
+        return;
+      }
+      if (e?.target?.closest?.('[data-testid="shehnai-audio-toggle"]')) {
+        return;
+      }
+      tryStartAudio();
+    }
+
+    // Attempt immediate playback from the Guest Gate; if browser blocks autoplay before user interaction,
+    // start smoothly on the very first touch/click/keypress anywhere on the page.
+    tryStartAudio().then((ok) => {
+      if (!cancelled && !ok && !userMutedRef.current) {
+        listenersAttached = true;
+        window.addEventListener('pointerdown', handleFirstInteraction, { capture: true, passive: true });
+        window.addEventListener('click', handleFirstInteraction, { capture: true, passive: true });
+        window.addEventListener('keydown', handleFirstInteraction, { capture: true, passive: true });
+      }
+    });
+
+    return () => {
+      cancelled = true;
+      removeGestureListeners();
+      controller.destroy();
+    };
+  }, [initial.isHostVault]);
 
   // Pre-decode invitation images while guest is on the gate so curtain reveal opens smoothly
   useEffect(() => {
@@ -138,9 +197,11 @@ function AppContent() {
   const toggleMusic = useCallback(async () => {
     if (!audioRef.current) return;
     if (musicPlaying) {
+      userMutedRef.current = true;
       audioRef.current.pause();
       setMusicPlaying(false);
     } else {
+      userMutedRef.current = false;
       const ok = await audioRef.current.play();
       if (ok) setMusicPlaying(true);
     }
@@ -158,14 +219,16 @@ function AppContent() {
   }, [phase]);
 
   const prepareAudio = useCallback(() => {
-    audioRef.current?.prime();
+    if (!userMutedRef.current && !musicPlayingRef.current) {
+      audioRef.current?.prime();
+    }
   }, []);
 
   const handleUnlock = useCallback(async (unlockedGuest) => {
     setGuest(unlockedGuest);
     setWelcomeKey((k) => k + 1);
     setPhase('welcome');
-    if (audioRef.current) {
+    if (audioRef.current && !userMutedRef.current && !musicPlayingRef.current) {
       const ok = await audioRef.current.play();
       if (ok) setMusicPlaying(true);
     }
@@ -249,8 +312,6 @@ function AppContent() {
               </main>
               {mainSectionsReady && <FooterRsvp guest={guest} />}
             </div>
-
-            <MusicToggle playing={musicPlaying} onToggle={toggleMusic} />
           </div>
 
           {/* Theatrical Curtain Reveal + Namaste Video Welcome Overlay (root viewport-pinned) */}
@@ -265,6 +326,7 @@ function AppContent() {
           </AnimatePresence>
         </>
       )}
+      <MusicToggle playing={musicPlaying} onToggle={toggleMusic} />
     </MotionConfig>
   );
 }
