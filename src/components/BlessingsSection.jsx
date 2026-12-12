@@ -54,7 +54,7 @@ export default function BlessingsSection({ guest, onBeforeMediaRecord, onAfterMe
   const cardRotateX = useTransform(smoothProgress, [0, 0.16, 0.82, 1], [14, 0, 0, -8]);
   const cardOpacity = useTransform(smoothProgress, [0, 0.12, 0.88, 1], [0.25, 1, 1, 0.7]);
 
-  const [mode, setMode] = useState('audio'); // 'audio' | 'video' | 'text'
+  const [mode, setMode] = useState('video'); // 'audio' | 'video' | 'text'
   const [senderName, setSenderName] = useState(guest?.names || '');
   const [message, setMessage] = useState('');
 
