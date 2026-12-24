@@ -30,7 +30,7 @@ export const TRANSLATIONS = {
     },
     header: {
       ganesha: '|| Shree Ganeshay Namah ||',
-      shreenathji: '||Shreenathji Prasannostu ||',
+      shreenathji: '|| Shreenathji Prasannostu ||',
     },
     hero: {
       warmestWelcome: 'Warmest Welcome,',
@@ -74,7 +74,8 @@ export const TRANSLATIONS = {
       videoDropPrefix: 'Celebration video spot ready — add',
       videoDropSuffix: 'to auto-play here.',
       connectors: {
-        toDay2: 'Day 2 · Haldi & Rituals',
+        toDay2: 'Day 2 · Sacred Rituals',
+        toHaldi: 'Haldi Carnival · 6:00 PM',
         toDay3: 'Day 3 · Shubh Vivah',
         toBlessings: 'Shower Your Blessings',
         toRsvp: 'Warm Regards & RSVP',
@@ -83,6 +84,7 @@ export const TRANSLATIONS = {
         hero: 'Invite',
         'day-1': 'Day 1',
         'day-2': 'Day 2',
+        'day-2-haldi': 'Haldi',
         'day-3': 'Day 3',
         blessings: 'Blessings',
         rsvp: 'RSVP',
@@ -114,15 +116,15 @@ export const TRANSLATIONS = {
         },
         'day-2': {
           dayLabel: 'Day 2',
-          chapterLabel: 'Chapter II · Sacred Rituals & Haldi',
+          chapterLabel: 'Chapter II · Sacred Rituals',
           fullDate: 'Sunday, 14th February 2027',
           title: 'Manglik Prasang',
-          subtitle: 'Sacred Rituals & Haldi Carnival',
-          vibe: 'Join us for a golden day of prayers, blessings and tradition, as we welcome Lord Ganesha, sanctify the mandap and let the glow of haldi brighten our celebrations.',
+          subtitle: 'Sacred Rituals & Blessings',
+          vibe: 'Join us for a golden day of prayers, blessings and tradition, as we welcome Lord Ganesha, sanctify the mandap and celebrate sacred family rituals.',
           venueName: 'Bhavans Party Plot',
           venueAddress:
             "Near Vrajbhoomi, Bhavan's Crossing, 90, Waghodia Rd, Shree Hari Twp, Madhavpura, Vadodara, Gujarat - 390019",
-          videoTitle: 'Haldi Carnival & Manglik Highlight Reel',
+          videoTitle: 'Manglik Prasang Highlight Reel',
           events: {
             'ganesh-sthapana': {
               name: 'Ganesh Sthapana',
@@ -144,6 +146,20 @@ export const TRANSLATIONS = {
               time: '4:00 PM',
               note: 'Warm maternal blessings & ceremonial gifts',
             },
+          },
+        },
+        'day-2-haldi': {
+          dayLabel: 'Day 2',
+          chapterLabel: 'Chapter II · Haldi Carnival',
+          fullDate: 'Sunday, 14th February 2027',
+          title: 'Haldi Carnival',
+          subtitle: 'Turmeric Glow, Marigold Showers & Dinner',
+          vibe: 'Step into a sunlit carnival of turmeric, marigold showers, music and laughter, followed by a royal celebratory dinner with family and friends.',
+          venueName: 'Bhavans Party Plot',
+          venueAddress:
+            "Near Vrajbhoomi, Bhavan's Crossing, 90, Waghodia Rd, Shree Hari Twp, Madhavpura, Vadodara, Gujarat - 390019",
+          videoTitle: 'Haldi Carnival Highlight Reel',
+          events: {
             'haldi-carnival': {
               name: 'Haldi Carnival',
               time: '6:00 PM',
@@ -338,7 +354,8 @@ export const TRANSLATIONS = {
       videoDropPrefix: 'ઉજવણી વિડિયો માટે જગ્યા તૈયાર છે —',
       videoDropSuffix: 'અહીં ઉમેરો.',
       connectors: {
-        toDay2: 'દિવસ ૨ · હલ્દી અને મંગલ વિધિ',
+        toDay2: 'દિવસ ૨ · મંગલ વિધિ',
+        toHaldi: 'હલ્દી કાર્નિવલ · સાંજે 6:00 PM',
         toDay3: 'દિવસ ૩ · શુભ વિવાહ',
         toBlessings: 'આપના આશીર્વાદ આપો',
         toRsvp: 'હાર્દિક આભાર અને RSVP',
@@ -347,6 +364,7 @@ export const TRANSLATIONS = {
         hero: 'નિમંત્રણ',
         'day-1': 'દિવસ ૧',
         'day-2': 'દિવસ ૨',
+        'day-2-haldi': 'હલ્દી',
         'day-3': 'દિવસ ૩',
         blessings: 'આશીર્વાદ',
         rsvp: 'RSVP',
@@ -378,15 +396,15 @@ export const TRANSLATIONS = {
         },
         'day-2': {
           dayLabel: 'દિવસ ૨',
-          chapterLabel: 'અધ્યાય ૨ · પવિત્ર વિધિ અને હલ્દી',
+          chapterLabel: 'અધ્યાય ૨ · પવિત્ર વિધિ',
           fullDate: 'રવિવાર, ૧૪ ફેબ્રુઆરી ૨૦૨૭',
           title: 'માંગલિક પ્રસંગ',
-          subtitle: 'પવિત્ર વિધિ અને હલ્દી કાર્નિવલ',
-          vibe: 'પ્રાર્થના, આશીર્વાદ અને પરંપરાના આ સુવર્ણ દિવસે જોડાઓ — જ્યાં આપણે શ્રી ગણેશજીનું સ્વાગત કરીએ, મંડપને પવિત્ર કરીએ અને હલ્દીના રંગે ઉત્સવને ઉજાળીએ.',
+          subtitle: 'પવિત્ર વિધિ અને આશીર્વાદ',
+          vibe: 'પ્રાર્થના, આશીર્વાદ અને પરંપરાના આ સુવર્ણ દિવસે જોડાઓ — જ્યાં આપણે શ્રી ગણેશજીનું સ્વાગત કરીએ, મંડપને પવિત્ર કરીએ અને પવિત્ર પારિવારિક વિધિઓ ઉજવીએ.',
           venueName: 'ભવન્સ પાર્ટી પ્લોટ',
           venueAddress:
             'વ્રજભૂમિ પાસે, ભવન્સ ક્રોસિંગ, ૯૦, વાઘોડિયા રોડ, શ્રી હરિ ટાઉનશિપ, માધવપુરા, વડોદરા, ગુજરાત - ૩૯૦૦૧૯',
-          videoTitle: 'હલ્દી કાર્નિવલ અને માંગલિક ઝલક',
+          videoTitle: 'માંગલિક પ્રસંગની ઝલક',
           events: {
             'ganesh-sthapana': {
               name: 'ગણેશ સ્થાપના',
@@ -408,6 +426,20 @@ export const TRANSLATIONS = {
               time: 'સાંજે 4:00 PM',
               note: 'મોસાળ પક્ષનો સ્નેહ અને શુભ ભેટ',
             },
+          },
+        },
+        'day-2-haldi': {
+          dayLabel: 'દિવસ ૨',
+          chapterLabel: 'અધ્યાય ૨ · હલ્દી કાર્નિવલ',
+          fullDate: 'રવિવાર, ૧૪ ફેબ્રુઆરી ૨૦૨૭',
+          title: 'હલ્દી કાર્નિવલ',
+          subtitle: 'પીઠીની સુગંધ, ગલગોટાના ફૂલો અને ભોજન સમારંભ',
+          vibe: 'પીઠીના રંગ, ગલગોટાના ફૂલોની વર્ષા, સંગીત અને હાસ્યના આ રંગીન ઉત્સવમાં જોડાઓ અને ત્યારબાદ પરિવાર તથા સ્નેહીજનો સાથે શાહી ભોજન માણો.',
+          venueName: 'ભવન્સ પાર્ટી પ્લોટ',
+          venueAddress:
+            'વ્રજભૂમિ પાસે, ભવન્સ ક્રોસિંગ, ૯૦, વાઘોડિયા રોડ, શ્રી હરિ ટાઉનશિપ, માધવપુરા, વડોદરા, ગુજરાત - ૩૯૦૦૧૯',
+          videoTitle: 'હલ્દી કાર્નિવલની ઝલક',
+          events: {
             'haldi-carnival': {
               name: 'હલ્દી કાર્નિવલ',
               time: 'સાંજે 6:00 PM',
@@ -603,7 +635,8 @@ export const TRANSLATIONS = {
       videoDropPrefix: 'उत्सव वीडियो के लिए स्थान तैयार है —',
       videoDropSuffix: 'यहाँ जोड़ें।',
       connectors: {
-        toDay2: 'दिन 2 · हल्दी और मांगलिक रस्में',
+        toDay2: 'दिन 2 · मांगलिक रस्में',
+        toHaldi: 'हल्दी कार्निवल · शाम 6:00 PM',
         toDay3: 'दिन 3 · शुभ विवाह',
         toBlessings: 'अपना आशीर्वाद दें',
         toRsvp: 'सादर धन्यवाद एवं RSVP',
@@ -612,6 +645,7 @@ export const TRANSLATIONS = {
         hero: 'निमंत्रण',
         'day-1': 'दिन 1',
         'day-2': 'दिन 2',
+        'day-2-haldi': 'हल्दी',
         'day-3': 'दिन 3',
         blessings: 'आशीर्वाद',
         rsvp: 'RSVP',
@@ -643,15 +677,15 @@ export const TRANSLATIONS = {
         },
         'day-2': {
           dayLabel: 'दिन 2',
-          chapterLabel: 'अध्याय 2 · पावन रस्में एवं हल्दी',
+          chapterLabel: 'अध्याय 2 · पावन रस्में',
           fullDate: 'रविवार, 14 फरवरी 2027',
           title: 'मांगलिक प्रसंग',
-          subtitle: 'पावन अनुष्ठान एवं हल्दी कार्निवल',
-          vibe: 'प्रार्थना, आशीर्वाद और परंपरा के इस सुनहरे दिन का हिस्सा बनें — जब हम श्री गणेशजी का स्वागत करेंगे, मंडप को पवित्र करेंगे और हल्दी की चमक से उत्सव को सजाएंगे।',
+          subtitle: 'पावन अनुष्ठान एवं आशीर्वाद',
+          vibe: 'प्रार्थना, आशीर्वाद और परंपरा के इस सुनहरे दिन का हिस्सा बनें — जब हम श्री गणेशजी का स्वागत करेंगे, मंडप को पवित्र करेंगे और पावन पारिवारिक रस्में निभाएंगे।',
           venueName: 'भवन्स पार्टी प्लॉट',
           venueAddress:
             'व्रजभूमि के पास, भवन्स क्रॉसिंग, 90, वाघोडिया रोड, श्री हरि टाउनशिप, माधवपुरा, वडोदरा, गुजरात - 390019',
-          videoTitle: 'हल्दी कार्निवल एवं मांगलिक झलक',
+          videoTitle: 'मांगलिक प्रसंग की झलक',
           events: {
             'ganesh-sthapana': {
               name: 'गणेश स्थापना',
@@ -673,6 +707,20 @@ export const TRANSLATIONS = {
               time: 'शाम 4:00 PM',
               note: 'मामा पक्ष का स्नेह एवं मंगल भेंट',
             },
+          },
+        },
+        'day-2-haldi': {
+          dayLabel: 'दिन 2',
+          chapterLabel: 'अध्याय 2 · हल्दी कार्निवल',
+          fullDate: 'रविवार, 14 फरवरी 2027',
+          title: 'हल्दी कार्निवल',
+          subtitle: 'हल्दी की महक, गेंदे के फूलों की वर्षा एवं स्नेह भोज',
+          vibe: 'हल्दी के रंग, गेंदे के फूलों की वर्षा, संगीत और ठहाकों के इस रंगारंग कार्निवल का हिस्सा बनें और तत्पश्चात परिवार एवं मित्रों के साथ शाही रात्रिभोज का आनंद लें।',
+          venueName: 'भवन्स पार्टी प्लॉट',
+          venueAddress:
+            'व्रजभूमि के पास, भवन्स क्रॉसिंग, 90, वाघोडिया रोड, श्री हरि टाउनशिप, माधवपुरा, वडोदरा, गुजरात - 390019',
+          videoTitle: 'हल्दी कार्निवल झलक',
+          events: {
             'haldi-carnival': {
               name: 'हल्दी कार्निवल',
               time: 'शाम 6:00 PM',

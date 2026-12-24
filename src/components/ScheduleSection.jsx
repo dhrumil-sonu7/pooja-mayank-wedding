@@ -7,7 +7,6 @@ import {
   Clock,
   Download,
   ExternalLink,
-  Film,
   MapPin,
   Navigation,
   Pause,
@@ -18,7 +17,7 @@ import { WEDDING_DAYS } from '../data/events';
 import { buildGoogleCalendarUrl, downloadIcsFile } from '../utils/calendar';
 import { useLanguage } from '../context/LanguageContext';
 import { scrollToSection } from '../utils/scrollToSection';
-import { CornerOrnament, GoldDivider, MandalaSvg, ScrollJourneyConnector } from './MandalaDecor';
+import { CornerOrnament, GoldDivider, ScrollJourneyConnector } from './MandalaDecor';
 import RitualIcon from './RitualIcon';
 
 // Auto-discover per-day celebration videos dropped into assets/videos/
@@ -30,7 +29,8 @@ const uploadedVideos = import.meta.glob('../../assets/videos/*.{mp4,webm,mov}', 
 function resolveDayVideo(dayId) {
   const matchMap = {
     'day-1': ['day1-mehendi', 'day1_mehendi', 'day1', 'mehendi', 'mehndi'],
-    'day-2': ['day2-haldi', 'day2_haldi', 'day2', 'haldi'],
+    'day-2': ['day2-manglik', 'day2_manglik', 'manglik'],
+    'day-2-haldi': ['day2-haldi', 'day2_haldi', 'day2', 'haldi'],
     'day-3': ['day3-wedding', 'day3_wedding', 'day3', 'wedding', 'shubh-vivah'],
   };
   const keys = matchMap[dayId] || [];
@@ -64,10 +64,22 @@ const DAY_THEMES = {
     accentIconBg: 'bg-[#B45309]/10 text-[#9A3412] border-[#D97706]/45',
     timePill: 'bg-[#9A3412] text-[#FAF4E8]',
     primaryBtn: 'bg-[#9A3412] hover:bg-[#B45309] border-[#9A3412]',
-    chapterLabel: 'Chapter II · Sacred Rituals & Haldi',
-    videoFileHint: 'day2-haldi.mp4',
-    videoTitle: 'Haldi Carnival & Manglik Highlight Reel',
+    chapterLabel: 'Chapter II · Sacred Rituals',
+    videoFileHint: 'day2-manglik.mp4',
+    videoTitle: 'Manglik Prasang Highlight Reel',
     videoBg: 'from-[#8C3906] via-[#B45309] to-[#6D2B04]',
+  },
+  'day-2-haldi': {
+    headerBg: 'from-[#8A5A00] via-[#B07400] to-[#744800]',
+    badgeClass: 'bg-[#D97706]/14 text-[#854D0E] border-[#CA8A04]/50',
+    cardSurface: 'bg-[#FFFDF5] bg-card-silk',
+    accentIconBg: 'bg-[#EAB308]/16 text-[#854D0E] border-[#CA8A04]/55',
+    timePill: 'bg-[#854D0E] text-[#FAF4E8]',
+    primaryBtn: 'bg-[#854D0E] hover:bg-[#A16207] border-[#854D0E]',
+    chapterLabel: 'Chapter II · Haldi Carnival',
+    videoFileHint: 'day2-haldi.mp4',
+    videoTitle: 'Haldi Carnival Highlight Reel',
+    videoBg: 'from-[#744800] via-[#9E6800] to-[#593500]',
   },
   'day-3': {
     headerBg: 'from-[#4A0D18] via-[#7A162A] to-[#3B0812]',
@@ -83,7 +95,7 @@ const DAY_THEMES = {
   },
 };
 
-function DayVideoSlot({ dayId, theme, locDay, tSchedule }) {
+function DayVideoSlot({ dayId }) {
   const videoUrl = resolveDayVideo(dayId);
   const videoRef = useRef(null);
   const [playing, setPlaying] = useState(true);
@@ -107,6 +119,8 @@ function DayVideoSlot({ dayId, theme, locDay, tSchedule }) {
     }
   };
 
+  if (!videoUrl) return null;
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 20, scale: 0.96 }}
@@ -115,72 +129,37 @@ function DayVideoSlot({ dayId, theme, locDay, tSchedule }) {
       transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
       className="mt-6 mx-auto w-full max-w-2xl rounded-2xl p-1.5 bg-gradient-to-br from-[#F4D88A]/80 via-[#C89B3C]/70 to-[#8C6219]/80 shadow-md"
     >
-      {videoUrl ? (
-        <div
-          style={{ aspectRatio: videoAspect }}
-          className="relative w-full overflow-hidden rounded-[14px] bg-[#1D060A]"
-        >
-          <video
-            ref={videoRef}
-            src={videoUrl}
-            autoPlay
-            muted
-            loop
-            playsInline
-            preload="metadata"
-            onLoadedMetadata={handleVideoMetadata}
-            className="block w-full h-full object-contain"
-          />
-          <div className="absolute bottom-3 right-3">
-            <button
-              type="button"
-              onClick={togglePlay}
-              aria-label={playing ? 'Pause video' : 'Play video'}
-              className="cursor-pointer flex h-9 w-9 items-center justify-center rounded-full bg-black/60 text-[#FAF4E8] backdrop-blur-sm border border-[#E8C97A]/50 hover:bg-black/80 transition-colors"
-            >
-              {playing ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
-            </button>
-          </div>
-        </div>
-      ) : (
-        <div
-          className={`relative aspect-[16/7] sm:aspect-[16/6] w-full overflow-hidden rounded-[14px] bg-gradient-to-br ${theme.videoBg} flex flex-col items-center justify-center px-4 py-5 text-center text-[#FAF4E8]`}
-        >
-          {/* Animated Mandala Watermark inside Video Stage */}
-          <motion.div
-            aria-hidden="true"
-            animate={{ rotate: 360 }}
-            transition={{ duration: 48, repeat: Infinity, ease: 'linear' }}
-            className="pointer-events-none absolute w-56 h-56 text-[#E8C97A]/16"
+      <div
+        style={{ aspectRatio: videoAspect }}
+        className="relative w-full overflow-hidden rounded-[14px] bg-[#1D060A]"
+      >
+        <video
+          ref={videoRef}
+          src={videoUrl}
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          onLoadedMetadata={handleVideoMetadata}
+          className="block w-full h-full object-contain"
+        />
+        <div className="absolute bottom-3 right-3">
+          <button
+            type="button"
+            onClick={togglePlay}
+            aria-label={playing ? 'Pause video' : 'Play video'}
+            className="cursor-pointer flex h-9 w-9 items-center justify-center rounded-full bg-black/60 text-[#FAF4E8] backdrop-blur-sm border border-[#E8C97A]/50 hover:bg-black/80 transition-colors"
           >
-            <MandalaSvg className="w-full h-full" />
-          </motion.div>
-
-          <motion.div
-            animate={{ scale: [1, 1.07, 1] }}
-            transition={{ duration: 2.8, repeat: Infinity, ease: 'easeInOut' }}
-            className="relative z-10 flex h-11 w-11 items-center justify-center rounded-full border border-[#E8C97A]/65 bg-white/10 backdrop-blur-xs"
-          >
-            <Film className="w-5 h-5 text-[#F4D88A]" aria-hidden="true" />
-          </motion.div>
-
-          <p className="relative z-10 mt-2.5 font-serif-royal text-lg sm:text-xl font-semibold text-[#F4D88A]">
-            {locDay?.videoTitle || theme.videoTitle}
-          </p>
-          <p className="relative z-10 mt-1 text-[11px] sm:text-xs text-[#FAF4E8]/80 max-w-md">
-            {tSchedule.videoDropPrefix}{' '}
-            <code className="rounded bg-black/30 px-1.5 py-0.5 text-[#F4D88A]">
-              assets/videos/{theme.videoFileHint}
-            </code>{' '}
-            {tSchedule.videoDropSuffix}
-          </p>
+            {playing ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
+          </button>
         </div>
-      )}
+      </div>
     </motion.div>
   );
 }
 
-function ScrollDayCard({ day, index, openCalMenuId, setOpenCalMenuId, downloadedId, onDownloadIcs, tSchedule }) {
+function ScrollDayCard({ day, openCalMenuId, setOpenCalMenuId, downloadedId, onDownloadIcs, tSchedule }) {
   const cardRef = useRef(null);
   const theme = DAY_THEMES[day.id] || DAY_THEMES['day-1'];
   const locDay = tSchedule.days[day.id];
@@ -268,14 +247,16 @@ function ScrollDayCard({ day, index, openCalMenuId, setOpenCalMenuId, downloaded
             </motion.div>
 
             {/* Dedicated Per-Day Celebration Video Showcase */}
-            <DayVideoSlot dayId={day.id} theme={theme} locDay={locDay} tSchedule={tSchedule} />
+            <DayVideoSlot dayId={day.id} />
 
             {/* Staggered Scroll-Triggered Ritual Timeline */}
             <div className="mt-7 relative">
-              <div
-                aria-hidden="true"
-                className="absolute left-5 sm:left-6 top-3 bottom-3 w-px bg-gradient-to-b from-[#C89B3C]/80 via-[#C89B3C]/45 to-transparent"
-              />
+              {day.events.length > 1 && (
+                <div
+                  aria-hidden="true"
+                  className="absolute left-5 sm:left-6 top-3 bottom-3 w-px bg-gradient-to-b from-[#C89B3C]/80 via-[#C89B3C]/45 to-transparent"
+                />
+              )}
 
               <ul className="space-y-3.5 sm:space-y-4">
                 {day.events.map((ev, evIdx) => {
@@ -334,7 +315,7 @@ function ScrollDayCard({ day, index, openCalMenuId, setOpenCalMenuId, downloaded
                 </div>
                 <div>
                   <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#9E7322]">
-                    {tSchedule.venueLabel} · {tSchedule.dayLabelPrefix} {index + 1}
+                    {tSchedule.venueLabel} · {locDay?.dayLabel || day.dayLabel}
                   </p>
                   <p className="font-serif-royal text-xl font-bold text-[#2B1116]">
                     {locDay?.venueName || day.venueName}
@@ -371,7 +352,13 @@ function ScrollDayCard({ day, index, openCalMenuId, setOpenCalMenuId, downloaded
                     ) : (
                       <>
                         <CalendarPlus className="w-4 h-4 text-[#9E7322]" aria-hidden="true" />
-                        <span>{tSchedule.addToCalendar(locDay?.dayLabel || day.dayLabel)}</span>
+                        <span>
+                          {tSchedule.addToCalendar(
+                            day.id === 'day-2-haldi'
+                              ? locDay?.title || day.title
+                              : locDay?.dayLabel || day.dayLabel,
+                          )}
+                        </span>
                       </>
                     )}
                   </button>
@@ -423,6 +410,7 @@ const JOURNEY_STEPS = [
   { id: 'hero', label: 'Invite' },
   { id: 'day-1', label: 'Day 1' },
   { id: 'day-2', label: 'Day 2' },
+  { id: 'day-2-haldi', label: 'Haldi' },
   { id: 'day-3', label: 'Day 3' },
   { id: 'blessings', label: 'Blessings' },
   { id: 'rsvp', label: 'RSVP' },
@@ -464,7 +452,7 @@ export default function ScheduleSection() {
   const floatingChapterRail = (
     <nav
       aria-label="Wedding celebration chapters"
-      className="fixed bottom-4 left-2 right-[4.25rem] sm:right-auto sm:left-1/2 sm:-translate-x-1/2 z-40 sm:w-auto flex items-center justify-between sm:justify-center gap-0 sm:gap-1 rounded-full border border-[#C89B3C]/70 bg-[#32060F]/92 px-1 sm:px-2 py-1 sm:py-1.5 text-[clamp(8.5px,2.35vw,10.5px)] sm:text-[11px] font-semibold text-[#FAF4E8] shadow-[0_12px_32px_rgba(0,0,0,0.35)] backdrop-blur-md"
+      className="fixed bottom-4 left-2 right-[4.25rem] sm:right-auto sm:left-1/2 sm:-translate-x-1/2 z-40 sm:w-auto flex items-center justify-between sm:justify-center gap-0 sm:gap-1 rounded-full border border-[#C89B3C]/70 bg-[#32060F]/92 px-1 sm:px-2 py-1 sm:py-1.5 text-[clamp(7.5px,2.05vw,10.5px)] sm:text-[11px] font-semibold text-[#FAF4E8] shadow-[0_12px_32px_rgba(0,0,0,0.35)] backdrop-blur-md"
     >
       {JOURNEY_STEPS.map((step) => {
         const isCurrent = activeStep === step.id;
@@ -523,13 +511,12 @@ export default function ScheduleSection() {
           <GoldDivider className="mt-4" />
         </motion.div>
 
-        {/* Scroll Journey: Day 1 -> Connector -> Day 2 -> Connector -> Day 3 -> Connector (to Blessings) */}
+        {/* Scroll Journey: Day 1 -> Day 2 (Manglik) -> Day 2 (Haldi Carnival) -> Day 3 -> Blessings */}
         <div>
-          {WEDDING_DAYS.map((day, idx) => (
+          {WEDDING_DAYS.map((day) => (
             <React.Fragment key={day.id}>
               <ScrollDayCard
                 day={day}
-                index={idx}
                 openCalMenuId={openCalMenuId}
                 setOpenCalMenuId={setOpenCalMenuId}
                 downloadedId={downloadedId}
@@ -537,9 +524,10 @@ export default function ScheduleSection() {
                 tSchedule={t.schedule}
               />
 
-              {idx === 0 && <ScrollJourneyConnector label={t.schedule.connectors.toDay2} />}
-              {idx === 1 && <ScrollJourneyConnector label={t.schedule.connectors.toDay3} />}
-              {idx === 2 && <ScrollJourneyConnector label={t.schedule.connectors.toBlessings} />}
+              {day.id === 'day-1' && <ScrollJourneyConnector label={t.schedule.connectors.toDay2} />}
+              {day.id === 'day-2' && <ScrollJourneyConnector label={t.schedule.connectors.toHaldi} />}
+              {day.id === 'day-2-haldi' && <ScrollJourneyConnector label={t.schedule.connectors.toDay3} />}
+              {day.id === 'day-3' && <ScrollJourneyConnector label={t.schedule.connectors.toBlessings} />}
             </React.Fragment>
           ))}
         </div>

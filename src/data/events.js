@@ -46,8 +46,8 @@ export const WEDDING_DAYS = [
     weekday: 'Sunday',
     fullDate: 'Sunday, 14th February 2027',
     title: 'Manglik Prasang',
-    subtitle: 'Sacred Rituals & Haldi Carnival',
-    vibe: 'Join us for a golden day of prayers, blessings and tradition, as we welcome Lord Ganesha, sanctify the mandap and let the glow of haldi brighten our celebrations.',
+    subtitle: 'Sacred Rituals & Blessings',
+    vibe: 'Join us for a golden day of prayers, blessings and tradition, as we welcome Lord Ganesha, sanctify the mandap and celebrate sacred family rituals.',
     venueName: 'Bhavans Party Plot',
     venueAddress: "Near Vrajbhoomi, Bhavan's Crossing, 90, Waghodia Rd, Shree Hari Twp, Madhavpura, Vadodara, Gujarat - 390019",
     mapsUrl:
@@ -81,6 +81,33 @@ export const WEDDING_DAYS = [
         icon: 'mosadu',
         note: 'Warm maternal blessings & ceremonial gifts',
       },
+    ],
+    calendar: {
+      title: "Pooja & Mayank's Wedding — Day 2: Manglik Prasang",
+      startUtc: '20270214T085000Z', // 2:20 PM IST
+      endUtc: '20270214T123000Z', // 6:00 PM IST
+      timeSummary: '2:20 PM – 6:00 PM IST',
+      location:
+        "Bhavans Party Plot, Near Vrajbhoomi, Bhavan's Crossing, 90, Waghodia Rd, Shree Hari Twp, Madhavpura, Vadodara, Gujarat 390019",
+      description:
+        "Day 2 — Manglik Prasang (Pooja & Mayank's Shubh Vivah)\n\nSchedule:\n• Ganesh Sthapana: 2:20 PM\n• Mandap Muhurat: 2:45 PM\n• Grah Shanti: 3:30 PM\n• Mosadu: 4:00 PM\n\nVenue: Bhavans Party Plot, Waghodia Rd, Vadodara, Gujarat 390019",
+      icsFilename: 'Pooja-Mayank-Day2-Manglik-Prasang.ics',
+    },
+  },
+  {
+    id: 'day-2-haldi',
+    dayLabel: 'Day 2',
+    shortDate: '14 Feb',
+    weekday: 'Sunday',
+    fullDate: 'Sunday, 14th February 2027',
+    title: 'Haldi Carnival',
+    subtitle: 'Turmeric Glow, Marigold Showers & Dinner',
+    vibe: 'Step into a sunlit carnival of turmeric, marigold showers, music and laughter, followed by a royal celebratory dinner with family and friends.',
+    venueName: 'Bhavans Party Plot',
+    venueAddress: "Near Vrajbhoomi, Bhavan's Crossing, 90, Waghodia Rd, Shree Hari Twp, Madhavpura, Vadodara, Gujarat - 390019",
+    mapsUrl:
+      'https://www.google.com/maps/dir/?api=1&destination=Bhavans+Party+Plot+Waghodia+Rd+Vadodara+390019',
+    events: [
       {
         id: 'haldi-carnival',
         name: 'Haldi Carnival',
@@ -97,15 +124,15 @@ export const WEDDING_DAYS = [
       },
     ],
     calendar: {
-      title: "Pooja & Mayank's Wedding — Day 2: Manglik Prasang & Haldi Carnival",
-      startUtc: '20270214T085000Z', // 2:20 PM IST
+      title: "Pooja & Mayank's Wedding — Day 2: Haldi Carnival & Dinner",
+      startUtc: '20270214T123000Z', // 6:00 PM IST
       endUtc: '20270214T173000Z', // 11:00 PM IST
-      timeSummary: '2:20 PM – 11:00 PM IST',
+      timeSummary: '6:00 PM – 11:00 PM IST',
       location:
         "Bhavans Party Plot, Near Vrajbhoomi, Bhavan's Crossing, 90, Waghodia Rd, Shree Hari Twp, Madhavpura, Vadodara, Gujarat 390019",
       description:
-        "Day 2 — Manglik Prasang (Pooja & Mayank's Shubh Vivah)\n\nSchedule:\n• Ganesh Sthapana: 2:20 PM\n• Mandap Muhurat: 2:45 PM\n• Grah Shanti: 3:30 PM\n• Mosadu: 4:00 PM\n• Haldi Carnival: 6:00 PM\n• Followed by Dinner: 8:00 PM onwards\n\nVenue: Bhavans Party Plot, Waghodia Rd, Vadodara, Gujarat 390019",
-      icsFilename: 'Pooja-Mayank-Day2-Haldi-Manglik-Prasang.ics',
+        "Day 2 — Haldi Carnival & Dinner (Pooja & Mayank's Shubh Vivah)\n\nSchedule:\n• Haldi Carnival: 6:00 PM\n• Followed by Dinner: 8:00 PM onwards\n\nVenue: Bhavans Party Plot, Waghodia Rd, Vadodara, Gujarat 390019",
+      icsFilename: 'Pooja-Mayank-Day2-Haldi-Carnival.ics',
     },
   },
   {
