@@ -346,7 +346,8 @@ function DayVideoSlot({
     };
   }, [mobileMode]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Ensure newly mounted <video> immediately sets iOS inline/muted flags and plays if already in view
+  // Ensure newly mounted <video> immediately sets iOS inline/muted flags, checks readyState
+  // (in case a cached clip fired loadeddata early), and plays if already in view.
   useEffect(() => {
     const v = videoRef.current;
     if (!shouldMount || !v) return;
@@ -355,13 +356,28 @@ function DayVideoSlot({
     v.playsInline = true;
     v.setAttribute('webkit-playsinline', 'true');
     v.setAttribute('x-webkit-airplay', 'deny');
-    if (v.readyState >= 2) {
+    const markIfReady = () => {
+      const el = videoRef.current;
+      if (!el || el.readyState < 2) return false;
+      if (el.videoWidth > 0 && el.videoHeight > 0) {
+        setVideoAspect(`${el.videoWidth} / ${el.videoHeight}`);
+      }
+      setLoadError(false);
       setFrameReady(true);
       signalPreloadDone();
+      if (inViewRef.current && !userPausedRef.current && el.paused) {
+        tryPlay();
+      }
+      return true;
+    };
+    if (!markIfReady()) {
+      const checkId = window.setInterval(() => {
+        if (markIfReady()) window.clearInterval(checkId);
+      }, 200);
+      if (inViewRef.current && !userPausedRef.current) tryPlay();
+      return () => window.clearInterval(checkId);
     }
-    if (inViewRef.current && !userPausedRef.current) {
-      tryPlay();
-    }
+    return undefined;
   }, [shouldMount]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const togglePlay = () => {
@@ -464,10 +480,13 @@ function DayVideoSlot({
                 setPlaying(true);
                 signalPreloadDone();
               }}
-              onStalled={() => {
-                if (!frameReady) triggerRetry(false);
+              onError={(e) => {
+                const err = e.currentTarget.error;
+                if (err) {
+                  console.warn(`[DayVideoSlot:${dayId}] media error`, err.code, err.message);
+                  triggerRetry(false);
+                }
               }}
-              onError={() => triggerRetry(false)}
               onPause={() => setPlaying(false)}
               className={`relative z-10 block w-full h-full object-contain transition-opacity duration-300 ${
                 frameReady ? 'opacity-100' : 'opacity-0'

@@ -1034,12 +1034,6 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
                         setShivaFrameReady(true);
                         setShivaVideoState('playing');
                       }}
-                      onStalled={() => {
-                        if (shivaInRangeRef.current && !shivaVideoEndedRef.current) {
-                          shivaStartingRef.current = false;
-                          playShivaOnce();
-                        }
-                      }}
                       onEnded={() => {
                         shivaStartingRef.current = false;
                         shivaVideoEndedRef.current = true;
@@ -1047,7 +1041,12 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
                         setBlessedShiva(true);
                         spawnPetals(46, 'gold');
                       }}
-                      onError={handleShivaRetry}
+                      onError={(e) => {
+                        if (e.currentTarget.error) {
+                          console.warn('[SacredJourney3D:shiva] media error', e.currentTarget.error.code, e.currentTarget.error.message);
+                          handleShivaRetry();
+                        }
+                      }}
                       className={`relative z-10 h-full w-full object-cover object-center transition-opacity duration-300 ${
                         shivaFrameReady ? 'opacity-100' : 'opacity-0'
                       }`}
@@ -1250,19 +1249,18 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
                         setGaneshFrameReady(true);
                         setGaneshVideoState('playing');
                       }}
-                      onStalled={() => {
-                        if (ganeshInRangeRef.current && !ganeshVideoEndedRef.current) {
-                          ganeshStartingRef.current = false;
-                          playGaneshOnce();
-                        }
-                      }}
                       onEnded={() => {
                         ganeshStartingRef.current = false;
                         ganeshVideoEndedRef.current = true;
                         setGaneshVideoState('ended');
                         spawnPetals(46, 'marigold');
                       }}
-                      onError={handleGaneshRetry}
+                      onError={(e) => {
+                        if (e.currentTarget.error) {
+                          console.warn('[SacredJourney3D:ganesh] media error', e.currentTarget.error.code, e.currentTarget.error.message);
+                          handleGaneshRetry();
+                        }
+                      }}
                       className={`relative z-10 h-full w-full object-cover object-center transition-opacity duration-300 ${
                         ganeshFrameReady ? 'opacity-100' : 'opacity-0'
                       }`}
