@@ -260,7 +260,7 @@ export default function HeroSection({ guest, onReplayWelcome }) {
             y: cardY,
             opacity: cardOpacity,
             transformOrigin: '50% 42%',
-            willChange: 'transform',
+            willChange: 'transform, opacity',
             backfaceVisibility: 'hidden',
             WebkitBackfaceVisibility: 'hidden',
           }}
@@ -321,17 +321,19 @@ export default function HeroSection({ guest, onReplayWelcome }) {
                     glowSecondary="rgba(122, 22, 42, 0.45)"
                     borderTint="rgba(200, 155, 60, 0.24)"
                     ambientGlow="rgba(200, 155, 60, 0.26)"
-                    className="h-full overflow-hidden rounded-[32px] border border-[#C89B3C]/60 bg-[#FFFDF8] bg-card-silk p-5 text-center shadow-[0_20px_54px_rgba(58,8,18,0.16)] sm:p-7"
+                    className="h-full overflow-hidden rounded-[32px] border border-[#C89B3C]/60 bg-[#FFFDF8] bg-card-silk p-5 text-center shadow-[0_16px_38px_rgba(58,8,18,0.16)] sm:p-7"
                   >
-                    {/* Sculpted Arch Photo Frame fitted specifically for bride.jpeg */}
-                    <div className="relative mx-auto w-full max-w-[340px] rounded-[220px_220px_26px_26px/150px_150px_26px_26px] border border-[#C89B3C]/65 bg-[#32060F] shadow-[0_20px_48px_rgba(58,8,18,0.22)]">
+                    {/* Sculpted Arch Photo Frame fitted specifically for bride.jpeg (GPU-cached, zero software clip-path!) */}
+                    <div className="relative mx-auto w-full max-w-[340px] rounded-[220px_220px_26px_26px/150px_150px_26px_26px] border border-[#C89B3C]/65 bg-[#32060F] shadow-[0_14px_32px_rgba(58,8,18,0.2)]">
                       <div className="pointer-events-none absolute inset-[6px] z-20 rounded-[212px_212px_20px_20px/144px_144px_20px_20px] border border-[#F4D88A]/40" />
                       <div
                         className="relative aspect-[4/5] w-full overflow-hidden rounded-[219px_219px_25px_25px/149px_149px_25px_25px] bg-[#32060F]"
                         style={{
                           isolation: 'isolate',
+                          contain: 'layout style paint',
                           transform: 'translateZ(0)',
-                          clipPath: 'inset(0 round 219px 219px 25px 25px / 149px 149px 25px 25px)',
+                          backfaceVisibility: 'hidden',
+                          WebkitBackfaceVisibility: 'hidden',
                         }}
                       >
                         <img
@@ -339,7 +341,7 @@ export default function HeroSection({ guest, onReplayWelcome }) {
                           alt={portraitCopy.brideFull}
                           loading="eager"
                           decoding="async"
-                          className="h-full w-full object-cover object-[50%_72%] transition-transform duration-[1100ms] ease-out [@media(hover:hover)]:hover:scale-[1.04]"
+                          className="h-full w-full object-cover object-[50%_72%] [@media(hover:hover)]:transition-transform [@media(hover:hover)]:duration-[1100ms] [@media(hover:hover)]:ease-out [@media(hover:hover)]:hover:scale-[1.04]"
                         />
                         <div
                           aria-hidden="true"
@@ -389,17 +391,19 @@ export default function HeroSection({ guest, onReplayWelcome }) {
                     glowSecondary="rgba(122, 22, 42, 0.45)"
                     borderTint="rgba(200, 155, 60, 0.24)"
                     ambientGlow="rgba(200, 155, 60, 0.26)"
-                    className="h-full overflow-hidden rounded-[32px] border border-[#C89B3C]/60 bg-[#FFFDF8] bg-card-silk p-5 text-center shadow-[0_20px_54px_rgba(58,8,18,0.16)] sm:p-7"
+                    className="h-full overflow-hidden rounded-[32px] border border-[#C89B3C]/60 bg-[#FFFDF8] bg-card-silk p-5 text-center shadow-[0_16px_38px_rgba(58,8,18,0.16)] sm:p-7"
                   >
-                    {/* Matching Sculpted Arch Photo Frame fitted specifically for groom.jpeg */}
-                    <div className="relative mx-auto w-full max-w-[340px] rounded-[220px_220px_26px_26px/150px_150px_26px_26px] border border-[#C89B3C]/65 bg-[#32060F] shadow-[0_20px_48px_rgba(58,8,18,0.22)]">
+                    {/* Matching Sculpted Arch Photo Frame fitted specifically for groom.jpeg (GPU-cached, zero software clip-path!) */}
+                    <div className="relative mx-auto w-full max-w-[340px] rounded-[220px_220px_26px_26px/150px_150px_26px_26px] border border-[#C89B3C]/65 bg-[#32060F] shadow-[0_14px_32px_rgba(58,8,18,0.2)]">
                       <div className="pointer-events-none absolute inset-[6px] z-20 rounded-[212px_212px_20px_20px/144px_144px_20px_20px] border border-[#F4D88A]/40" />
                       <div
                         className="relative aspect-[4/5] w-full overflow-hidden rounded-[219px_219px_25px_25px/149px_149px_25px_25px] bg-[#32060F]"
                         style={{
                           isolation: 'isolate',
+                          contain: 'layout style paint',
                           transform: 'translateZ(0)',
-                          clipPath: 'inset(0 round 219px 219px 25px 25px / 149px 149px 25px 25px)',
+                          backfaceVisibility: 'hidden',
+                          WebkitBackfaceVisibility: 'hidden',
                         }}
                       >
                         <img
@@ -407,7 +411,7 @@ export default function HeroSection({ guest, onReplayWelcome }) {
                           alt={portraitCopy.groomFull}
                           loading="eager"
                           decoding="async"
-                          className="h-full w-full object-cover object-[50%_72%] transition-transform duration-[1100ms] ease-out [@media(hover:hover)]:hover:scale-[1.04]"
+                          className="h-full w-full object-cover object-[50%_72%] [@media(hover:hover)]:transition-transform [@media(hover:hover)]:duration-[1100ms] [@media(hover:hover)]:ease-out [@media(hover:hover)]:hover:scale-[1.04]"
                         />
                         <div
                           aria-hidden="true"

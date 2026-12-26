@@ -43,7 +43,7 @@ export default function ScrollStage3D({
         const entry = entries[0];
         if (entry) setInView(entry.isIntersecting);
       },
-      { rootMargin: '140px 0px 140px 0px', threshold: 0.01 },
+      { rootMargin: '400px 0px 400px 0px', threshold: 0.01 },
     );
     obs.observe(el);
     return () => obs.disconnect();
