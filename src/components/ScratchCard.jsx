@@ -287,7 +287,10 @@ export default function ScratchCard({ guest }) {
     const tick = () => {
       raf = 0;
       if (sparksRef.current.length === 0) {
-        ctx.clearRect(0, 0, sc.width, sc.height);
+        if (sc.width !== 0 || sc.height !== 0) {
+          sc.width = 0;
+          sc.height = 0;
+        }
         return;
       }
       const bw = box.clientWidth;

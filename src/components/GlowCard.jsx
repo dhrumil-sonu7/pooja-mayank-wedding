@@ -11,7 +11,7 @@ function getGlowObserver() {
           entry.target.dataset.offscreen = entry.isIntersecting ? 'false' : 'true';
         }
       },
-      { rootMargin: '40px 0px 40px 0px', threshold: 0.01 },
+      { rootMargin: '180px 0px 180px 0px', threshold: 0.01 },
     );
   }
   return sharedObserver;

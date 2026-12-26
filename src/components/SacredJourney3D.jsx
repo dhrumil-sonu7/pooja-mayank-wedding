@@ -337,8 +337,10 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
     const tick = () => {
       raf = 0;
       if (petalsRef.current.length === 0) {
-        ctx.setTransform(1, 0, 0, 1, 0, 0);
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        if (canvas.width !== 0 || canvas.height !== 0) {
+          canvas.width = 0;
+          canvas.height = 0;
+        }
         return;
       }
       const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
@@ -868,7 +870,11 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
         {/* GPU-composited royal maroon portal background fade (replaces repaint-heavy backgroundColor tween!) */}
         <motion.div
           aria-hidden="true"
-          style={{ opacity: royalTintOpacity, willChange: 'opacity', transform: 'translateZ(0)' }}
+          style={{
+            opacity: royalTintOpacity,
+            willChange: stageInView ? 'opacity' : 'auto',
+            transform: 'translateZ(0)',
+          }}
           className="pointer-events-none absolute inset-0 z-0 bg-[radial-gradient(ellipse_at_center,#4a0d18_0%,#26040b_68%,#180207_100%)]"
         />
         {/* Persistent Fluttering Petal & Gold Shower inside sticky stage */}
@@ -898,7 +904,7 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
             visibility: kailashVisibility,
             scale: kailashScale,
             y: kailashY,
-            willChange: 'transform, opacity',
+            willChange: stageInView ? 'transform, opacity' : 'auto',
           }}
           className="absolute inset-0 z-0"
         >
@@ -914,7 +920,7 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
 
         <motion.div
           aria-hidden="true"
-          style={{ x: mistDriftX, opacity: kailashOpacity, willChange: 'transform, opacity' }}
+          style={{ x: mistDriftX, opacity: kailashOpacity, willChange: stageInView ? 'transform, opacity' : 'auto' }}
           className="pointer-events-none absolute inset-x-[-10%] bottom-0 z-[1] h-72 bg-[radial-gradient(ellipse_at_50%_100%,rgba(244,216,138,0.22)_0%,rgba(244,216,138,0.08)_40%,transparent_72%)]"
         />
 
@@ -957,7 +963,7 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
             rotateY: shivaRotY,
             backfaceVisibility: 'hidden',
             WebkitBackfaceVisibility: 'hidden',
-            willChange: 'transform, opacity',
+            willChange: stageInView ? 'transform, opacity' : 'auto',
           }}
           className="pointer-events-none absolute inset-0 z-[5] flex items-center justify-center px-4 pb-24 pt-4 md:px-6 md:py-0 [@media(orientation:landscape)_and_(max-height:540px)]:pb-12 [@media(orientation:landscape)_and_(max-height:540px)]:pt-4"
         >
@@ -966,7 +972,7 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
             aria-hidden="true"
             style={{
               rotate: shivaRayRot,
-              willChange: 'transform',
+              willChange: stageInView ? 'transform' : 'auto',
               transform: 'translateZ(0)',
               maskImage: 'radial-gradient(circle, #000 0%, rgba(0,0,0,0.68) 38%, rgba(0,0,0,0.2) 58%, transparent 72%)',
               WebkitMaskImage: 'radial-gradient(circle, #000 0%, rgba(0,0,0,0.68) 38%, rgba(0,0,0,0.2) 58%, transparent 72%)',
@@ -1159,7 +1165,7 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
             rotateY: ganeshRotY,
             backfaceVisibility: 'hidden',
             WebkitBackfaceVisibility: 'hidden',
-            willChange: 'transform, opacity',
+            willChange: stageInView ? 'transform, opacity' : 'auto',
           }}
           className="pointer-events-none absolute inset-0 z-[6] flex items-center justify-center px-4 pb-24 pt-7 md:px-6 md:py-0 [@media(orientation:landscape)_and_(max-height:540px)]:pb-12 [@media(orientation:landscape)_and_(max-height:540px)]:pt-6"
         >
@@ -1168,7 +1174,7 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
             aria-hidden="true"
             style={{
               rotate: ganeshHaloRot,
-              willChange: 'transform',
+              willChange: stageInView ? 'transform' : 'auto',
               transform: 'translateZ(0)',
               maskImage: 'radial-gradient(circle, #000 0%, rgba(0,0,0,0.68) 38%, rgba(0,0,0,0.2) 58%, transparent 72%)',
               WebkitMaskImage: 'radial-gradient(circle, #000 0%, rgba(0,0,0,0.68) 38%, rgba(0,0,0,0.2) 58%, transparent 72%)',

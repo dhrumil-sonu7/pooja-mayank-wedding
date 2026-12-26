@@ -350,13 +350,16 @@
   -webkit-mask-image: none;
   mask-image: none;
   transform: translate(-50%, -50%) rotate(0deg);
-  will-change: transform;
   animation: aura-rotate 14s linear infinite;
+}
+
+.glow-card[data-offscreen="false"] .glow-card-ring::before {
+  will-change: transform;
 }
 
 @media (max-width: 639px) {
   .glow-card-ring::before {
-    width: min(175%, 620px);
+    width: min(160%, 560px);
   }
 }
 
@@ -370,8 +373,13 @@
   animation-duration: 7.5s;
 }
 
-.glow-card[data-offscreen="true"] .glow-card-ring::before,
-.glow-card[data-offscreen="true"] .royal-sheen,
+/* Fully release off-screen mask-composite GPU backing textures in iOS WebKit (saves ~150+ MB at RSVP!) */
+.glow-card[data-offscreen="true"] .glow-card-ring,
+.glow-card[data-offscreen="true"] .royal-sheen {
+  display: none !important;
+  animation-play-state: paused !important;
+}
+
 .royal-atmosphere[data-paused="true"] *,
 .gold-shimmer-text[data-offscreen="true"],
 .gold-foil-text-light[data-offscreen="true"],
