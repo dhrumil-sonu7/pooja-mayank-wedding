@@ -58,7 +58,7 @@ export default function SacredHeader() {
 
   return (
     <header
-      style={{ contain: 'layout style' }}
+      style={{ contain: 'layout style', transform: 'translateZ(0)' }}
       className="sticky top-0 z-30 w-full border-b border-[#C89B3C]/50 bg-[#FAF2E2]/97 shadow-[0_6px_26px_rgba(58,8,18,0.1)]"
     >
       <div className="mx-auto max-w-5xl px-1.5 sm:px-6 pt-2 pb-1.5 sm:pt-2.5 sm:pb-2">
@@ -145,7 +145,7 @@ export default function SacredHeader() {
       {/* Live Scroll Progress Gold Ribbon */}
       <motion.div
         aria-hidden="true"
-        style={{ scaleX: scrollYProgress, transformOrigin: '0% 50%' }}
+        style={{ scaleX: scrollYProgress, transformOrigin: '0% 50%', willChange: 'transform' }}
         className="h-[3px] w-full bg-gradient-to-r from-[#7A162A] via-[#F4D88A] to-[#C89B3C]"
       />
     </header>

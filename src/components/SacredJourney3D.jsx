@@ -32,12 +32,6 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
   const ganeshPhaseRef = useRef('approach');
 
   const [activeScene, setActiveScene] = useState('kailash');
-  const [isMobile, setIsMobile] = useState(() =>
-    typeof window !== 'undefined' ? window.innerWidth < 768 : false,
-  );
-  const isMobileRef = useRef(isMobile);
-  const [mobileStep, setMobileStep] = useState(0); // 0: kailash | 1: shiva | 2: ganesh | 3: portal
-  const mobileStepRef = useRef(0);
   const [stageInView, setStageInView] = useState(active);
   const [diyaLit, setDiyaLit] = useState(false);
   const [bellRings, setBellRings] = useState([]);
@@ -54,18 +48,6 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
   const [videosAttached, setVideosAttached] = useState(active);
   const shivaVideoRef = useRef(null);
   const ganeshVideoRef = useRef(null);
-
-  useEffect(() => {
-    if (typeof window === 'undefined' || !window.matchMedia) return undefined;
-    const mq = window.matchMedia('(max-width: 767px)');
-    const sync = () => {
-      isMobileRef.current = mq.matches;
-      setIsMobile(mq.matches);
-    };
-    sync();
-    mq.addEventListener?.('change', sync);
-    return () => mq.removeEventListener?.('change', sync);
-  }, []);
 
   // Release ~70MB+ of iOS WebKit GPU video & alpha-mask surfaces immediately when inactive or past Ganesh Ji
   useEffect(() => {
@@ -469,89 +451,7 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
     }
   };
 
-  // Mobile-only discrete step controller: skips awkward in-between fade/zoom frames
-  // and snaps directly into the settled end frame of each deity scene with zero spring lag.
-  useMotionValueEvent(scrollYProgress, 'change', (v) => {
-    if (!isMobileRef.current) return;
-    const step = v < 0.25 ? 0 : v < 0.52 ? 1 : v < 0.79 ? 2 : 3;
-    const nextScene = step === 0 ? 'kailash' : step === 1 ? 'shiva' : step === 2 ? 'ganesh' : 'itinerary';
-
-    if (step !== mobileStepRef.current) {
-      mobileStepRef.current = step;
-      setMobileStep(step);
-    }
-    if (nextScene !== lastSceneRef.current) {
-      lastSceneRef.current = nextScene;
-      setActiveScene(nextScene);
-    }
-
-    if (step !== 1) {
-      if (shivaHasPlayedRef.current || shivaVideoEndedRef.current || shivaChimedRef.current) {
-        shivaHasPlayedRef.current = false;
-        shivaVideoEndedRef.current = false;
-        shivaChimedRef.current = false;
-        setShivaVideoState('idle');
-        setBlessedShiva(false);
-        const sv = shivaVideoRef.current;
-        if (sv && hasShivaVideo) {
-          sv.pause();
-          if (sv.currentTime > 0.05) sv.currentTime = 0;
-        }
-      }
-      if (shivaPhaseRef.current !== 'approach') {
-        shivaPhaseRef.current = 'approach';
-        setShivaPhase('approach');
-      }
-    } else {
-      if (shivaPhaseRef.current !== 'blessed') {
-        shivaPhaseRef.current = 'blessed';
-        setShivaPhase('blessed');
-      }
-      playShivaOnce();
-      if (!shivaChimedRef.current) {
-        shivaChimedRef.current = true;
-        if (!hasShivaVideo) {
-          setBlessedShiva(true);
-          spawnPetals(42, 'gold');
-          if (soundEnabled) playRevealSparkle();
-        }
-      }
-    }
-
-    if (step !== 2) {
-      if (ganeshHasPlayedRef.current || ganeshVideoEndedRef.current || ganeshShowerRef.current) {
-        ganeshHasPlayedRef.current = false;
-        ganeshVideoEndedRef.current = false;
-        ganeshShowerRef.current = false;
-        setGaneshVideoState('idle');
-        const gv = ganeshVideoRef.current;
-        if (gv && hasGaneshVideo) {
-          gv.pause();
-          if (gv.currentTime > 0.05) gv.currentTime = 0;
-        }
-      }
-      if (ganeshPhaseRef.current !== 'approach') {
-        ganeshPhaseRef.current = 'approach';
-        setGaneshPhase('approach');
-      }
-    } else {
-      if (ganeshPhaseRef.current !== 'greeting') {
-        ganeshPhaseRef.current = 'greeting';
-        setGaneshPhase('greeting');
-      }
-      playGaneshOnce();
-      if (!ganeshShowerRef.current) {
-        ganeshShowerRef.current = true;
-        if (!hasGaneshVideo) {
-          spawnPetals(48, 'marigold');
-          if (soundEnabled) playTempleBell();
-        }
-      }
-    }
-  });
-
   useMotionValueEvent(smooth, 'change', (v) => {
-    if (isMobileRef.current) return;
     const next =
       v < 0.24 ? 'kailash' : v < 0.57 ? 'shiva' : v < 0.88 ? 'ganesh' : 'itinerary';
 
@@ -754,21 +654,17 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
     <section
       id="sacred-journey"
       ref={wrapperRef}
-      className="relative z-10 h-[360svh] md:h-[640svh] w-full bg-[#120206]"
+      className="relative z-10 h-[640svh] w-full bg-[#120206]"
     >
       <div
         ref={stageRef}
         style={{ backgroundColor: '#0e0205', touchAction: 'pan-y' }}
-        className="absolute inset-x-0 top-0 z-0 h-[100svh] w-full overflow-hidden md:[perspective:1600px]"
+        className="absolute inset-x-0 top-0 z-0 h-[100svh] w-full overflow-hidden [perspective:1600px]"
       >
         {/* GPU-composited royal maroon portal background fade (replaces repaint-heavy backgroundColor tween!) */}
         <motion.div
           aria-hidden="true"
-          style={
-            isMobile
-              ? { opacity: mobileStep === 3 ? 1 : 0, transform: 'translateZ(0)' }
-              : { opacity: royalTintOpacity, willChange: 'opacity', transform: 'translateZ(0)' }
-          }
+          style={{ opacity: royalTintOpacity, willChange: 'opacity', transform: 'translateZ(0)' }}
           className="pointer-events-none absolute inset-0 z-0 bg-[radial-gradient(ellipse_at_center,#4a0d18_0%,#26040b_68%,#180207_100%)]"
         />
         {/* Persistent Fluttering Petal & Gold Shower inside sticky stage */}
@@ -793,21 +689,13 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
 
         {/* ==================== SCENE 1: ENTIRE KAILASH PARVAT ==================== */}
         <motion.div
-          style={
-            isMobile
-              ? {
-                  opacity: mobileStep === 0 ? 1 : 0,
-                  visibility: mobileStep === 0 ? 'visible' : 'hidden',
-                  transform: 'translateZ(0)',
-                }
-              : {
-                  opacity: kailashOpacity,
-                  visibility: kailashVisibility,
-                  scale: kailashScale,
-                  y: kailashY,
-                  willChange: 'transform, opacity',
-                }
-          }
+          style={{
+            opacity: kailashOpacity,
+            visibility: kailashVisibility,
+            scale: kailashScale,
+            y: kailashY,
+            willChange: 'transform, opacity',
+          }}
           className="absolute inset-0 z-0"
         >
           <img
@@ -822,24 +710,13 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
 
         <motion.div
           aria-hidden="true"
-          style={
-            isMobile
-              ? { opacity: mobileStep === 0 ? 1 : 0, visibility: mobileStep === 0 ? 'visible' : 'hidden' }
-              : { x: mistDriftX, opacity: kailashOpacity, willChange: 'transform, opacity' }
-          }
+          style={{ x: mistDriftX, opacity: kailashOpacity, willChange: 'transform, opacity' }}
           className="pointer-events-none absolute inset-x-[-10%] bottom-0 z-[1] h-72 bg-[radial-gradient(ellipse_at_50%_100%,rgba(244,216,138,0.22)_0%,rgba(244,216,138,0.08)_40%,transparent_72%)]"
         />
 
         <motion.div
-          style={
-            isMobile
-              ? {
-                  opacity: mobileStep === 0 ? 1 : 0,
-                  visibility: mobileStep === 0 ? 'visible' : 'hidden',
-                }
-              : { opacity: kailashTextOpacity, y: kailashTextY }
-          }
-          className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center px-6 pb-20 text-center md:pb-0"
+          style={{ opacity: kailashTextOpacity, y: kailashTextY }}
+          className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center px-6 text-center"
         >
           <div
             aria-hidden="true"
@@ -868,26 +745,16 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
 
         {/* ==================== SCENE 2: REAL PAINTED SHIV & PARVATI ==================== */}
         <motion.div
-          style={
-            isMobile
-              ? {
-                  opacity: mobileStep === 1 ? 1 : 0,
-                  visibility: mobileStep === 1 ? 'visible' : 'hidden',
-                  backfaceVisibility: 'hidden',
-                  WebkitBackfaceVisibility: 'hidden',
-                  transform: 'translateZ(0)',
-                }
-              : {
-                  opacity: shivaOpacity,
-                  visibility: shivaVisibility,
-                  scale: shivaScale,
-                  rotateX: shivaRotX,
-                  rotateY: shivaRotY,
-                  backfaceVisibility: 'hidden',
-                  WebkitBackfaceVisibility: 'hidden',
-                  willChange: 'transform, opacity',
-                }
-          }
+          style={{
+            opacity: shivaOpacity,
+            visibility: shivaVisibility,
+            scale: shivaScale,
+            rotateX: shivaRotX,
+            rotateY: shivaRotY,
+            backfaceVisibility: 'hidden',
+            WebkitBackfaceVisibility: 'hidden',
+            willChange: 'transform, opacity',
+          }}
           className="pointer-events-none absolute inset-0 z-[5] flex items-center justify-center px-4 pb-24 pt-4 md:px-6 md:py-0 [@media(orientation:landscape)_and_(max-height:540px)]:pb-12 [@media(orientation:landscape)_and_(max-height:540px)]:pt-4"
         >
           {/* Rotating Golden-Maroon Celestial Ray Halo behind Shiv-Parvati (radial-masked, zero blur-2xl pass!) */}
@@ -1003,18 +870,11 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
             </motion.div>
 
             <motion.div
-              style={
-                isMobile
-                  ? {
-                      opacity: mobileStep === 1 ? 1 : 0,
-                      pointerEvents: mobileStep === 1 ? 'auto' : 'none',
-                    }
-                  : {
-                      opacity: shivaTextOpacity,
-                      y: shivaTextY,
-                      pointerEvents: shivaTextPointerEvents,
-                    }
-              }
+              style={{
+                opacity: shivaTextOpacity,
+                y: shivaTextY,
+                pointerEvents: shivaTextPointerEvents,
+              }}
               className="max-w-md text-center lg:text-left [@media(orientation:landscape)_and_(max-height:540px)]:max-w-sm [@media(orientation:landscape)_and_(max-height:540px)]:text-left"
             >
               <span className="inline-flex items-center gap-1.5 rounded-full border border-[#e8c97a]/55 bg-[#2e060e]/92 px-3.5 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#f4d88a]">
@@ -1064,25 +924,15 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
 
         {/* ==================== SCENE 3: REAL PAINTED LORD GANESHA ==================== */}
         <motion.div
-          style={
-            isMobile
-              ? {
-                  opacity: mobileStep === 2 ? 1 : 0,
-                  visibility: mobileStep === 2 ? 'visible' : 'hidden',
-                  backfaceVisibility: 'hidden',
-                  WebkitBackfaceVisibility: 'hidden',
-                  transform: 'translateZ(0)',
-                }
-              : {
-                  opacity: ganeshOpacity,
-                  visibility: ganeshVisibility,
-                  scale: ganeshScale,
-                  rotateY: ganeshRotY,
-                  backfaceVisibility: 'hidden',
-                  WebkitBackfaceVisibility: 'hidden',
-                  willChange: 'transform, opacity',
-                }
-          }
+          style={{
+            opacity: ganeshOpacity,
+            visibility: ganeshVisibility,
+            scale: ganeshScale,
+            rotateY: ganeshRotY,
+            backfaceVisibility: 'hidden',
+            WebkitBackfaceVisibility: 'hidden',
+            willChange: 'transform, opacity',
+          }}
           className="pointer-events-none absolute inset-0 z-[6] flex items-center justify-center px-4 pb-24 pt-7 md:px-6 md:py-0 [@media(orientation:landscape)_and_(max-height:540px)]:pb-12 [@media(orientation:landscape)_and_(max-height:540px)]:pt-6"
         >
           {/* Warm Rotating Marigold-Gold-Crimson Sunbeam Halo behind Ganesh Ji (radial-masked, zero blur-2xl pass!) */}
@@ -1116,11 +966,7 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
 
               {/* Floating "Hi!" Greeting Pill */}
               <motion.div
-                style={
-                  isMobile
-                    ? { opacity: mobileStep === 2 ? 1 : 0 }
-                    : { opacity: ganeshTextOpacity, y: ganeshTextY }
-                }
+                style={{ opacity: ganeshTextOpacity, y: ganeshTextY }}
                 className="absolute -top-3 left-1/2 z-30 -translate-x-1/2 whitespace-nowrap rounded-full border border-[#e8c97a]/75 bg-[#2e060e]/95 px-3 py-1 text-[9.5px] font-semibold tracking-[0.08em] text-[#f4d88a] shadow-[0_12px_32px_rgba(200,155,60,0.42)] sm:-top-4 sm:px-4 sm:py-1.5 sm:text-[10.5px]"
               >
                 {labels.ganeshHi}
@@ -1227,18 +1073,11 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
             </motion.div>
 
             <motion.div
-              style={
-                isMobile
-                  ? {
-                      opacity: mobileStep === 2 ? 1 : 0,
-                      pointerEvents: mobileStep === 2 ? 'auto' : 'none',
-                    }
-                  : {
-                      opacity: ganeshTextOpacity,
-                      y: ganeshTextY,
-                      pointerEvents: ganeshTextPointerEvents,
-                    }
-              }
+              style={{
+                opacity: ganeshTextOpacity,
+                y: ganeshTextY,
+                pointerEvents: ganeshTextPointerEvents,
+              }}
               className="max-w-md text-center lg:text-left [@media(orientation:landscape)_and_(max-height:540px)]:max-w-sm [@media(orientation:landscape)_and_(max-height:540px)]:text-left"
             >
               <p className="font-sanskrit text-xs sm:text-sm text-[#f4d88a]">
@@ -1307,14 +1146,7 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
 
         {/* ==================== SCENE 4: ENTER ROYAL INVITATION PORTAL ==================== */}
         <motion.div
-          style={
-            isMobile
-              ? {
-                  opacity: mobileStep === 3 ? 1 : 0,
-                  visibility: mobileStep === 3 ? 'visible' : 'hidden',
-                }
-              : { opacity: portalOpacity, visibility: portalVisibility }
-          }
+          style={{ opacity: portalOpacity, visibility: portalVisibility }}
           className="pointer-events-none absolute inset-0 z-[7] flex flex-col items-center justify-center overflow-hidden px-6 text-center"
         >
           {/* Quiet Kanjeevaram Velvet Gradient with One Soft Threshold Glow Below */}
@@ -1435,7 +1267,7 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
 
           {/* Editorial Mobile-First Foreground Typography (uncluttered and luminous) */}
           <motion.div
-            style={isMobile ? undefined : { scale: portalScale }}
+            style={{ scale: portalScale }}
             className="relative z-10 flex w-full max-w-2xl flex-col items-center justify-center px-4"
           >
             {/* Whisper Eyebrow with Delicate Hairlines */}
@@ -1487,7 +1319,7 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
             <button
               type="button"
               onClick={() => scrollToSection('hero', 20)}
-              style={{ pointerEvents: isMobile ? (mobileStep === 3 ? 'auto' : 'none') : portalPointerEvents }}
+              style={{ pointerEvents: portalPointerEvents }}
               className="cursor-pointer mt-7 inline-flex items-center gap-2 rounded-full border border-[#e8c97a]/75 bg-[#3b0813]/92 px-8 py-3.5 text-[10.5px] sm:text-[11px] font-semibold uppercase tracking-[0.22em] text-[#faf2e2] shadow-[0_12px_34px_rgba(200,155,60,0.22)] transition hover:-translate-y-0.5 hover:border-[#f4d88a] hover:bg-[#520d1c]"
             >
               <span>{labels.portalBtn}</span>
@@ -1541,18 +1373,22 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
         </nav>
 
         {/* Mobile Aesthetic Scroll-Down Cue (tappable too, hides on Portal where Enter button shines) */}
-        {isMobile && mobileStep < 3 && (
-          <button
-            type="button"
-            onClick={() => jumpToProgress([0.38, 0.65, 0.91][mobileStep])}
-            className="cursor-pointer absolute bottom-[max(3.55rem,calc(env(safe-area-inset-bottom)+3.15rem))] left-1/2 z-20 flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full border border-[#e8c97a]/40 bg-[#24040a]/85 px-3.5 py-1 text-[9.5px] font-semibold uppercase tracking-[0.14em] text-[#f4d88a] shadow-[0_4px_16px_rgba(0,0,0,0.4)] md:hidden"
-          >
-            <span className="text-[#faf2e2]/70">{mobileStep + 1}/4</span>
-            <span aria-hidden="true" className="h-2.5 w-px bg-[#e8c97a]/45" />
-            <span>{labels.mobileCues[mobileStep]}</span>
-            <ChevronDown className="h-3.5 w-3.5 animate-bounce text-[#f4d88a]" />
-          </button>
-        )}
+        {activeScene !== 'itinerary' && (() => {
+          const idx = activeScene === 'kailash' ? 0 : activeScene === 'shiva' ? 1 : 2;
+          const targetFrac = [0.42, 0.74, 0.97][idx];
+          return (
+            <button
+              type="button"
+              onClick={() => jumpToProgress(targetFrac)}
+              className="cursor-pointer absolute bottom-[max(3.55rem,calc(env(safe-area-inset-bottom)+3.15rem))] left-1/2 z-20 flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full border border-[#e8c97a]/40 bg-[#24040a]/85 px-3.5 py-1 text-[9.5px] font-semibold uppercase tracking-[0.14em] text-[#f4d88a] shadow-[0_4px_16px_rgba(0,0,0,0.4)] md:hidden"
+            >
+              <span className="text-[#faf2e2]/70">{idx + 1}/4</span>
+              <span aria-hidden="true" className="h-2.5 w-px bg-[#e8c97a]/45" />
+              <span>{labels.mobileCues[idx]}</span>
+              <ChevronDown className="h-3.5 w-3.5 animate-bounce text-[#f4d88a]" />
+            </button>
+          );
+        })()}
 
         {/* Mobile Bottom-Center Compact Scene Stepper */}
         <nav
@@ -1560,10 +1396,10 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
           className="absolute bottom-[max(1rem,env(safe-area-inset-bottom))] left-1/2 z-20 flex -translate-x-1/2 items-center gap-1 rounded-full border border-[#c89b3c]/50 bg-[#26040b]/92 px-2 py-1 md:hidden"
         >
           {[
-            { id: 'kailash', label: labels.nav[0], frac: 0.05 },
-            { id: 'shiva', label: labels.nav[1], frac: 0.38 },
-            { id: 'ganesh', label: labels.nav[2], frac: 0.65 },
-            { id: 'itinerary', label: labels.nav[3], frac: 0.91 },
+            { id: 'kailash', label: labels.nav[0], frac: 0.04 },
+            { id: 'shiva', label: labels.nav[1], frac: 0.42 },
+            { id: 'ganesh', label: labels.nav[2], frac: 0.74 },
+            { id: 'itinerary', label: labels.nav[3], frac: 0.97 },
           ].map((step) => {
             const active = activeScene === step.id;
             return (

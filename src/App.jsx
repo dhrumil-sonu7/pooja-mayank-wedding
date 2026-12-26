@@ -330,6 +330,28 @@ function AppContent() {
     };
   }, [phase, showNamaste, mainSectionsReady]);
 
+  // Pause CPU-painted background-clip text shimmer strictly during active scroll bursts (zero visual loss!)
+  useEffect(() => {
+    if (phase !== 'main' || showNamaste) return undefined;
+    let timer = 0;
+    const onScroll = () => {
+      if (document.documentElement.dataset.scrolling !== 'true') {
+        document.documentElement.dataset.scrolling = 'true';
+      }
+      if (timer) window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        delete document.documentElement.dataset.scrolling;
+        timer = 0;
+      }, 120);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (timer) window.clearTimeout(timer);
+      delete document.documentElement.dataset.scrolling;
+    };
+  }, [phase, showNamaste]);
+
   // Lock background scroll while GuestGate or NamasteIntroOverlay is active
   useEffect(() => {
     if (phase === 'gate' || showNamaste) {
@@ -349,8 +371,8 @@ function AppContent() {
     if (prefersReduced) return undefined;
 
     const lenis = new Lenis({
-      duration: 1.0,
-      wheelMultiplier: 0.65,
+      duration: 0.65,
+      wheelMultiplier: 0.78,
       easing: (tVal) => Math.min(1, 1.001 - Math.pow(2, -10 * tVal)),
       smoothWheel: true,
       syncTouch: false,
@@ -487,11 +509,17 @@ function AppContent() {
       {/* STAGE 3: SacredJourney3D -> Royal Wedding Invitation */}
       {guest && (
         <div
-          className={`relative min-h-dvh bg-royal-palace ${
+          className={`relative isolate min-h-dvh ${
             phase === 'gate' || showNamaste ? 'pointer-events-none opacity-0' : ''
           }`}
           aria-hidden={phase === 'gate' || showNamaste}
         >
+          {/* Fixed GPU-cached palace damask backdrop (1 viewport tall instead of repainting 10,000px!) */}
+          <div
+            aria-hidden="true"
+            className="bg-royal-palace pointer-events-none fixed inset-0 z-0"
+            style={{ contain: 'strict', transform: 'translateZ(0)' }}
+          />
           {/* Full-screen pinned 480vh 3D deity journey (unobstructed by SacredHeader) */}
           <SacredJourney3D
             guest={guest}

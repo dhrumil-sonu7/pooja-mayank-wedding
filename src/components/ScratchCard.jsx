@@ -491,9 +491,9 @@ export default function ScratchCard({ guest }) {
         </p>
       </div>
 
-      <ScrollStage3D depth="gentle" disableTilt>
+      <ScrollStage3D depth="gentle">
         <GlowCard
-          tiltStrength={0}
+          tiltStrength={1.2}
           glowColor="rgba(244, 216, 138, 0.85)"
           glowSecondary="rgba(122, 22, 42, 0.42)"
           borderTint="rgba(200, 155, 60, 0.34)"

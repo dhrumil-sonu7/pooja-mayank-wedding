@@ -347,8 +347,8 @@
     transparent 315deg,
     transparent 360deg
   );
-  -webkit-mask-image: radial-gradient(circle closest-side, #000 72%, transparent 100%);
-  mask-image: radial-gradient(circle closest-side, #000 72%, transparent 100%);
+  -webkit-mask-image: none;
+  mask-image: none;
   transform: translate(-50%, -50%) rotate(0deg);
   will-change: transform;
   animation: aura-rotate 14s linear infinite;
@@ -374,7 +374,9 @@
 .glow-card[data-offscreen="true"] .royal-sheen,
 .royal-atmosphere[data-paused="true"] *,
 .gold-shimmer-text[data-offscreen="true"],
-.gold-foil-text-light[data-offscreen="true"] {
+.gold-foil-text-light[data-offscreen="true"],
+html[data-scrolling="true"] .gold-shimmer-text,
+html[data-scrolling="true"] .gold-foil-text-light {
   animation-play-state: paused !important;
 }
 

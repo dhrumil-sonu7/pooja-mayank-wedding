@@ -122,6 +122,11 @@ export default function HeroSection({ guest, onReplayWelcome }) {
     target: heroRef,
     offset: ['start start', 'end start'],
   });
+  // Keep opacity at 1 through 0..0.82 to avoid flattening the entire card subtree while scrolling through portraits
+  const cardScale = useTransform(scrollYProgress, [0, 1], [1, 0.9]);
+  const cardRotateX = useTransform(scrollYProgress, [0, 1], [0, -7]);
+  const cardY = useTransform(scrollYProgress, [0, 1], [0, -34]);
+  const cardOpacity = useTransform(scrollYProgress, [0, 0.82, 1], [1, 1, 0.5]);
   const coupleZoom = useTransform(scrollYProgress, [0, 1], [1, 1.08]);
   const heroMandalaRotate = useTransform(scrollYProgress, [0, 1], [0, 180]);
 
@@ -246,8 +251,19 @@ export default function HeroSection({ guest, onReplayWelcome }) {
           </button>
         </motion.div>
 
-        {/* Royal Palace Arch Invitation Card (no nested 3D/opacity flattening on parent card -> silky 60/120fps) */}
+        {/* Royal Palace Arch Invitation Card (GPU-friendly scroll 3D; countdown & glow rings isolated) */}
         <motion.div
+          style={{
+            transformPerspective: 1400,
+            scale: cardScale,
+            rotateX: cardRotateX,
+            y: cardY,
+            opacity: cardOpacity,
+            transformOrigin: '50% 42%',
+            willChange: 'transform',
+            backfaceVisibility: 'hidden',
+            WebkitBackfaceVisibility: 'hidden',
+          }}
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
