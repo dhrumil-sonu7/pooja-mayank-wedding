@@ -40,6 +40,8 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
   const [ganeshPhase, setGaneshPhase] = useState('approach');
   const [shivaVideoState, setShivaVideoState] = useState('idle');
   const [ganeshVideoState, setGaneshVideoState] = useState('idle');
+  const [shivaFrameReady, setShivaFrameReady] = useState(false);
+  const [ganeshFrameReady, setGaneshFrameReady] = useState(false);
 
   const [hasShivaVideo, setHasShivaVideo] = useState(true);
   const [hasGaneshVideo, setHasGaneshVideo] = useState(true);
@@ -60,6 +62,8 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
       }
     };
     if (!videosAttached) {
+      setShivaFrameReady(false);
+      setGaneshFrameReady(false);
       release(shivaVideoRef.current);
       release(ganeshVideoRef.current);
     } else {
@@ -400,8 +404,8 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
       setActiveScene(next);
     }
 
-    // Reset Shiv-Parvati ONLY once completely faded out (opacity === 0 at v < 0.17 or v > 0.62)
-    if (v < 0.17 || v > 0.62) {
+    // Reset Shiv-Parvati ONLY once completely faded out (opacity === 0 at v < 0.14 or v > 0.62)
+    if (v < 0.14 || v > 0.62) {
       if (shivaHasPlayedRef.current || shivaVideoEndedRef.current || shivaChimedRef.current) {
         shivaHasPlayedRef.current = false;
         shivaVideoEndedRef.current = false;
@@ -416,8 +420,8 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
       }
     }
 
-    // Reset Ganesh Ji ONLY once completely faded out (opacity === 0 at v < 0.53 or v > 0.93)
-    if (v < 0.53 || v > 0.93) {
+    // Reset Ganesh Ji ONLY once completely faded out (opacity === 0 at v < 0.49 or v > 0.93)
+    if (v < 0.49 || v > 0.93) {
       if (ganeshHasPlayedRef.current || ganeshVideoEndedRef.current || ganeshShowerRef.current) {
         ganeshHasPlayedRef.current = false;
         ganeshVideoEndedRef.current = false;
@@ -431,8 +435,8 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
       }
     }
 
-    // Play shiv-parvati-blessing.mp4 ONLY when settled on final frame (v >= 0.32), ONCE per visit
-    if (v >= 0.32 && v <= 0.56) {
+    // Start shiv-parvati-blessing.mp4 right as Shiv-Parvati begins fading in (zero frozen-poster -> video jump!)
+    if (v >= 0.21 && v <= 0.56) {
       playShivaOnce();
       if (!shivaChimedRef.current) {
         shivaChimedRef.current = true;
@@ -444,8 +448,8 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
       }
     }
 
-    // Play ganesh-greeting.mp4 ONLY when settled on final frame (v >= 0.66), ONCE per visit
-    if (v >= 0.66 && v <= 0.86) {
+    // Start ganesh-greeting.mp4 right as Ganesh Ji begins fading in (zero frozen-poster -> video jump!)
+    if (v >= 0.545 && v <= 0.86) {
       playGaneshOnce();
       if (!ganeshShowerRef.current) {
         ganeshShowerRef.current = true;
@@ -456,12 +460,12 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
       }
     }
 
-    const nextShivaPhase = v >= 0.32 ? 'blessed' : 'approach';
+    const nextShivaPhase = v >= 0.28 ? 'blessed' : 'approach';
     if (nextShivaPhase !== shivaPhaseRef.current) {
       shivaPhaseRef.current = nextShivaPhase;
       setShivaPhase(nextShivaPhase);
     }
-    const nextGaneshPhase = v >= 0.66 ? 'greeting' : 'approach';
+    const nextGaneshPhase = v >= 0.62 ? 'greeting' : 'approach';
     if (nextGaneshPhase !== ganeshPhaseRef.current) {
       ganeshPhaseRef.current = nextGaneshPhase;
       setGaneshPhase(nextGaneshPhase);
@@ -707,14 +711,34 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
                 className="pointer-events-none absolute -inset-6 -z-10 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(244,216,138,0.24)_0%,rgba(122,22,42,0.18)_48%,transparent_76%)]"
               />
               {hasShivaVideo ? (
-                <div className="relative aspect-[2160/2648] w-full">
+                <div
+                  className="relative aspect-[2160/2648] w-full"
+                  style={{
+                    maskImage: "url('/assets/art/shiv-parvati-video-mask.png')",
+                    WebkitMaskImage: "url('/assets/art/shiv-parvati-video-mask.png')",
+                    maskSize: '100% 100%',
+                    WebkitMaskSize: '100% 100%',
+                    maskRepeat: 'no-repeat',
+                    WebkitMaskRepeat: 'no-repeat',
+                    maskMode: 'alpha',
+                  }}
+                >
+                  <img
+                    src="/assets/art/shiv-parvati-blessing-poster.jpg"
+                    alt=""
+                    aria-hidden="true"
+                    className={`pointer-events-none absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-300 ${
+                      shivaFrameReady ? 'opacity-0' : 'opacity-100'
+                    }`}
+                  />
                   <video
                     ref={shivaVideoRef}
                     src={videosAttached ? '/videos/shiv-parvati-blessing.mp4' : undefined}
                     muted
                     playsInline
                     preload={videosAttached ? 'metadata' : 'none'}
-                    poster="/assets/art/shiv-parvati-blessing-poster.jpg"
+                    onLoadedData={() => setShivaFrameReady(true)}
+                    onPlaying={() => setShivaFrameReady(true)}
                     onEnded={() => {
                       shivaVideoEndedRef.current = true;
                       setShivaVideoState('ended');
@@ -724,16 +748,9 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
                     onError={() => {
                       if (videosAttached) setHasShivaVideo(false);
                     }}
-                    className="h-full w-full object-cover object-center"
-                    style={{
-                      maskImage: "url('/assets/art/shiv-parvati-video-mask.png')",
-                      WebkitMaskImage: "url('/assets/art/shiv-parvati-video-mask.png')",
-                      maskSize: '100% 100%',
-                      WebkitMaskSize: '100% 100%',
-                      maskRepeat: 'no-repeat',
-                      WebkitMaskRepeat: 'no-repeat',
-                      maskMode: 'alpha',
-                    }}
+                    className={`relative z-10 h-full w-full object-cover object-center transition-opacity duration-300 ${
+                      shivaFrameReady ? 'opacity-100' : 'opacity-0'
+                    }`}
                   />
                 </div>
               ) : (
@@ -889,14 +906,34 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
               </motion.div>
 
               {hasGaneshVideo ? (
-                <div className="relative aspect-[1080/1920] w-full">
+                <div
+                  className="relative aspect-[1080/1920] w-full"
+                  style={{
+                    maskImage: "url('/assets/art/ganesh-video-mask.png')",
+                    WebkitMaskImage: "url('/assets/art/ganesh-video-mask.png')",
+                    maskSize: '100% 100%',
+                    WebkitMaskSize: '100% 100%',
+                    maskRepeat: 'no-repeat',
+                    WebkitMaskRepeat: 'no-repeat',
+                    maskMode: 'alpha',
+                  }}
+                >
+                  <img
+                    src="/assets/art/ganesh-greeting-poster.jpg"
+                    alt=""
+                    aria-hidden="true"
+                    className={`pointer-events-none absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-300 ${
+                      ganeshFrameReady ? 'opacity-0' : 'opacity-100'
+                    }`}
+                  />
                   <video
                     ref={ganeshVideoRef}
                     src={videosAttached ? '/videos/ganesh-greeting.mp4' : undefined}
                     muted
                     playsInline
                     preload={videosAttached ? 'auto' : 'none'}
-                    poster="/assets/art/ganesh-greeting-poster.jpg"
+                    onLoadedData={() => setGaneshFrameReady(true)}
+                    onPlaying={() => setGaneshFrameReady(true)}
                     onEnded={() => {
                       ganeshVideoEndedRef.current = true;
                       setGaneshVideoState('ended');
@@ -905,16 +942,9 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
                     onError={() => {
                       if (videosAttached) setHasGaneshVideo(false);
                     }}
-                    className="h-full w-full object-cover object-center"
-                    style={{
-                      maskImage: "url('/assets/art/ganesh-video-mask.png')",
-                      WebkitMaskImage: "url('/assets/art/ganesh-video-mask.png')",
-                      maskSize: '100% 100%',
-                      WebkitMaskSize: '100% 100%',
-                      maskRepeat: 'no-repeat',
-                      WebkitMaskRepeat: 'no-repeat',
-                      maskMode: 'alpha',
-                    }}
+                    className={`relative z-10 h-full w-full object-cover object-center transition-opacity duration-300 ${
+                      ganeshFrameReady ? 'opacity-100' : 'opacity-0'
+                    }`}
                   />
                 </div>
               ) : (

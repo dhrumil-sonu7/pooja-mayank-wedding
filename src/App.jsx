@@ -26,16 +26,29 @@ import mandalaGoldClean from '../assets/images/mandala-gold-clean.png';
 import ganeshaIdolImg from '../assets/icons/ganesha-idol.jpg';
 import shreenathjiIdolImg from '../assets/icons/shreenathji-idol.jpg';
 
-function isPageReload() {
-  if (typeof window === 'undefined') return false;
+function getNavigationType() {
+  if (typeof window === 'undefined') return 'navigate';
   try {
     const navEntries = window.performance?.getEntriesByType?.('navigation');
     if (navEntries && navEntries.length > 0) {
-      return navEntries[0].type === 'reload';
+      return navEntries[0].type;
     }
-    return window.performance?.navigation?.type === 1;
+    if (window.performance?.navigation?.type === 1) return 'reload';
+    if (window.performance?.navigation?.type === 2) return 'back_forward';
   } catch {
-    return false;
+    return 'navigate';
+  }
+  return 'navigate';
+}
+
+function clearInviteUrlParams() {
+  if (typeof window === 'undefined') return;
+  const params = new URLSearchParams(window.location.search);
+  if (params.has('code') || window.location.hash) {
+    const url = new URL(window.location.href);
+    url.searchParams.delete('code');
+    url.hash = '';
+    window.history.replaceState({}, '', url.toString());
   }
 }
 
@@ -48,14 +61,10 @@ function resolveInitialState() {
     return { guest: null, phase: 'host', initialCode: '', initialError: '', isHostVault: true };
   }
 
-  // Any browser refresh always returns the visitor to the Guest Gate entry page
-  if (isPageReload()) {
-    if (params.has('code') || window.location.hash) {
-      const url = new URL(window.location.href);
-      url.searchParams.delete('code');
-      url.hash = '';
-      window.history.replaceState({}, '', url.toString());
-    }
+  // Reloads and restored/back-forward browser sessions always restart at the Guest Gate
+  const navType = getNavigationType();
+  if (navType === 'reload' || navType === 'back_forward') {
+    clearInviteUrlParams();
     return { guest: null, phase: 'gate', initialCode: '', initialError: '', isHostVault: false };
   }
 
@@ -95,9 +104,11 @@ function AppContent() {
   const [welcomeKey, setWelcomeKey] = useState(0);
   const [musicMuted, setMusicMuted] = useState(false);
   const wasPlayingBeforeRecordRef = useRef(false);
+  const wasPlayingBeforeHideRef = useRef(false);
   const userMutedRef = useRef(false);
   const actualPlayingRef = useRef(false);
   const audioRef = useRef(null);
+  const startAudioRef = useRef(() => {});
 
   useEffect(() => {
     const controller = createWeddingAudioController();
@@ -114,53 +125,108 @@ function AppContent() {
     const removeGestureListeners = () => {
       if (!listenersAttached) return;
       listenersAttached = false;
-      window.removeEventListener('touchstart', handleFirstInteraction, true);
-      window.removeEventListener('pointerdown', handleFirstInteraction, true);
       window.removeEventListener('click', handleFirstInteraction, true);
+      window.removeEventListener('touchend', handleFirstInteraction, true);
+      window.removeEventListener('pointerup', handleFirstInteraction, true);
       window.removeEventListener('keydown', handleFirstInteraction, true);
-      window.removeEventListener('focusin', handleFirstInteraction, true);
+      window.removeEventListener('input', handleFirstInteraction, true);
     };
 
-    let gesturePlayPending = false;
-    const tryStartAudio = async (fromGesture = false) => {
-      if (cancelled || userMutedRef.current || actualPlayingRef.current) return false;
-      if (fromGesture && gesturePlayPending) return false;
-      if (fromGesture) gesturePlayPending = true;
-      try {
-        const ok = await controller.play();
-        if (!cancelled && ok) {
-          actualPlayingRef.current = true;
-          removeGestureListeners();
-        }
-        return ok;
-      } finally {
-        if (fromGesture) gesturePlayPending = false;
+    const attachGestureListeners = () => {
+      if (listenersAttached) return;
+      listenersAttached = true;
+      window.addEventListener('click', handleFirstInteraction, { capture: true, passive: true });
+      window.addEventListener('touchend', handleFirstInteraction, { capture: true, passive: true });
+      window.addEventListener('pointerup', handleFirstInteraction, { capture: true, passive: true });
+      window.addEventListener('keydown', handleFirstInteraction, { capture: true, passive: true });
+      window.addEventListener('input', handleFirstInteraction, { capture: true, passive: true });
+    };
+
+    const startAudioNow = () => {
+      if (cancelled || userMutedRef.current) return;
+      const playPromise = controller.play();
+      if (playPromise && typeof playPromise.then === 'function') {
+        playPromise.then((ok) => {
+          if (!cancelled && ok) {
+            actualPlayingRef.current = true;
+            setMusicMuted(false);
+            removeGestureListeners();
+          }
+        });
       }
     };
+    startAudioRef.current = startAudioNow;
 
     function handleFirstInteraction(e) {
-      if (userMutedRef.current || actualPlayingRef.current) {
+      if (userMutedRef.current) {
         removeGestureListeners();
         return;
       }
       if (e?.target?.closest?.('[data-testid="shehnai-audio-toggle"], [data-enter-silent="true"]')) {
         return;
       }
-      tryStartAudio(true);
+      startAudioNow();
     }
 
-    listenersAttached = true;
-    window.addEventListener('touchstart', handleFirstInteraction, { capture: true, passive: true });
-    window.addEventListener('pointerdown', handleFirstInteraction, { capture: true, passive: true });
-    window.addEventListener('click', handleFirstInteraction, { capture: true, passive: true });
-    window.addEventListener('keydown', handleFirstInteraction, { capture: true, passive: true });
-    window.addEventListener('focusin', handleFirstInteraction, { capture: true, passive: true });
+    // Stop music immediately when closing/leaving browser or hiding tab
+    const handlePageHide = () => {
+      wasPlayingBeforeHideRef.current = false;
+      actualPlayingRef.current = false;
+      controller.stop();
+    };
 
-    tryStartAudio();
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        wasPlayingBeforeHideRef.current = actualPlayingRef.current && !userMutedRef.current;
+        if (actualPlayingRef.current) {
+          actualPlayingRef.current = false;
+          controller.pause();
+        }
+      } else if (wasPlayingBeforeHideRef.current && !userMutedRef.current) {
+        wasPlayingBeforeHideRef.current = false;
+        startAudioNow();
+      }
+    };
+
+    // Restart cleanly at Guest Gate if browser restores a frozen BFCache snapshot
+    const handlePageShow = (e) => {
+      if (!e.persisted) return;
+      clearInviteUrlParams();
+      wasPlayingBeforeHideRef.current = false;
+      userMutedRef.current = false;
+      actualPlayingRef.current = false;
+      controller.stop();
+      setMusicMuted(false);
+      setGuest(null);
+      setShowNamaste(false);
+      setMainSectionsReady(false);
+      setPhase('gate');
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+      attachGestureListeners();
+    };
+
+    attachGestureListeners();
+    window.addEventListener('pagehide', handlePageHide);
+    window.addEventListener('beforeunload', handlePageHide);
+    window.addEventListener('pageshow', handlePageShow);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    // Safe autoplay probe on open (keeps gesture listener armed so first click/type connects crossfade graph)
+    controller.tryAutoplay().then((ok) => {
+      if (!cancelled && ok) {
+        actualPlayingRef.current = true;
+        setMusicMuted(false);
+      }
+    });
 
     return () => {
       cancelled = true;
+      startAudioRef.current = () => {};
       removeGestureListeners();
+      window.removeEventListener('pagehide', handlePageHide);
+      window.removeEventListener('beforeunload', handlePageHide);
+      window.removeEventListener('pageshow', handlePageShow);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
       controller.destroy();
     };
   }, [initial.isHostVault]);
@@ -297,8 +363,8 @@ function AppContent() {
   }, [initial.isHostVault, phase, showNamaste]);
 
   const prepareAudio = useCallback(() => {
-    if (!userMutedRef.current && !actualPlayingRef.current) {
-      audioRef.current?.prime();
+    if (!userMutedRef.current && !audioRef.current?.isPlaying()) {
+      startAudioRef.current();
     }
   }, []);
 
@@ -311,6 +377,8 @@ function AppContent() {
   }, []);
 
   const handleUnlock = useCallback(async (unlockedGuest, withMusic = true) => {
+    // Strip ?code= / #hash once unlocked so reopening a closed/restored browser restarts at GuestGate
+    clearInviteUrlParams();
     setGuest(unlockedGuest);
     setShowNamaste(true);
     setMainSectionsReady(true);
@@ -323,9 +391,12 @@ function AppContent() {
       setMusicMuted(true);
       return;
     }
-    if (audioRef.current && !userMutedRef.current && !actualPlayingRef.current) {
+    if (audioRef.current && !userMutedRef.current && !audioRef.current.isPlaying()) {
       const ok = await audioRef.current.play();
-      if (ok) actualPlayingRef.current = true;
+      if (ok) {
+        actualPlayingRef.current = true;
+        setMusicMuted(false);
+      }
     }
   }, []);
 

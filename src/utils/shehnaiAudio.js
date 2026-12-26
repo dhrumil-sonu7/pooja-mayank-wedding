@@ -185,6 +185,15 @@ export function createWeddingAudioController() {
     }
   };
 
+  // Expose live check so duplicate rapid events don't restart track at 0:00,
+  // while failed gesture attempts never block the very next click/keypress.
+  const isActuallyPlaying = () =>
+    Boolean(
+      isPlaying &&
+        (!mainEl || !mainEl.paused) &&
+        (!audioCtx || audioCtx.state === 'running'),
+    );
+
   const startSynth = async () => {
     const ctx = ensureContext();
     if (!ctx) return false;
@@ -283,39 +292,77 @@ export function createWeddingAudioController() {
         }
       }
     },
+    isPlaying: isActuallyPlaying,
+    // Safe non-gesture autoplay attempt on page load: NEVER creates AudioContext or
+    // hijacks mainEl with createMediaElementSource before a trusted user gesture!
+    async tryAutoplay() {
+      if (destroyed || !mainEl || audioCtx) return false;
+      mainEl.volume = TARGET_VOLUME;
+      try {
+        await mainEl.play();
+        mainStartedOnce = true;
+        isPlaying = true;
+        return true;
+      } catch {
+        return false;
+      }
+    },
     async play() {
       clearTimeout(suspendTimer);
       if (mainEl || itineraryAudioUrl) {
+        // Call ctx.resume() AND mainEl.play() SYNCHRONOUSLY in the same gesture tick!
+        // Never await ctx.resume() before mainEl.play() or iOS/Android drop the gesture token.
         initAudioPipeline();
         const ctx = ensureContext();
+        let resumePromise = null;
         if (ctx && ctx.state === 'suspended') {
           try {
-            await ctx.resume();
+            resumePromise = ctx.resume();
           } catch {
-            return false;
+            resumePromise = null;
           }
-        }
-        if (ctx && ctx.state !== 'running') {
-          return false;
         }
 
         if (mainEl) {
           if (!mainMediaNode) {
             mainEl.volume = TARGET_VOLUME;
           }
-          if (!mainStartedOnce) {
+          if (!mainStartedOnce && mainEl.paused && mainEl.currentTime > 0.05) {
             try {
               mainEl.currentTime = 0;
             } catch {
               // ignore before metadata
             }
           }
-          try {
-            await mainEl.play();
+          let playPromise = null;
+          if (!mainEl.paused) {
             mainStartedOnce = true;
-          } catch {
-            return false;
+          } else {
+            try {
+              playPromise = mainEl.play();
+            } catch {
+              return false;
+            }
           }
+          if (resumePromise) {
+            await resumePromise.catch(() => {});
+          }
+          if (playPromise && typeof playPromise.then === 'function') {
+            try {
+              await playPromise;
+            } catch {
+              return false;
+            }
+          }
+          mainStartedOnce = true;
+        } else if (resumePromise) {
+          await resumePromise.catch(() => {});
+        }
+
+        // If Web Audio hijacked mainEl and stayed suspended, treat as not yet unlocked so the next click/key retries.
+        if (mainMediaNode && ctx && ctx.state !== 'running') {
+          isPlaying = false;
+          return false;
         }
 
         isPlaying = true;
@@ -358,6 +405,24 @@ export function createWeddingAudioController() {
             stopItinerarySource();
           }
         }, Math.ceil(CROSSFADE_SEC * 1000) + 80);
+      }
+    },
+    stop() {
+      isPlaying = false;
+      mainStartedOnce = false;
+      clearTimeout(suspendTimer);
+      if (mainEl) {
+        try {
+          mainEl.pause();
+          mainEl.currentTime = 0;
+        } catch {
+          // ignore
+        }
+      }
+      stopItinerarySource();
+      stopSynth();
+      if (audioCtx && audioCtx.state === 'running') {
+        audioCtx.suspend().catch(() => {});
       }
     },
     pause() {

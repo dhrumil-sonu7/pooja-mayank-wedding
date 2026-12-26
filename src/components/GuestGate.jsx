@@ -407,6 +407,7 @@ export default function GuestGate({
     const normalized = normalizeCode(e.target.value);
     setCode(normalized);
     if (error) setError('');
+    if (normalized.length > 0) onPrepareAudio?.();
   };
 
   const triggerDoorReveal = (guest, withMusic) => {
