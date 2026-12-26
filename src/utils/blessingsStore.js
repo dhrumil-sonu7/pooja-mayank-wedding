@@ -22,33 +22,33 @@ function openDb() {
 
 export const SEEDED_BLESSINGS = [
   {
-    id: 'seed-1',
-    type: 'text',
-    author: 'Purshottam & Swati Somani',
-    relation: 'Parents of the Bride',
-    message:
-      'May Lord Ganesha & Shreenathji forever grace your home with quiet strength, deep friendship, and unshakable devotion. Watching our Pooja step into Mayank’s life fills our hearts with infinite gratitude.',
-    createdAt: Date.UTC(2026, 11, 20, 10, 0),
-    isFeatured: true,
-  },
-  {
-    id: 'seed-2',
-    type: 'text',
-    author: 'Parimal & Swati Chokshi',
-    relation: 'Parents of the Groom',
-    message:
-      'Two families blessed by Shreenathji come together as one. Wishing Pooja and Mayank a lifetime painted in warmth, laughter, and timeless grace.',
-    createdAt: Date.UTC(2026, 11, 21, 14, 30),
-    isFeatured: true,
-  },
-  {
     id: 'seed-3',
     type: 'text',
     author: 'Dhrumil Somani (Sonu)',
     relation: 'Brother of the Bride',
     message:
-      'From endless childhood mischief to this sacred mandap — may your story always feel lighter, louder with laughter, and endlessly yours. Welcome to the family, Mayank!',
+      'From every childhood argument over the TV remote to watching you walk into the mandap, I have waited for this day. Keep laughing louder than the room, stay kind to each other, and welcome home, Mayank!',
     createdAt: Date.UTC(2026, 11, 22, 18, 15),
+    isFeatured: true,
+  },
+  {
+    id: 'seed-1',
+    type: 'text',
+    author: 'Purshottam & Swati Somani',
+    relation: 'Parents of the Bride',
+    message:
+      'May Shree Ganeshji and Shreenathji always keep your home filled with patience, deep friendship, and quiet faith. Watching our Pooja walk beside Mayank makes our hearts fuller than words can hold.',
+    createdAt: Date.UTC(2026, 11, 21, 14, 30),
+    isFeatured: true,
+  },
+  {
+    id: 'seed-2',
+    type: 'text',
+    author: 'Parimal & Swati Chokshi\nMehul Chokshi',
+    relation: 'Family of the Groom',
+    message:
+      'With Shreenathji’s grace, two families now share one courtyard. Wishing Pooja and Mayank decades of warmth, easy laughter, and steady love.',
+    createdAt: Date.UTC(2026, 11, 20, 10, 0),
     isFeatured: true,
   },
 ];

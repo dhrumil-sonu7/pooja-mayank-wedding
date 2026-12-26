@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion, useScroll, useTransform, useSpring, useMotionValueEvent } from 'motion/react';
-import { Bell, ChevronDown, Flame, Flower2, Sparkles } from 'lucide-react';
+import { Bell, ChevronDown, Flower2, Sparkles } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { scrollToSection } from '../utils/scrollToSection';
 import { playRevealSparkle, playTempleBell } from '../utils/templeChimes';
@@ -371,6 +371,72 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
     }
   };
 
+  // Replay Shiv-Parvati blessing video from 0:00 on explicit button click
+  const replayShiva = () => {
+    const sv = shivaVideoRef.current;
+    triggerBell();
+    spawnPetals(46, 'gold');
+    if (!sv || !hasShivaVideo) {
+      setBlessedShiva(true);
+      return;
+    }
+    shivaHasPlayedRef.current = true;
+    shivaVideoEndedRef.current = false;
+    sv.muted = true;
+    sv.playsInline = true;
+    sv.loop = false;
+    try {
+      sv.pause();
+      sv.currentTime = 0;
+    } catch {
+      // ignore if metadata is still loading
+    }
+    const p = sv.play();
+    if (p && typeof p.then === 'function') {
+      p.then(() => {
+        setShivaVideoState('playing');
+        setBlessedShiva(true);
+      }).catch(() => {
+        shivaHasPlayedRef.current = false;
+        setShivaVideoState('tap-needed');
+      });
+    } else {
+      setShivaVideoState('playing');
+      setBlessedShiva(true);
+    }
+  };
+
+  // Replay Ganesh Ji greeting/blessing video from 0:00 on every explicit button click
+  const replayGanesh = () => {
+    const gv = ganeshVideoRef.current;
+    setDiyaLit(true);
+    if (soundEnabled) playRevealSparkle();
+    spawnPetals(42, 'marigold');
+    if (!gv || !hasGaneshVideo) return;
+    ganeshHasPlayedRef.current = true;
+    ganeshVideoEndedRef.current = false;
+    gv.muted = true;
+    gv.playsInline = true;
+    gv.loop = false;
+    try {
+      gv.pause();
+      gv.currentTime = 0;
+    } catch {
+      // ignore if metadata is still loading
+    }
+    const p = gv.play();
+    if (p && typeof p.then === 'function') {
+      p.then(() => {
+        setGaneshVideoState('playing');
+      }).catch(() => {
+        ganeshHasPlayedRef.current = false;
+        setGaneshVideoState('tap-needed');
+      });
+    } else {
+      setGaneshVideoState('playing');
+    }
+  };
+
   // Trigger Ganesh Ji greeting/blessing video EXACTLY ONCE per visit on his final settled frame
   const playGaneshOnce = () => {
     const gv = ganeshVideoRef.current;
@@ -491,92 +557,92 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
       ? {
           kailashMantra: 'ૐ નમઃ શિવાય',
           kailashTitle: 'કૈલાશ પર્વત',
-          kailashSub: 'શિવ–પાર્વતીના આશીર્વાદ લેવા નીચે સ્ક્રોલ કરો',
-          shivaBadge: 'અધ્યાય ૧ · શિવ–પાર્વતીના આશીર્વાદ',
+          kailashSub: 'શિવ અને પાર્વતીના આશીર્વાદ લેવા નીચે સ્ક્રોલ કરો',
+          shivaBadge: 'અધ્યાય ૧ · શિવ અને પાર્વતીના આશીર્વાદ',
           shivaTitle: 'હર હર મહાદેવ',
-          shivaSub: 'ભગવાન શિવ અને માતા પાર્વતી આપ સૌને અખંડ સૌભાગ્ય અને સુખના આશીર્વાદ આપે છે',
+          shivaSub: 'ભગવાન શિવ અને માતા પાર્વતીના ચરણોમાં વંદન: આપ સૌના ઘરમાં અખંડ શાંતિ, પ્રેમ અને સૌભાગ્ય બની રહે',
           shivaBlessed: '✨ દિવ્ય આશીર્વાદ પ્રાપ્ત',
           shivaPlaying: '✨ દિવ્ય આશીર્વાદ પ્રાપ્ત થઈ રહ્યા છે…',
-          shivaTap: 'શિવ–પાર્વતીના આશીર્વાદ માટે નીચે ટૅપ કરો',
+          shivaTap: 'શિવ અને પાર્વતીના આશીર્વાદ માટે નીચે ટૅપ કરો',
           shivaScroll: '↓ આશીર્વાદ લેવા સ્ક્રોલ કરો',
-          shivaBtn: 'શિવ–પાર્વતીના આશીર્વાદ મેળવો',
+          shivaBtn: 'શિવ અને પાર્વતીના આશીર્વાદ મેળવો',
+          shivaBtnAgain: 'ફરી આશીર્વાદ લો',
           ganeshMantra: 'વક્રતુંડ મહાકાય સૂર્યકોટિ સમપ્રભ',
           ganeshHi: '🙏 નમસ્તે! ગણપતિ બાપ્પા આપનું સ્વાગત કરે છે',
           ganeshTitle: 'શ્રી ગણેશ જી',
-          ganeshSub: 'વિઘ્નહર્તાના ચરણોમાં વંદન કરીએ અને શુભ લગ્નોત્સવની શરૂઆત કરીએ',
+          ganeshSub: 'દરેક શુભ આરંભના પ્રથમ સ્વામી, વિઘ્નહર્તાને વંદન કરી આપ સૌને અમારા આંગણે આવકારીએ છીએ',
           ganeshEnded: '🙏 ગણપતિ બાપ્પા આપ સૌને આશીર્વાદ આપે છે!',
           ganeshPlaying: '✨ ગણપતિ બાપ્પાના આશીર્વાદ પ્રાપ્ત થઈ રહ્યા છે…',
           ganeshTap: 'ગણપતિ બાપ્પાના આશીર્વાદ માટે નીચે ટૅપ કરો',
           ganeshScroll: '↓ દર્શન માટે નીચે સ્ક્રોલ કરો',
           ringBell: 'ઘંટ વગાડો',
           offerPushpa: 'પુષ્પ અર્પણ',
-          lightDiya: 'દીપ પ્રગટાવો',
-          diyaLit: 'દીપ પ્રજ્વલિત',
+          ganeshAgain: 'ફરી આશીર્વાદ લો',
           portalTag: 'કંકુપત્રીનો પ્રારંભ',
-          portalTitle: 'લગ્ન કાર્યક્રમ અને વિગતો',
+          portalTitle: 'પૂજા અને મયંકના શુભ વિવાહનું આમંત્રણ',
           portalBtn: 'નિમંત્રણમાં પ્રવેશ કરો',
-          nav: ['કૈલાશ', 'શિવ–પાર્વતી', 'ગણેશ જી', 'નિમંત્રણ'],
+          nav: ['કૈલાશ', 'શિવ અને પાર્વતી', 'ગણેશ જી', 'નિમંત્રણ'],
         }
       : lang === 'hi'
         ? {
             kailashMantra: 'ॐ नमः शिवाय',
             kailashTitle: 'कैलाश पर्वत',
-            kailashSub: 'शिव–पार्वती के आशीर्वाद लेने हेतु नीचे स्क्रॉल करें',
-            shivaBadge: 'अध्याय १ · शिव–पार्वती का आशीर्वाद',
+            kailashSub: 'शिव और पार्वती के आशीर्वाद लेने हेतु नीचे स्क्रॉल करें',
+            shivaBadge: 'अध्याय १ · शिव और पार्वती का आशीर्वाद',
             shivaTitle: 'हर हर महादेव',
-            shivaSub: 'भगवान शिव एवं माता पार्वती आप सभी को अखंड सौभाग्य और सुख का आशीर्वाद देते हैं',
+            shivaSub: 'भगवान शिव एवं माता पार्वती के पावन चरणों में नमन: आपके परिवार में सदा शांति, स्नेह और सौभाग्य बना रहे',
             shivaBlessed: '✨ दिव्य आशीर्वाद प्राप्त',
             shivaPlaying: '✨ दिव्य आशीर्वाद प्राप्त हो रहे हैं…',
-            shivaTap: 'शिव–पार्वती के आशीर्वाद हेतु नीचे टैप करें',
+            shivaTap: 'शिव और पार्वती के आशीर्वाद हेतु नीचे टैप करें',
             shivaScroll: '↓ आशीर्वाद हेतु स्क्रॉल करें',
-            shivaBtn: 'शिव–पार्वती का आशीर्वाद प्राप्त करें',
+            shivaBtn: 'शिव और पार्वती का आशीर्वाद प्राप्त करें',
+            shivaBtnAgain: 'पुनः आशीर्वाद प्राप्त करें',
             ganeshMantra: 'वक्रतुण्ड महाकाय सूर्यकोटि समप्रभ',
             ganeshHi: '🙏 नमस्ते! गणपति बप्पा आपका स्वागत करते हैं',
             ganeshTitle: 'श्री गणेश जी',
-            ganeshSub: 'विघ्नहर्ता के चरणों में नमन कर शुभ विवाहोत्सव में प्रवेश करें',
+            ganeshSub: 'हर शुभ शुरुआत के प्रथम स्वामी, विघ्नहर्ता को प्रणाम कर हम आपको अपने आँगन में आमंत्रित करते हैं',
             ganeshEnded: '🙏 गणपति बप्पा आपको व आपके परिवार को आशीर्वाद देते हैं!',
             ganeshPlaying: '✨ गणपति बप्पा के आशीर्वाद प्राप्त हो रहे हैं…',
             ganeshTap: 'गणपति बप्पा के आशीर्वाद हेतु नीचे टैप करें',
             ganeshScroll: '↓ दर्शन हेतु नीचे स्क्रॉल करें',
             ringBell: 'घंटी बजाएँ',
             offerPushpa: 'पुष्प अर्पित करें',
-            lightDiya: 'दीपक जलाएँ',
-            diyaLit: 'दीपक प्रज्वलित',
+            ganeshAgain: 'पुनः आशीर्वाद लें',
             portalTag: 'विवाह उत्सव प्रारंभ',
-            portalTitle: 'विवाह कार्यक्रम एवं विवरण',
+            portalTitle: 'पूजा और मयंक के शुभ विवाह का निमंत्रण',
             portalBtn: 'निमंत्रण में प्रवेश करें',
-            nav: ['कैलाश', 'शिव–पार्वती', 'गणेश जी', 'निमंत्रण'],
+            nav: ['कैलाश', 'शिव और पार्वती', 'गणेश जी', 'निमंत्रण'],
           }
         : {
             kailashMantra: 'Om Namah Shivay',
             kailashTitle: 'Kailash Parvat',
-            kailashSub: 'Scroll downward to seek Shiv–Parvati’s blessings',
-            shivaBadge: 'Act I · Divine Blessings of Shiva & Parvati',
+            kailashSub: 'Scroll gently to seek the blessings of Shiv and Parvati',
+            shivaBadge: 'Act I · Blessings of Shiva & Parvati',
             shivaTitle: 'Har Har Mahadev',
             shivaSub:
-              'Lord Shiva & Maa Parvati radiate eternal grace and blessings upon you & the couple',
+              'Before a single drum beats or lamp is lit, we bow before Lord Shiva and Maa Parvati, asking for quiet grace over Pooja, Mayank, and everyone gathering here.',
             shivaBlessed: '✨ Divine Blessings Bestowed',
             shivaPlaying: '✨ Receiving divine blessings…',
-            shivaTap: 'Tap below to receive Shiv–Parvati blessings',
+            shivaTap: 'Tap below to receive Shiv and Parvati’s blessings',
             shivaScroll: '↓ Scroll to receive blessings',
-            shivaBtn: 'Receive Shiv–Parvati Blessings',
+            shivaBtn: 'Receive Shiv & Parvati Blessings',
+            shivaBtnAgain: 'Shower Blessings Again',
             ganeshMantra: 'Vakratunda Mahakaya Suryakoti Samaprabha',
             ganeshHi: '🙏 Hi! Ganpati Bappa Welcomes You',
             ganeshTitle: 'Shri Ganesh Ji',
             ganeshSub:
-              'Vighnaharta raises his hand in blessing and greets you warmly before we enter the celebrations',
-            ganeshEnded: '🙏 Ganpati Bappa blesses you & your family!',
+              'The remover of obstacles raises his hand in quiet welcome, blessing every path that brings our families together this February.',
+            ganeshEnded: '🙏 Ganpati Bappa blesses you and your family!',
             ganeshPlaying: '✨ Receiving Ganpati Bappa’s blessings…',
             ganeshTap: 'Tap below to receive Ganpati Bappa’s blessings',
             ganeshScroll: '↓ Scroll closer to receive darshan',
             ringBell: 'Ring Bell',
             offerPushpa: 'Offer Pushpa',
-            lightDiya: 'Light Diya',
-            diyaLit: 'Diya Lit',
+            ganeshAgain: 'Blessings Again',
             portalTag: 'Entering the Celebration',
             portalTitle: 'The Shubh Vivah Invitation',
             portalBtn: 'Enter Invitation',
-            nav: ['Kailash', 'Shiv–Parvati', 'Ganesh Ji', 'Invite'],
+            nav: ['Kailash', 'Shiv & Parvati', 'Ganesh Ji', 'Invite'],
           };
 
   return (
@@ -723,14 +789,14 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
                     maskMode: 'alpha',
                   }}
                 >
-                  <img
-                    src="/assets/art/shiv-parvati-blessing-poster.jpg"
-                    alt=""
-                    aria-hidden="true"
-                    className={`pointer-events-none absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-300 ${
-                      shivaFrameReady ? 'opacity-0' : 'opacity-100'
-                    }`}
-                  />
+                  {!shivaFrameReady && (
+                    <img
+                      src="/assets/art/shiv-parvati-blessing-poster.jpg"
+                      alt=""
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
+                    />
+                  )}
                   <video
                     ref={shivaVideoRef}
                     src={videosAttached ? '/videos/shiv-parvati-blessing.mp4' : undefined}
@@ -837,17 +903,12 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
               <div className="mt-3 flex flex-wrap items-center justify-center gap-2.5 sm:mt-5 lg:justify-start [@media(orientation:landscape)_and_(max-height:540px)]:justify-start">
                 <button
                   type="button"
-                  onClick={() => {
-                    playShivaOnce();
-                    setBlessedShiva(true);
-                    triggerBell();
-                    spawnPetals(46, 'gold');
-                  }}
+                  onClick={replayShiva}
                   className="cursor-pointer inline-flex items-center gap-2 rounded-full border border-[#e8c97a]/70 bg-gradient-to-r from-[#5c1020] via-[#7a162a] to-[#5c1020] px-5 py-2.5 text-[10.5px] font-semibold uppercase tracking-[0.18em] text-[#faf2e2] shadow-[0_10px_30px_rgba(200,155,60,0.3)] transition hover:scale-105 hover:brightness-110"
                 >
                   <Sparkles className="h-3.5 w-3.5 text-[#f4d88a]" />
                   {blessedShiva && shivaVideoState !== 'tap-needed'
-                    ? labels.shivaBlessed
+                    ? labels.shivaBtnAgain
                     : labels.shivaBtn}
                 </button>
               </div>
@@ -918,14 +979,14 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
                     maskMode: 'alpha',
                   }}
                 >
-                  <img
-                    src="/assets/art/ganesh-greeting-poster.jpg"
-                    alt=""
-                    aria-hidden="true"
-                    className={`pointer-events-none absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-300 ${
-                      ganeshFrameReady ? 'opacity-0' : 'opacity-100'
-                    }`}
-                  />
+                  {!ganeshFrameReady && (
+                    <img
+                      src="/assets/art/ganesh-greeting-poster.jpg"
+                      alt=""
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
+                    />
+                  )}
                   <video
                     ref={ganeshVideoRef}
                     src={videosAttached ? '/videos/ganesh-greeting.mp4' : undefined}
@@ -1065,16 +1126,11 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
                 </button>
                 <button
                   type="button"
-                  onClick={() => {
-                    playGaneshOnce();
-                    setDiyaLit(true);
-                    if (soundEnabled) playRevealSparkle();
-                    spawnPetals(28, 'marigold');
-                  }}
+                  onClick={replayGanesh}
                   className="cursor-pointer inline-flex items-center gap-1.5 rounded-full border border-[#f4d88a]/65 bg-[#3d0a12]/90 px-3 py-1.5 sm:px-4 sm:py-2 text-[9.5px] sm:text-[10px] font-semibold uppercase tracking-[0.14em] sm:tracking-[0.16em] text-[#fff0c2] transition hover:scale-105 hover:bg-[#5c1020]"
                 >
-                  <Flame className="h-3.5 w-3.5" />
-                  {diyaLit ? labels.diyaLit : labels.lightDiya}
+                  <Sparkles className="h-3.5 w-3.5 text-[#f4d88a]" />
+                  {labels.ganeshAgain}
                 </button>
               </div>
             </motion.div>
@@ -1083,38 +1139,186 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
 
         {/* ==================== SCENE 4: ENTER ROYAL INVITATION PORTAL ==================== */}
         <motion.div
-          style={{ opacity: portalOpacity, visibility: portalVisibility, scale: portalScale }}
-          className="pointer-events-none absolute inset-0 z-[7] flex flex-col items-center justify-center px-6 text-center"
+          style={{ opacity: portalOpacity, visibility: portalVisibility }}
+          className="pointer-events-none absolute inset-0 z-[7] flex flex-col items-center justify-center overflow-hidden px-6 text-center"
         >
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#e8c97a]/55 bg-[#26040b]/92 px-4 py-1 text-[10px] font-semibold uppercase tracking-[0.24em] text-[#f4d88a]">
-            <Sparkles className="h-3 w-3" />
-            {labels.portalTag}
-          </span>
-          <h2
-            className={`gold-foil-text-light mt-4 ${
-              lang === 'en'
-                ? 'font-display text-4xl sm:text-6xl tracking-[0.05em] px-4 py-1'
-                : 'font-display text-4xl sm:text-6xl font-bold'
-            }`}
+          {/* Quiet Kanjeevaram Velvet Gradient with One Soft Threshold Glow Below */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background:
+                'radial-gradient(ellipse 68% 40% at 50% 82%, rgba(212,166,68,0.16) 0%, rgba(122,22,42,0.22) 42%, transparent 74%), radial-gradient(ellipse 90% 55% at 50% 10%, rgba(68,11,24,0.35) 0%, transparent 65%), linear-gradient(180deg, #160308 0%, #24050d 45%, #300712 78%, #180308 100%)',
+            }}
+          />
+
+          {/* Subtle Diagonal Silk Light Veil (pure atmosphere, zero pattern clutter) */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(125deg, transparent 28%, rgba(244,216,138,0.032) 48%, rgba(244,216,138,0.01) 54%, transparent 70%)',
+            }}
+          />
+
+          {/* Bespoke Minimal Mobile-First Cusped Jharokha Arch (portrait on mobile, wider palace arch on sm+) */}
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 360 600"
+            fill="none"
+            className="pointer-events-none absolute left-1/2 top-1/2 h-[min(86svh,640px)] w-[min(90vw,410px)] -translate-x-1/2 -translate-y-1/2 sm:hidden"
           >
-            {t.gate.brideShort}{' '}
-            <span className="font-script mx-2 inline-block text-4xl font-normal text-[#f4d88a] sm:text-5xl">
-              {t.gate.joiner}
-            </span>{' '}
-            {t.gate.groomShort}
-          </h2>
-          <p className="font-serif-royal mt-2 text-xl sm:text-2xl italic text-[#faf2e2]/92">
-            {labels.portalTitle}
-          </p>
-          <button
-            type="button"
-            onClick={() => scrollToSection('hero', 20)}
-            style={{ pointerEvents: portalPointerEvents }}
-            className="cursor-pointer mt-7 inline-flex items-center gap-2 rounded-full border border-[#e8c97a]/80 bg-gradient-to-r from-[#5c1020] via-[#7a162a] to-[#5c1020] px-7 py-3.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#faf2e2] shadow-[0_14px_40px_rgba(200,155,60,0.28)] transition hover:-translate-y-0.5 hover:brightness-110"
+            <defs>
+              <linearGradient id="portalArchGoldMobile" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#F4D88A" stopOpacity="0.62" />
+                <stop offset="45%" stopColor="#C89B3C" stopOpacity="0.28" />
+                <stop offset="88%" stopColor="#C89B3C" stopOpacity="0.1" />
+                <stop offset="100%" stopColor="#C89B3C" stopOpacity="0" />
+              </linearGradient>
+            </defs>
+
+            {/* Minimal Lotus Bud Finial at Peak */}
+            <path
+              d="M180 28 C176 36, 174 42, 180 48 C186 42, 184 36, 180 28 Z"
+              stroke="#F4D88A"
+              strokeOpacity="0.6"
+              strokeWidth="0.9"
+            />
+            <path
+              d="M170 46 C173 41, 177 42, 180 48 C183 42, 187 41, 190 46"
+              stroke="#E8C97A"
+              strokeOpacity="0.4"
+              strokeWidth="0.8"
+              strokeLinecap="round"
+            />
+            <circle cx="180" cy="18" r="1.8" fill="#F4D88A" fillOpacity="0.7" />
+
+            {/* Single Whisper-Thin Pointed Palace Arch */}
+            <path
+              d="M28 548 V228 C28 136, 98 86, 152 68 C166 63, 174 56, 180 48 C186 56, 194 63, 208 68 C262 86, 332 136, 332 228 V548"
+              stroke="url(#portalArchGoldMobile)"
+              strokeWidth="1.05"
+            />
+
+            {/* Subtle Base Horizon Curve */}
+            <path
+              d="M84 522 Q180 546 276 522"
+              stroke="#E8C97A"
+              strokeOpacity="0.24"
+              strokeWidth="0.8"
+              strokeLinecap="round"
+            />
+            <circle cx="180" cy="534" r="2" fill="#F4D88A" fillOpacity="0.45" />
+          </svg>
+
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 760 560"
+            fill="none"
+            className="pointer-events-none absolute left-1/2 top-1/2 hidden h-[min(86svh,600px)] w-[min(90vw,820px)] -translate-x-1/2 -translate-y-1/2 sm:block"
           >
-            {labels.portalBtn}
-            <ChevronDown className="h-4 w-4 text-[#f4d88a]" />
-          </button>
+            <defs>
+              <linearGradient id="portalArchGoldDesktop" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#F4D88A" stopOpacity="0.62" />
+                <stop offset="45%" stopColor="#C89B3C" stopOpacity="0.26" />
+                <stop offset="88%" stopColor="#C89B3C" stopOpacity="0.09" />
+                <stop offset="100%" stopColor="#C89B3C" stopOpacity="0" />
+              </linearGradient>
+            </defs>
+
+            <path
+              d="M380 24 C376 32, 374 38, 380 44 C386 38, 384 32, 380 24 Z"
+              stroke="#F4D88A"
+              strokeOpacity="0.6"
+              strokeWidth="0.95"
+            />
+            <path
+              d="M369 42 C372 37, 377 38, 380 44 C383 38, 388 37, 391 42"
+              stroke="#E8C97A"
+              strokeOpacity="0.4"
+              strokeWidth="0.8"
+              strokeLinecap="round"
+            />
+            <circle cx="380" cy="14" r="1.9" fill="#F4D88A" fillOpacity="0.7" />
+
+            <path
+              d="M44 520 V260 C44 134, 198 76, 336 60 C358 57, 372 51, 380 44 C388 51, 402 57, 424 60 C562 76, 716 134, 716 260 V520"
+              stroke="url(#portalArchGoldDesktop)"
+              strokeWidth="1.05"
+            />
+
+            <path
+              d="M210 492 Q380 518 550 492"
+              stroke="#E8C97A"
+              strokeOpacity="0.24"
+              strokeWidth="0.8"
+              strokeLinecap="round"
+            />
+            <circle cx="380" cy="505" r="2" fill="#F4D88A" fillOpacity="0.45" />
+          </svg>
+
+          {/* Editorial Mobile-First Foreground Typography (uncluttered and luminous) */}
+          <motion.div
+            style={{ scale: portalScale }}
+            className="relative z-10 flex w-full max-w-2xl flex-col items-center justify-center px-4"
+          >
+            {/* Whisper Eyebrow with Delicate Hairlines */}
+            <div className="flex items-center justify-center gap-3">
+              <span className="h-px w-6 sm:w-10 bg-gradient-to-r from-transparent to-[#e8c97a]/55" />
+              <span className="text-[9.5px] sm:text-[10.5px] font-medium uppercase tracking-[0.26em] text-[#e8c97a]/90">
+                {labels.portalTag}
+              </span>
+              <span className="h-px w-6 sm:w-10 bg-gradient-to-l from-transparent to-[#e8c97a]/55" />
+            </div>
+
+            {/* Mobile-First Stacked Couple Lockup (inline on sm+) */}
+            <h2 className="mt-6 sm:mt-7 flex flex-col items-center justify-center sm:flex-row sm:gap-3">
+              <span
+                className={`gold-foil-text-light block ${
+                  lang === 'en'
+                    ? 'font-display text-[2.35rem] min-[380px]:text-[2.65rem] leading-[1.08] tracking-[0.06em] sm:text-4xl md:text-5xl lg:text-6xl'
+                    : 'font-display text-4xl font-bold leading-snug sm:text-4xl md:text-5xl lg:text-6xl'
+                }`}
+              >
+                {t.gate.brideShort}
+              </span>
+              <span className="font-script my-0.5 text-3xl font-normal text-[#f4d88a]/85 sm:my-0 sm:text-3xl md:text-4xl lg:text-5xl">
+                {t.gate.joiner}
+              </span>
+              <span
+                className={`gold-foil-text-light block ${
+                  lang === 'en'
+                    ? 'font-display text-[2.35rem] min-[380px]:text-[2.65rem] leading-[1.08] tracking-[0.06em] sm:text-4xl md:text-5xl lg:text-6xl'
+                    : 'font-display text-4xl font-bold leading-snug sm:text-4xl md:text-5xl lg:text-6xl'
+                }`}
+              >
+                {t.gate.groomShort}
+              </span>
+            </h2>
+
+            <p className="font-serif-royal mt-4 text-lg sm:text-2xl italic tracking-[0.02em] text-[#faf2e2]/92">
+              {labels.portalTitle}
+            </p>
+
+            {/* Minimal Single Diamond Hairline */}
+            <div aria-hidden="true" className="mt-6 flex items-center justify-center gap-2.5">
+              <span className="h-px w-10 bg-gradient-to-r from-transparent to-[#e8c97a]/55" />
+              <span className="h-1.5 w-1.5 rotate-45 bg-[#f4d88a]/80" />
+              <span className="h-px w-10 bg-gradient-to-l from-transparent to-[#e8c97a]/55" />
+            </div>
+
+            {/* Clean Luminous Enter Button */}
+            <button
+              type="button"
+              onClick={() => scrollToSection('hero', 20)}
+              style={{ pointerEvents: portalPointerEvents }}
+              className="cursor-pointer mt-7 inline-flex items-center gap-2 rounded-full border border-[#e8c97a]/75 bg-[#3b0813]/92 px-8 py-3.5 text-[10.5px] sm:text-[11px] font-semibold uppercase tracking-[0.22em] text-[#faf2e2] shadow-[0_12px_34px_rgba(200,155,60,0.22)] transition hover:-translate-y-0.5 hover:border-[#f4d88a] hover:bg-[#520d1c]"
+            >
+              <span>{labels.portalBtn}</span>
+              <ChevronDown className="h-4 w-4 text-[#f4d88a]" />
+            </button>
+          </motion.div>
         </motion.div>
 
         {/* Bottom seamless blend edge toward the Royal Ivory Palace below */}

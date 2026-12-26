@@ -45,7 +45,7 @@ export default function BlessingsSection({ guest, onBeforeMediaRecord, onAfterMe
         ? {
             eyebrow: '॥ સ્નેહભર્યા આશીર્વાદ ॥',
             relationLabel: 'સંબંધ / પરિવાર',
-            relationPh: 'દા.ત., કાકા–કાકી, મિત્ર, પડોશી',
+            relationPh: 'દા.ત., કાકા કે કાકી, મિત્ર, પડોશી',
             defaultRelation: 'પરિવાર અને સ્નેહીજન',
             badgeText: 'લેખિત આશીર્વાદ',
             badgeAudio: 'ઓડિયો આશીર્વાદ',
@@ -58,7 +58,7 @@ export default function BlessingsSection({ guest, onBeforeMediaRecord, onAfterMe
           ? {
               eyebrow: '॥ स्नेहपूर्ण आशीर्वाद ॥',
               relationLabel: 'संबंध / परिवार',
-              relationPh: 'जैसे, चाचा–चाची, मित्र, शुभचिंतक',
+              relationPh: 'जैसे, चाचा या चाची, मित्र, शुभचिंतक',
               defaultRelation: 'परिवार एवं शुभचिंतक',
               badgeText: 'लिखित आशीर्वाद',
               badgeAudio: 'ऑडियो आशीर्वाद',
@@ -470,20 +470,21 @@ export default function BlessingsSection({ guest, onBeforeMediaRecord, onAfterMe
           glowSecondary="rgba(122, 22, 42, 0.45)"
           borderTint="rgba(200, 155, 60, 0.25)"
           ambientGlow="rgba(200, 155, 60, 0.28)"
-          className="relative mx-auto max-w-3xl overflow-hidden rounded-[30px] border border-[#c89b3c]/70 bg-[#fffdf8] bg-card-silk p-5 sm:p-9 royal-card-shadow"
+          className="relative mx-auto max-w-3xl overflow-hidden rounded-[30px] border border-[#c89b3c]/70 bg-[#fffdf8] bg-card-silk royal-card-shadow"
         >
+          <div className="relative p-6 sm:p-9">
           <div className="pointer-events-none absolute inset-2.5 rounded-[22px] border border-[#c89b3c]/35" />
-          <CornerOrnament className="pointer-events-none absolute top-3.5 left-3.5 w-8 h-8 text-[#c89b3c]" />
-          <CornerOrnament className="pointer-events-none absolute top-3.5 right-3.5 w-8 h-8 text-[#c89b3c]" flipX />
-          <CornerOrnament className="pointer-events-none absolute bottom-3.5 left-3.5 w-8 h-8 text-[#c89b3c]" flipY />
-          <CornerOrnament className="pointer-events-none absolute bottom-3.5 right-3.5 w-8 h-8 text-[#c89b3c]" flipX flipY />
+          <CornerOrnament className="pointer-events-none absolute top-3 left-3 h-6 w-6 text-[#c89b3c] sm:top-3.5 sm:left-3.5 sm:h-8 sm:w-8" />
+          <CornerOrnament className="pointer-events-none absolute top-3 right-3 h-6 w-6 text-[#c89b3c] sm:top-3.5 sm:right-3.5 sm:h-8 sm:w-8" flipX />
+          <CornerOrnament className="pointer-events-none absolute bottom-3 left-3 h-6 w-6 text-[#c89b3c] sm:bottom-3.5 sm:left-3.5 sm:h-8 sm:w-8" flipY />
+          <CornerOrnament className="pointer-events-none absolute bottom-3 right-3 h-6 w-6 text-[#c89b3c] sm:bottom-3.5 sm:right-3.5 sm:h-8 sm:w-8" flipX flipY />
 
-          <div className="relative z-10">
+          <div className="relative z-10 min-w-0">
             {/* 3 Rounded-Full Mode Tabs: Written Note | Voice Note | Video Wish */}
             <div
               role="tablist"
               aria-label="Choose blessing format"
-              className="mb-7 grid grid-cols-3 gap-1.5 rounded-full border border-[#c89b3c]/55 bg-[#faf2e2] p-1.5 shadow-inner"
+              className="mb-7 grid grid-cols-3 gap-1 sm:gap-1.5 rounded-full border border-[#c89b3c]/55 bg-[#faf2e2] p-1.5 shadow-inner"
             >
               {[
                 { id: 'text', label: tb.tabs.text, icon: Feather },
@@ -503,7 +504,7 @@ export default function BlessingsSection({ guest, onBeforeMediaRecord, onAfterMe
                       setTab(item.id);
                       setErrorMsg('');
                     }}
-                    className={`relative cursor-pointer flex items-center justify-center gap-1 sm:gap-2 rounded-full px-1.5 sm:px-3 py-2.5 text-[9.5px] min-[390px]:text-[10.5px] sm:text-xs font-semibold uppercase tracking-[0.04em] sm:tracking-[0.08em] transition disabled:opacity-60 ${
+                    className={`relative min-w-0 cursor-pointer flex items-center justify-center gap-1 sm:gap-2 rounded-full px-1.5 sm:px-3 py-2.5 text-[9px] min-[390px]:text-[10px] sm:text-xs font-semibold uppercase tracking-[0.03em] sm:tracking-[0.08em] transition disabled:opacity-60 ${
                       active ? 'text-[#faf2e2]' : 'text-[#5c1020] hover:bg-white/60'
                     }`}
                   >
@@ -521,10 +522,10 @@ export default function BlessingsSection({ guest, onBeforeMediaRecord, onAfterMe
               })}
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={handleSubmit} className="min-w-0 space-y-4">
               {/* 2-Column Author Name + Relation / Family */}
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <label className="block">
+                <label className="block min-w-0">
                   <span className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.14em] text-[#5c1020]">
                     {tb.fromLabel}
                   </span>
@@ -533,10 +534,10 @@ export default function BlessingsSection({ guest, onBeforeMediaRecord, onAfterMe
                     value={author}
                     onChange={(e) => setAuthor(e.target.value)}
                     placeholder={tb.fromPlaceholder}
-                    className="w-full rounded-xl border border-[#c89b3c]/65 bg-[#fffdf8] px-4 py-3 text-base text-[#2b1116] placeholder:text-[#9e7e7a] focus:border-[#7a162a] focus:outline-none focus:ring-2 focus:ring-[#c89b3c] sm:text-sm"
+                    className="w-full min-w-0 max-w-full rounded-xl border border-[#c89b3c]/65 bg-[#fffdf8] px-4 py-3 text-base text-[#2b1116] placeholder:text-[#9e7e7a] focus:border-[#7a162a] focus:outline-none focus:ring-2 focus:ring-[#c89b3c] sm:text-sm"
                   />
                 </label>
-                <label className="block">
+                <label className="block min-w-0">
                   <span className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.14em] text-[#5c1020]">
                     {extraCopy.relationLabel}
                   </span>
@@ -545,7 +546,7 @@ export default function BlessingsSection({ guest, onBeforeMediaRecord, onAfterMe
                     value={relation}
                     onChange={(e) => setRelation(e.target.value)}
                     placeholder={extraCopy.relationPh}
-                    className="w-full rounded-xl border border-[#c89b3c]/65 bg-[#fffdf8] px-4 py-3 text-base text-[#2b1116] placeholder:text-[#9e7e7a] focus:border-[#7a162a] focus:outline-none focus:ring-2 focus:ring-[#c89b3c] sm:text-sm"
+                    className="w-full min-w-0 max-w-full rounded-xl border border-[#c89b3c]/65 bg-[#fffdf8] px-4 py-3 text-base text-[#2b1116] placeholder:text-[#9e7e7a] focus:border-[#7a162a] focus:outline-none focus:ring-2 focus:ring-[#c89b3c] sm:text-sm"
                   />
                 </label>
               </div>
@@ -578,7 +579,7 @@ export default function BlessingsSection({ guest, onBeforeMediaRecord, onAfterMe
                           key={i}
                           type="button"
                           onClick={() => setMessage(preset)}
-                          className="cursor-pointer rounded-full border border-[#c89b3c]/55 bg-[#faf2e2] px-3 py-1 text-left text-xs font-medium text-[#5c1020] transition hover:bg-[#5c1020] hover:text-[#faf2e2]"
+                          className="cursor-pointer max-w-full whitespace-normal break-words rounded-full border border-[#c89b3c]/55 bg-[#faf2e2] px-3 py-1.5 text-left text-xs font-medium text-[#5c1020] transition hover:bg-[#5c1020] hover:text-[#faf2e2]"
                         >
                           + {preset.slice(0, 44)}…
                         </button>
@@ -818,6 +819,7 @@ export default function BlessingsSection({ guest, onBeforeMediaRecord, onAfterMe
               </div>
             </form>
           </div>
+          </div>
         </GlowCard>
       </ScrollStage3D>
 
@@ -977,7 +979,9 @@ function BlessingCard({ entry, extraCopy, onDelete }) {
       </div>
 
       <div className="mt-5 border-t border-[#c89b3c]/30 pt-3.5">
-        <p className="font-serif-royal text-lg font-bold text-[#4a0d18]">{entry.author}</p>
+        <p className="font-serif-royal text-lg font-bold leading-snug text-[#4a0d18] whitespace-pre-line">
+          {entry.author}
+        </p>
         <p className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[#9e7322]">
           {entry.relation}
         </p>

@@ -25,17 +25,18 @@ export default function FooterRsvp() {
             glowSecondary="rgba(122, 22, 42, 0.55)"
             borderTint="rgba(244, 216, 138, 0.22)"
             ambientGlow="rgba(200, 155, 60, 0.36)"
-            className="relative rounded-[30px] bg-gradient-to-b from-[#550F1E] via-[#3F0914] to-[#29040C] px-6 py-10 sm:px-10 sm:py-12 text-center text-[#FAF4E8] shadow-[0_28px_75px_rgba(46,7,15,0.45)] border border-[#C89B3C]/65 overflow-hidden"
+            className="relative rounded-[30px] bg-gradient-to-b from-[#550F1E] via-[#3F0914] to-[#29040C] text-center text-[#FAF4E8] shadow-[0_28px_75px_rgba(46,7,15,0.45)] border border-[#C89B3C]/65 overflow-hidden"
           >
-          <FloralToran className="absolute -top-1 left-0 right-0 opacity-85" />
-          <div className="pointer-events-none absolute inset-2.5 rounded-[22px] border border-[#C89B3C]/35" />
-          <CornerOrnament className="pointer-events-none absolute top-4 left-4 w-8 h-8 text-[#E8C97A]/80" />
-          <CornerOrnament className="pointer-events-none absolute top-4 right-4 w-8 h-8 text-[#E8C97A]/80" flipX />
-          <CornerOrnament className="pointer-events-none absolute bottom-4 left-4 w-8 h-8 text-[#E8C97A]/80" flipY />
-          <CornerOrnament className="pointer-events-none absolute bottom-4 right-4 w-8 h-8 text-[#E8C97A]/80" flipX flipY />
+          <div className="relative px-6 pt-16 pb-10 sm:px-10 sm:pt-20 sm:pb-12">
+            <FloralToran className="absolute -top-1 left-0 right-0 opacity-85" />
+            <div className="pointer-events-none absolute inset-2.5 rounded-[22px] border border-[#C89B3C]/35" />
+            <CornerOrnament className="pointer-events-none absolute top-3 left-3 h-6 w-6 text-[#E8C97A]/80 sm:top-4 sm:left-4 sm:h-8 sm:w-8" />
+            <CornerOrnament className="pointer-events-none absolute top-3 right-3 h-6 w-6 text-[#E8C97A]/80 sm:top-4 sm:right-4 sm:h-8 sm:w-8" flipX />
+            <CornerOrnament className="pointer-events-none absolute bottom-3 left-3 h-6 w-6 text-[#E8C97A]/80 sm:bottom-4 sm:left-4 sm:h-8 sm:w-8" flipY />
+            <CornerOrnament className="pointer-events-none absolute bottom-3 right-3 h-6 w-6 text-[#E8C97A]/80 sm:bottom-4 sm:right-4 sm:h-8 sm:w-8" flipX flipY />
 
-          <div className="relative z-10 mx-auto max-w-xl pt-4">
-            <div className="mb-4 flex items-center justify-center gap-6">
+            <div className="relative z-10 mx-auto max-w-xl">
+              <div className="mb-4 flex items-center justify-center gap-6">
               <img
                 src="/images/ganesha-idol-crest.png"
                 alt="Shri Ganesh Ji"
@@ -105,6 +106,7 @@ export default function FooterRsvp() {
             <div className="mt-7 pt-5 border-t border-[#E8C97A]/20">
               <CraftedByCredit variant="dark" />
             </div>
+          </div>
           </div>
           </GlowCard>
         </ScrollStage3D>

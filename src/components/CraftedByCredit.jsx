@@ -26,7 +26,7 @@ export default function CraftedByCredit({ variant = 'light', className = '' }) {
         href={whatsappUrl}
         target="_blank"
         rel="noopener noreferrer"
-        aria-label={`${crafted.prefix} ${crafted.name} — WhatsApp`}
+        aria-label={`${crafted.prefix} ${crafted.name} on WhatsApp`}
         className={`group inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1 transition-all duration-300 focus:outline-none focus-visible:ring-2 ${
           isDark
             ? 'border-[#E8C97A]/25 bg-[#1F0308]/45 hover:border-[#E8C97A]/55 hover:bg-[#3A0812]/70 focus-visible:ring-[#E8C97A]'

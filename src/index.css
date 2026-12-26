@@ -356,7 +356,7 @@
 
 @media (max-width: 639px) {
   .glow-card-ring::before {
-    width: min(220%, 840px);
+    width: min(175%, 620px);
   }
 }
 
@@ -372,11 +372,13 @@
 
 .glow-card[data-offscreen="true"] .glow-card-ring::before,
 .glow-card[data-offscreen="true"] .royal-sheen,
-.royal-atmosphere[data-paused="true"] * {
+.royal-atmosphere[data-paused="true"] *,
+.gold-shimmer-text[data-offscreen="true"],
+.gold-foil-text-light[data-offscreen="true"] {
   animation-play-state: paused !important;
 }
 
-/* Cursor-tracked high-specularity radial light rim */
+/* Cursor-tracked high-specularity radial light rim (mouse hover always; touch only while held to save VRAM) */
 .glow-card::before {
   content: "";
   position: absolute;
@@ -399,8 +401,21 @@
   mask-composite: exclude;
   pointer-events: none;
   z-index: 3;
-  opacity: 0.45;
+  opacity: 0;
   transition: opacity 0.35s ease;
+}
+
+@media (hover: hover) {
+  .glow-card::before {
+    opacity: 0.45;
+  }
+}
+
+@media (hover: none) {
+  .glow-card:not([data-touching="true"])::before,
+  .glow-card:not([data-touching="true"])::after {
+    content: none;
+  }
 }
 
 /* Soft inner radial bloom */

@@ -4,7 +4,8 @@ import { motion, useScroll, useTransform } from 'motion/react';
 /**
  * Full-3D scroll-scrubbed stage combining rotateX, alternating rotateY,
  * subtle Z-scale fly-in, vertical drift, and opacity choreography.
- * Runs 100% on GPU compositor transforms — zero React re-renders per scroll frame.
+ * Runs 100% on GPU compositor transforms — promotes GPU backing layers ONLY
+ * while near the viewport to keep iOS/Android VRAM well below crash thresholds.
  */
 export default function ScrollStage3D({
   children,
@@ -16,6 +17,7 @@ export default function ScrollStage3D({
   id,
 }) {
   const ref = useRef(null);
+  const [inView, setInView] = useState(false);
   const [isDesktop, setIsDesktop] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth >= 768 : true,
   );
@@ -27,6 +29,23 @@ export default function ScrollStage3D({
     sync();
     mq.addEventListener?.('change', sync);
     return () => mq.removeEventListener?.('change', sync);
+  }, []);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setInView(true);
+      return undefined;
+    }
+    const obs = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (entry) setInView(entry.isIntersecting);
+      },
+      { rootMargin: '140px 0px 140px 0px', threshold: 0.01 },
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
   }, []);
 
   const { scrollYProgress } = useScroll({
@@ -67,7 +86,7 @@ export default function ScrollStage3D({
                 transformOrigin: '50% 48%',
                 backfaceVisibility: 'hidden',
                 WebkitBackfaceVisibility: 'hidden',
-                willChange: 'transform, opacity',
+                willChange: inView ? 'transform, opacity' : 'auto',
               }
         }
       >

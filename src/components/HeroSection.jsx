@@ -118,13 +118,13 @@ export default function HeroSection({ guest, onReplayWelcome }) {
           brideFull: 'પૂજા સોમાની',
           daughterOf: 'સૌ. કાં. સુપુત્રી',
           brideParents: 'શ્રીમતી સ્વાતિબેન સોમાની અને શ્રી પુરુષોત્તમભાઈ સોમાની',
-          brideNote: 'સ્નેહાધીન ભાઈ ધ્રુમિલ સોમાણી (સોનુ) તથા સમસ્ત સોમાણી પરિવારના જય શ્રી કૃષ્ણ.',
+          brideNote: 'ભાઈ ધ્રુમિલ સોમાની (સોનુ) અને સમસ્ત સોમાની પરિવારના અનંત વહાલ અને જય શ્રી કૃષ્ણ સાથે.',
           groomTag: 'વર પક્ષ · ગાંધીનગર',
           groomFirst: 'મયંક',
           groomFull: 'મયંક ચોકસી',
           sonOf: 'ચિરંજીવી સુપુત્ર',
           groomParents: 'શ્રીમતી સ્વાતિબેન ચોકસી અને શ્રી પરિમલભાઈ ચોકસી',
-          groomNote: 'વડોદરાની ઉષ્મા અને ગાંધીનગરના આનંદમય ઉત્સવનો મંગલ સંગમ.',
+          groomNote: 'સરળ સ્વભાવ, સાચા હૃદયની હૂંફ અને હસતા ચહેરા માટે જાણીતો, મેહુલ ચોકસી તથા સમસ્ત ચોકસી પરિવારના અનંત વહાલ અને આશીર્વાદ સાથે.',
         }
       : lang === 'hi'
         ? {
@@ -133,13 +133,13 @@ export default function HeroSection({ guest, onReplayWelcome }) {
             brideFull: 'पूजा सोमानी',
             daughterOf: 'सौ. कां. सुपुत्री',
             brideParents: 'श्रीमती स्वाति सोमानी एवं श्री पुरुषोत्तम सोमानी',
-            brideNote: 'स्नेही भाई ध्रुमिल सोमानी (सोनू) एवं समस्त सोमानी परिवार का स्नेहपूर्ण अभिनंदन।',
+            brideNote: 'भाई ध्रुमिल सोमानी (सोनू) और पूरे सोमानी परिवार के ढेरों स्नेह एवं जय श्री कृष्ण के साथ।',
             groomTag: 'वर पक्ष · गांधीनगर',
             groomFirst: 'मयंक',
             groomFull: 'मयंक चोकसी',
             sonOf: 'चिरंजीव सुपुत्र',
             groomParents: 'श्रीमती स्वाति चोकसी एवं श्री परिमल चोकसी',
-            groomNote: 'वडोदरा की आत्मीयता और गांधीनगर के संध्या उत्सव का मधुर मिलन।',
+            groomNote: 'सरल स्वभाव, सच्चे दिल की गर्माहट और मीठी मुस्कान के लिए जाना जाने वाला, मेहुल चोकसी और पूरे चोकसी परिवार के ढेरों स्नेह एवं आशीर्वाद के साथ।',
           }
         : {
             brideTag: 'The Bride · Vadodara',
@@ -147,13 +147,13 @@ export default function HeroSection({ guest, onReplayWelcome }) {
             brideFull: 'Pooja Somani',
             daughterOf: 'Beloved Daughter of',
             brideParents: 'Mrs. Swati Somani & Mr. Purshottam Somani',
-            brideNote: 'With love from brother Dhrumil Somani (Sonu) & the entire Somani family.',
+            brideNote: 'Raised with loud laughter, quiet strength, and the endless love of brother Dhrumil (Sonu) and the Somani family.',
             groomTag: 'The Groom · Gandhinagar',
             groomFirst: 'Mayank',
             groomFull: 'Mayank Chokshi',
             sonOf: 'Beloved Son of',
             groomParents: 'Mrs. Swati Chokshi & Mr. Parimal Chokshi',
-            groomNote: 'Uniting the warmth of Vadodara with twilight celebrations in Gandhinagar.',
+            groomNote: 'Known for his easy smile, steady heart, and quiet warmth, surrounded by the love of Mehul Chokshi and the entire Chokshi family.',
           };
 
   // Real-time 1-second ticking countdown
@@ -248,7 +248,6 @@ export default function HeroSection({ guest, onReplayWelcome }) {
             ...(isDesktop ? { rotateX: cardRotateX } : {}),
             y: cardY,
             opacity: cardOpacity,
-            willChange: 'transform, opacity',
           }}
           initial={{ opacity: 0, y: 28, scale: 0.96 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}

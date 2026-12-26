@@ -308,6 +308,28 @@ function AppContent() {
     });
   }, [phase]);
 
+  // Pause off-screen shimmering gold-clip text repaints (keeps 100% identical shimmer on visible headings!)
+  useEffect(() => {
+    if (phase !== 'main' || showNamaste || typeof IntersectionObserver === 'undefined') return undefined;
+    const obs = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          entry.target.dataset.offscreen = entry.isIntersecting ? 'false' : 'true';
+        }
+      },
+      { rootMargin: '80px 0px 80px 0px', threshold: 0.01 },
+    );
+    const timer = window.setTimeout(() => {
+      document
+        .querySelectorAll('.gold-shimmer-text, .gold-foil-text-light')
+        .forEach((el) => obs.observe(el));
+    }, 150);
+    return () => {
+      window.clearTimeout(timer);
+      obs.disconnect();
+    };
+  }, [phase, showNamaste, mainSectionsReady]);
+
   // Lock background scroll while GuestGate or NamasteIntroOverlay is active
   useEffect(() => {
     if (phase === 'gate' || showNamaste) {
@@ -327,7 +349,8 @@ function AppContent() {
     if (prefersReduced) return undefined;
 
     const lenis = new Lenis({
-      duration: 1.2,
+      duration: 1.0,
+      wheelMultiplier: 0.65,
       easing: (tVal) => Math.min(1, 1.001 - Math.pow(2, -10 * tVal)),
       smoothWheel: true,
       syncTouch: false,

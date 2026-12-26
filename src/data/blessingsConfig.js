@@ -32,7 +32,7 @@ export async function submitBlessing({ guestCode, guestName, type, message, medi
     const b64Index = typeof rawDataUrl === 'string' ? rawDataUrl.indexOf(';base64,') : -1;
     const base64Part = b64Index !== -1 ? rawDataUrl.slice(b64Index + 8) : '';
     if (!base64Part) {
-      throw new Error('Recording was empty. Please record for at least 1–2 seconds and try again.');
+      throw new Error('Recording was empty. Please record for at least 1 to 2 seconds and try again.');
     }
     mimeType = cleanMime;
     mediaDataUrl = `data:${cleanMime};base64,${base64Part}`;

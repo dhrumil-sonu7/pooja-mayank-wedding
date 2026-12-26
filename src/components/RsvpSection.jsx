@@ -15,7 +15,7 @@ function buildRsvpWhatsAppUrl(record) {
     `Namaste Dhrumil! RSVP for Pooja & Mayank's Shubh Vivah:`,
     `• Name / Family: ${record.guestName}`,
     record.phone ? `• Phone: ${record.phone}` : null,
-    `• Attendance: ${record.attending ? 'Joyfully Attending' : 'Unable to attend — sending heartfelt blessings'}`,
+    `• Attendance: ${record.attending ? 'Joyfully Attending' : 'Unable to attend, sending heartfelt blessings'}`,
     record.attending ? `• Guests: ${record.guestsCount}` : null,
     record.attending && record.selectedEvents.length
       ? `• Events: ${record.selectedEvents.join(', ')}`
@@ -57,9 +57,9 @@ export default function RsvpSection({ guest }) {
             errEvents: 'કૃપા કરીને ઓછામાં ઓછો એક પ્રસંગ પસંદ કરો.',
             sendWhatsApp: 'WhatsApp પર RSVP મોકલો',
             passConfirmed: 'RSVP નોંધાઈ ગયું છે',
-            passAttendingMsg: 'અમે આપનું સ્વાગત કરવા આતુર છીએ — કુલ મહેમાન:',
+            passAttendingMsg: 'અમે આપનું સ્વાગત કરવા આતુર છીએ. કુલ મહેમાન:',
             passDeclineMsg: 'આપની શુભેચ્છાઓ અને આશીર્વાદ બદલ હૃદયપૂર્વક આભાર.',
-            sendAgainWhatsApp: 'WhatsApp પર ફરી મોકલો —',
+            sendAgainWhatsApp: 'WhatsApp પર ફરી મોકલો:',
             editBtn: 'RSVP સુધારો',
             hostName: 'ધ્રુમિલ સોમાની',
           }
@@ -89,9 +89,9 @@ export default function RsvpSection({ guest }) {
               errEvents: 'कृपया कम से कम एक समारोह चुनें।',
               sendWhatsApp: 'WhatsApp पर RSVP भेजें',
               passConfirmed: 'RSVP दर्ज हो गया',
-              passAttendingMsg: 'आपके स्वागत की प्रतीक्षा रहेगी — कुल मेहमान:',
+              passAttendingMsg: 'आपके स्वागत की प्रतीक्षा रहेगी। कुल मेहमान:',
               passDeclineMsg: 'आपकी शुभकामनाओं व आशीर्वाद के लिए हृदय से धन्यवाद।',
-              sendAgainWhatsApp: 'WhatsApp पर पुनः भेजें —',
+              sendAgainWhatsApp: 'WhatsApp पर पुनः भेजें:',
               editBtn: 'RSVP बदलें',
               hostName: 'ध्रुमिल सोमानी',
             }
@@ -228,15 +228,16 @@ export default function RsvpSection({ guest }) {
           glowSecondary="rgba(122, 22, 42, 0.45)"
           borderTint="rgba(200, 155, 60, 0.25)"
           ambientGlow="rgba(122, 22, 42, 0.26)"
-          className="relative overflow-hidden rounded-[30px] border border-[#c89b3c]/70 bg-[#fffdf8] bg-card-silk p-5 sm:p-9 royal-card-shadow"
+          className="relative overflow-hidden rounded-[30px] border border-[#c89b3c]/70 bg-[#fffdf8] bg-card-silk royal-card-shadow"
         >
+          <div className="relative p-6 sm:p-9">
           <div className="pointer-events-none absolute inset-2.5 rounded-[22px] border border-[#c89b3c]/35" />
-          <CornerOrnament className="pointer-events-none absolute top-3.5 left-3.5 w-8 h-8 text-[#c89b3c]" />
-          <CornerOrnament className="pointer-events-none absolute top-3.5 right-3.5 w-8 h-8 text-[#c89b3c]" flipX />
-          <CornerOrnament className="pointer-events-none absolute bottom-3.5 left-3.5 w-8 h-8 text-[#c89b3c]" flipY />
-          <CornerOrnament className="pointer-events-none absolute bottom-3.5 right-3.5 w-8 h-8 text-[#c89b3c]" flipX flipY />
+          <CornerOrnament className="pointer-events-none absolute top-3 left-3 h-6 w-6 text-[#c89b3c] sm:top-3.5 sm:left-3.5 sm:h-8 sm:w-8" />
+          <CornerOrnament className="pointer-events-none absolute top-3 right-3 h-6 w-6 text-[#c89b3c] sm:top-3.5 sm:right-3.5 sm:h-8 sm:w-8" flipX />
+          <CornerOrnament className="pointer-events-none absolute bottom-3 left-3 h-6 w-6 text-[#c89b3c] sm:bottom-3.5 sm:left-3.5 sm:h-8 sm:w-8" flipY />
+          <CornerOrnament className="pointer-events-none absolute bottom-3 right-3 h-6 w-6 text-[#c89b3c] sm:bottom-3.5 sm:right-3.5 sm:h-8 sm:w-8" flipX flipY />
 
-          <div className="relative z-10">
+          <div className="relative z-10 min-w-0">
             {saved ? (
               <motion.div
                 initial={{ opacity: 0, scale: 0.96 }}
@@ -295,9 +296,9 @@ export default function RsvpSection({ guest }) {
                 </div>
               </motion.div>
             ) : (
-              <form onSubmit={handleSubmit} className="space-y-6">
+              <form onSubmit={handleSubmit} className="min-w-0 space-y-6">
                 {/* Attending Pill Toggle */}
-                <div className="grid grid-cols-2 gap-2 rounded-full border border-[#c89b3c]/55 bg-[#faf2e2] p-1.5 shadow-inner">
+                <div className="grid grid-cols-2 gap-1.5 sm:gap-2 rounded-full border border-[#c89b3c]/55 bg-[#faf2e2] p-1.5 shadow-inner">
                   {[
                     { val: true, label: copy.attending },
                     { val: false, label: copy.declining },
@@ -308,7 +309,7 @@ export default function RsvpSection({ guest }) {
                         key={String(opt.val)}
                         type="button"
                         onClick={() => setAttending(opt.val)}
-                        className={`relative cursor-pointer rounded-full px-2 min-[390px]:px-3 py-2.5 text-[9.5px] min-[390px]:text-[11px] sm:text-xs font-semibold uppercase tracking-[0.06em] min-[390px]:tracking-[0.1em] sm:tracking-[0.12em] leading-tight transition ${
+                        className={`relative min-w-0 cursor-pointer rounded-full px-2 min-[390px]:px-3 py-2.5 text-[9.5px] min-[390px]:text-[11px] sm:text-xs font-semibold uppercase tracking-[0.06em] min-[390px]:tracking-[0.1em] sm:tracking-[0.12em] leading-tight transition ${
                           active ? 'text-[#faf2e2]' : 'text-[#5c1020] hover:bg-white/60'
                         }`}
                       >
@@ -327,7 +328,7 @@ export default function RsvpSection({ guest }) {
 
                 {/* 2-Column Name & Phone Inputs */}
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <label className="block">
+                  <label className="block min-w-0">
                     <span className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.14em] text-[#5c1020]">
                       {copy.nameLabel}
                     </span>
@@ -336,10 +337,10 @@ export default function RsvpSection({ guest }) {
                       value={guestName}
                       onChange={(e) => setGuestName(e.target.value)}
                       placeholder={copy.namePlaceholder}
-                      className="w-full rounded-xl border border-[#c89b3c]/65 bg-[#fffdf8] px-4 py-3 text-base text-[#2b1116] placeholder:text-[#9e7e7a] focus:border-[#7a162a] focus:outline-none focus:ring-2 focus:ring-[#c89b3c] sm:text-sm"
+                      className="w-full min-w-0 max-w-full rounded-xl border border-[#c89b3c]/65 bg-[#fffdf8] px-4 py-3 text-base text-[#2b1116] placeholder:text-[#9e7e7a] focus:border-[#7a162a] focus:outline-none focus:ring-2 focus:ring-[#c89b3c] sm:text-sm"
                     />
                   </label>
-                  <label className="block">
+                  <label className="block min-w-0">
                     <span className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.14em] text-[#5c1020]">
                       {copy.phoneLabel}
                     </span>
@@ -348,7 +349,7 @@ export default function RsvpSection({ guest }) {
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="+91 XXXXX XXXXX"
-                      className="w-full rounded-xl border border-[#c89b3c]/65 bg-[#fffdf8] px-4 py-3 text-base text-[#2b1116] placeholder:text-[#9e7e7a] focus:border-[#7a162a] focus:outline-none focus:ring-2 focus:ring-[#c89b3c] sm:text-sm"
+                      className="w-full min-w-0 max-w-full rounded-xl border border-[#c89b3c]/65 bg-[#fffdf8] px-4 py-3 text-base text-[#2b1116] placeholder:text-[#9e7e7a] focus:border-[#7a162a] focus:outline-none focus:ring-2 focus:ring-[#c89b3c] sm:text-sm"
                     />
                   </label>
                 </div>
@@ -392,7 +393,7 @@ export default function RsvpSection({ guest }) {
 
                     {/* 2-Column Guest Count Stepper & Dining Preference */}
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                      <div>
+                      <div className="min-w-0">
                         <span className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.14em] text-[#5c1020]">
                           {copy.guestsCount}
                         </span>
@@ -419,14 +420,14 @@ export default function RsvpSection({ guest }) {
                         </div>
                       </div>
 
-                      <label className="block">
+                      <label className="block min-w-0">
                         <span className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.14em] text-[#5c1020]">
                           {copy.dietaryLabel}
                         </span>
                         <select
                           value={dietary}
                           onChange={(e) => setDietary(e.target.value)}
-                          className="w-full rounded-xl border border-[#c89b3c]/65 bg-[#fffdf8] px-4 py-3 text-base text-[#2b1116] focus:border-[#7a162a] focus:outline-none focus:ring-2 focus:ring-[#c89b3c] sm:text-sm"
+                          className="w-full min-w-0 max-w-full rounded-xl border border-[#c89b3c]/65 bg-[#fffdf8] px-4 py-3 text-base text-[#2b1116] focus:border-[#7a162a] focus:outline-none focus:ring-2 focus:ring-[#c89b3c] sm:text-sm"
                         >
                           {copy.dietOptions.map((opt) => (
                             <option key={opt} value={opt}>
@@ -479,6 +480,7 @@ export default function RsvpSection({ guest }) {
                 </div>
               </form>
             )}
+          </div>
           </div>
         </GlowCard>
       </ScrollStage3D>

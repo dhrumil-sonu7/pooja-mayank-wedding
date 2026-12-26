@@ -136,6 +136,14 @@ const DAY_THEMES = {
   },
 };
 
+const DAY_VIDEO_ASPECTS = {
+  'day-1': '1968 / 1440',
+  'day-2': '2208 / 1440',
+  'day-2-haldi': '1968 / 1440',
+  'day-3': '2032 / 1440',
+  'day-4': '1936 / 1440',
+};
+
 function DayVideoSlot({ dayId, theme, locDay, tSchedule }) {
   const videoUrl = resolveDayVideo(dayId);
   const slotRef = useRef(null);
@@ -143,9 +151,10 @@ function DayVideoSlot({ dayId, theme, locDay, tSchedule }) {
   const [nearViewport, setNearViewport] = useState(false);
   const [playing, setPlaying] = useState(true);
   const [userPaused, setUserPaused] = useState(false);
-  const [videoAspect, setVideoAspect] = useState('4 / 3');
+  const [videoAspect, setVideoAspect] = useState(DAY_VIDEO_ASPECTS[dayId] || '4 / 3');
 
-  // Gate HD video decoding to nearby cards so mobile phones keep at most 1-2 videos in VRAM
+  // Strictly gate HD video decoding to the visible card only (prevents Day 1 loading during ScratchCard
+  // and keeps iOS WebKit well under its ~300 MB GPU video decoder ceiling!).
   useEffect(() => {
     const el = slotRef.current;
     if (!el || typeof IntersectionObserver === 'undefined') {
@@ -174,7 +183,7 @@ function DayVideoSlot({ dayId, theme, locDay, tSchedule }) {
           setPlaying(false);
         }
       },
-      { rootMargin: '550px 0px 550px 0px', threshold: 0.01 },
+      { rootMargin: '140px 0px 140px 0px', threshold: 0.01 },
     );
     obs.observe(el);
     return () => obs.disconnect();

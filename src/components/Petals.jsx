@@ -152,10 +152,16 @@ export default function Petals({ active = true, trackItinerary = false }) {
     let lastTs = performance.now();
     let cssW = window.innerWidth;
     let cssH = window.innerHeight;
-    let dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const isMobile =
+      window.innerWidth < 768 || (typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0);
+    // 30fps at 1x DPR on mobile cuts full-screen z-60 overdraw by ~78% while keeping petals silky
+    const minFrameMs = isMobile ? 33 : 0;
+    let dpr = isMobile ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
 
     const syncSize = () => {
-      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const mobileNow =
+        window.innerWidth < 768 || (typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0);
+      dpr = mobileNow ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
       cssW = window.innerWidth;
       cssH = window.innerHeight;
       const w = Math.round(cssW * dpr);
@@ -171,7 +177,11 @@ export default function Petals({ active = true, trackItinerary = false }) {
     const tick = (now) => {
       raf = 0;
       if (document.hidden) return;
-      const dt = Math.min(0.05, Math.max(0.001, (now - lastTs) / 1000));
+      if (minFrameMs > 0 && now - lastTs < minFrameMs) {
+        raf = requestAnimationFrame(tick);
+        return;
+      }
+      const dt = Math.min(0.06, Math.max(0.001, (now - lastTs) / 1000));
       lastTs = now;
 
       const inItin = inItineraryRef.current;

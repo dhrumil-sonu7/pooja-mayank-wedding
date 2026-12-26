@@ -136,7 +136,7 @@ export function ScrollJourneyConnector({ label = 'Next Celebration' }) {
   return (
     <div
       ref={ref}
-      className="relative mx-auto flex max-w-2xl flex-col items-center justify-center px-6 py-6 sm:py-9"
+      className="relative mx-auto flex max-w-2xl flex-col items-center justify-center px-6 py-8 sm:py-12"
       aria-hidden="true"
     >
       <div className="flex w-full items-center gap-4">
@@ -247,7 +247,7 @@ function RoyalAtmosphereInner() {
 
       {/* 1. Top-Left Orbital Gold Paisley Mandala */}
       <motion.div
-        style={{ x: orbitX1, y: orbitY1, rotate: mandalaSpinCW, willChange: 'transform', backfaceVisibility: 'hidden' }}
+        style={{ x: orbitX1, y: orbitY1, rotate: mandalaSpinCW, backfaceVisibility: 'hidden' }}
         className="absolute -left-28 sm:-left-36 top-[4%] w-[300px] h-[300px] sm:w-[540px] sm:h-[540px] opacity-32 select-none"
       >
         <img
@@ -255,13 +255,13 @@ function RoyalAtmosphereInner() {
           alt=""
           decoding="async"
           className="w-full h-full object-contain"
-          style={{ animation: 'spin-slow 55s linear infinite', willChange: 'transform' }}
+          style={{ animation: 'spin-slow 55s linear infinite' }}
         />
       </motion.div>
 
       {/* 2. Upper-Right Orbital Gold Paisley Mandala */}
       <motion.div
-        style={{ x: orbitX2, y: orbitY2, rotate: mandalaSpinCCW, willChange: 'transform', backfaceVisibility: 'hidden' }}
+        style={{ x: orbitX2, y: orbitY2, rotate: mandalaSpinCCW, backfaceVisibility: 'hidden' }}
         className="absolute -right-28 sm:-right-36 top-[26%] w-[320px] h-[320px] sm:w-[560px] sm:h-[560px] opacity-30 select-none"
       >
         <img
@@ -269,13 +269,13 @@ function RoyalAtmosphereInner() {
           alt=""
           decoding="async"
           className="w-full h-full object-contain"
-          style={{ animation: 'spin-slow 65s linear reverse infinite', willChange: 'transform' }}
+          style={{ animation: 'spin-slow 65s linear reverse infinite' }}
         />
       </motion.div>
 
       {/* 3. Center Royal Mandala Halo */}
       <motion.div
-        style={{ rotate: mandalaSpinCenter, scale: centerScale, willChange: 'transform', backfaceVisibility: 'hidden' }}
+        style={{ rotate: mandalaSpinCenter, scale: centerScale, backfaceVisibility: 'hidden' }}
         className="absolute left-1/2 -translate-x-1/2 top-1/2 -translate-y-1/2 w-[420px] h-[420px] sm:w-[700px] sm:h-[700px] opacity-22 select-none"
       >
         <img
@@ -283,13 +283,13 @@ function RoyalAtmosphereInner() {
           alt=""
           decoding="async"
           className="w-full h-full object-contain"
-          style={{ animation: 'spin-slow 80s linear infinite', willChange: 'transform' }}
+          style={{ animation: 'spin-slow 80s linear infinite' }}
         />
       </motion.div>
 
       {/* 4. Mid-Lower-Left Orbital Mandala */}
       <motion.div
-        style={{ x: orbitX3, y: orbitY3, rotate: mandalaSpinCW, willChange: 'transform', backfaceVisibility: 'hidden' }}
+        style={{ x: orbitX3, y: orbitY3, rotate: mandalaSpinCW, backfaceVisibility: 'hidden' }}
         className="absolute -left-24 sm:-left-32 top-[58%] w-[280px] h-[280px] sm:w-[480px] sm:h-[480px] opacity-28 select-none"
       >
         <img
@@ -297,13 +297,13 @@ function RoyalAtmosphereInner() {
           alt=""
           decoding="async"
           className="w-full h-full object-contain"
-          style={{ animation: 'spin-slow 50s linear infinite', willChange: 'transform' }}
+          style={{ animation: 'spin-slow 50s linear infinite' }}
         />
       </motion.div>
 
       {/* 5. Lower-Right Orbital Mandala */}
       <motion.div
-        style={{ x: orbitX1, y: orbitY2, rotate: mandalaSpinCCW, willChange: 'transform', backfaceVisibility: 'hidden' }}
+        style={{ x: orbitX1, y: orbitY2, rotate: mandalaSpinCCW, backfaceVisibility: 'hidden' }}
         className="absolute -right-24 sm:-right-32 bottom-[4%] w-[300px] h-[300px] sm:w-[500px] sm:h-[500px] opacity-30 select-none"
       >
         <img
@@ -311,7 +311,7 @@ function RoyalAtmosphereInner() {
           alt=""
           decoding="async"
           className="w-full h-full object-contain"
-          style={{ animation: 'spin-slow 60s linear reverse infinite', willChange: 'transform' }}
+          style={{ animation: 'spin-slow 60s linear reverse infinite' }}
         />
       </motion.div>
 
@@ -319,17 +319,18 @@ function RoyalAtmosphereInner() {
       <div className="hidden xl:block absolute inset-y-0 left-6 w-px bg-gradient-to-b from-transparent via-[#C89B3C]/40 to-transparent" />
       <div className="hidden xl:block absolute inset-y-0 right-6 w-px bg-gradient-to-b from-transparent via-[#C89B3C]/40 to-transparent" />
 
-      {/* Twinkling Gold Dust Motes */}
+      {/* Twinkling Gold Dust Motes (radial gradient glow — zero animated box-shadow!) */}
       {SPARKLES.map((s, idx) => (
         <span
           key={idx}
-          className="gold-sparkle absolute block rounded-full bg-[#E8C97A]"
+          className="gold-sparkle absolute block rounded-full"
           style={{
             left: s.left,
             top: s.top,
-            width: `${s.size}px`,
-            height: `${s.size}px`,
-            boxShadow: '0 0 12px 3px rgba(232, 201, 122, 0.7)',
+            width: `${s.size * 2.4}px`,
+            height: `${s.size * 2.4}px`,
+            background:
+              'radial-gradient(circle, #fff8d6 0%, rgba(232, 201, 122, 0.78) 32%, transparent 72%)',
             '--dur': s.dur,
             '--delay': s.delay,
           }}
