@@ -1,6 +1,5 @@
 import React from 'react';
-import { motion } from 'motion/react';
-import { ArrowUp, Heart, Phone } from 'lucide-react';
+import { ArrowUp, Phone } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import CraftedByCredit from './CraftedByCredit';
 import GlowCard from './GlowCard';
@@ -36,13 +35,23 @@ export default function FooterRsvp() {
           <CornerOrnament className="pointer-events-none absolute bottom-4 right-4 w-8 h-8 text-[#E8C97A]/80" flipX flipY />
 
           <div className="relative z-10 mx-auto max-w-xl pt-4">
-            <motion.div
-              animate={{ scale: [1, 1.14, 1] }}
-              transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
-              className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#E8C97A]/15 border border-[#E8C97A]/45"
-            >
-              <Heart className="w-6 h-6 text-[#E8C97A]" aria-hidden="true" />
-            </motion.div>
+            <div className="mb-4 flex items-center justify-center gap-6">
+              <img
+                src="/images/ganesha-idol-crest.png"
+                alt="Shri Ganesh Ji"
+                className="h-10 sm:h-11 w-auto opacity-95"
+              />
+              <div className="h-8 w-px bg-[#E8C97A]/45" aria-hidden="true" />
+              <img
+                src="/images/shreenathji-idol-crest.png"
+                alt="Shreenathji Bapa"
+                className="h-10 sm:h-11 w-auto opacity-95"
+              />
+            </div>
+
+            <p className="font-sanskrit text-sm sm:text-base text-[#F4D88A]/92 tracking-wide">
+              ॐ नमः शिवाय · शुभं भवतु
+            </p>
 
             <p className="mt-4 font-serif-royal italic text-xl sm:text-2xl text-[#FAF4E8] leading-relaxed">
               {tr.closingQuote}

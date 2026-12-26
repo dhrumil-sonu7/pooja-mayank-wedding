@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import Lenis from 'lenis';
 import { MotionConfig } from 'motion/react';
 import { lookupGuest, normalizeCode } from './data/guests';
 import GuestGate from './components/GuestGate';
@@ -252,6 +253,34 @@ function AppContent() {
       document.body.style.overflow = '';
     };
   }, [phase, showNamaste]);
+
+  // Lenis buttery smooth wheel scrolling (matches f:\trial exactly; native touch momentum on mobile!)
+  useEffect(() => {
+    if (initial.isHostVault || phase !== 'main' || showNamaste) return undefined;
+    const prefersReduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) return undefined;
+
+    const lenis = new Lenis({
+      duration: 1.2,
+      easing: (tVal) => Math.min(1, 1.001 - Math.pow(2, -10 * tVal)),
+      smoothWheel: true,
+      syncTouch: false,
+    });
+    window.__lenis = lenis;
+
+    let rafId = 0;
+    const raf = (time) => {
+      lenis.raf(time);
+      rafId = requestAnimationFrame(raf);
+    };
+    rafId = requestAnimationFrame(raf);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      if (window.__lenis === lenis) delete window.__lenis;
+      lenis.destroy();
+    };
+  }, [initial.isHostVault, phase, showNamaste]);
 
   const prepareAudio = useCallback(() => {
     if (!userMutedRef.current && !actualPlayingRef.current) {

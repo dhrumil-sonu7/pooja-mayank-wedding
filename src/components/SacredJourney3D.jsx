@@ -25,9 +25,11 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
   const shivaChimedRef = useRef(false);
   const shivaHasPlayedRef = useRef(false);
   const shivaVideoEndedRef = useRef(false);
+  const shivaPhaseRef = useRef('approach');
   const ganeshShowerRef = useRef(false);
   const ganeshHasPlayedRef = useRef(false);
   const ganeshVideoEndedRef = useRef(false);
+  const ganeshPhaseRef = useRef('approach');
 
   const [activeScene, setActiveScene] = useState('kailash');
   const [stageInView, setStageInView] = useState(active);
@@ -155,10 +157,9 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
     offset: ['start start', 'end end'],
   });
   const smooth = useSpring(scrollYProgress, {
-    stiffness: 95,
+    stiffness: 120,
     damping: 24,
     restDelta: 0.0005,
-    restSpeed: 0.006,
   });
 
   // ----- Scene 1: Whole Kailash Parvat -----
@@ -199,11 +200,14 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
   const portalOpacity = useTransform(smooth, [0.86, 0.93, 1], [0, 1, 1]);
   const portalScale = useTransform(smooth, [0.86, 0.97, 1], [0.84, 1.0, 1.02]);
 
-  // GPU visibility culling: prevents invisible buttons from blocking taps & frees iOS WebKit video layers!
-  const kailashVisibility = useTransform(smooth, (v) => (v > 0.29 ? 'hidden' : 'visible'));
-  const shivaVisibility = useTransform(smooth, (v) => (v < 0.17 || v > 0.62 ? 'hidden' : 'visible'));
-  const ganeshVisibility = useTransform(smooth, (v) => (v < 0.53 || v > 0.93 ? 'hidden' : 'visible'));
-  const portalVisibility = useTransform(smooth, (v) => (v < 0.85 ? 'hidden' : 'visible'));
+  // Keep GPU video layers warm ahead of fade-in (no stutter on Ganesh entry!) while culling pointer events strictly
+  const kailashVisibility = useTransform(smooth, (v) => (v > 0.34 ? 'hidden' : 'visible'));
+  const shivaVisibility = useTransform(smooth, (v) => (v < 0.08 || v > 0.69 ? 'hidden' : 'visible'));
+  const ganeshVisibility = useTransform(smooth, (v) => (v < 0.42 || v > 0.96 ? 'hidden' : 'visible'));
+  const portalVisibility = useTransform(smooth, (v) => (v < 0.78 ? 'hidden' : 'visible'));
+  const shivaTextPointerEvents = useTransform(smooth, (v) => (v >= 0.25 && v <= 0.57 ? 'auto' : 'none'));
+  const ganeshTextPointerEvents = useTransform(smooth, (v) => (v >= 0.6 && v <= 0.89 ? 'auto' : 'none'));
+  const portalPointerEvents = useTransform(smooth, (v) => (v >= 0.89 ? 'auto' : 'none'));
 
   // Pure GPU opacity tint overlay instead of animating backgroundColor (eliminates full-screen repaints!)
   const royalTintOpacity = useTransform(smooth, [0.78, 0.96], [0, 1]);
@@ -423,8 +427,16 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
       }
     }
 
-    setShivaPhase(v >= 0.32 ? 'blessed' : 'approach');
-    setGaneshPhase(v >= 0.66 ? 'greeting' : 'approach');
+    const nextShivaPhase = v >= 0.32 ? 'blessed' : 'approach';
+    if (nextShivaPhase !== shivaPhaseRef.current) {
+      shivaPhaseRef.current = nextShivaPhase;
+      setShivaPhase(nextShivaPhase);
+    }
+    const nextGaneshPhase = v >= 0.66 ? 'greeting' : 'approach';
+    if (nextGaneshPhase !== ganeshPhaseRef.current) {
+      ganeshPhaseRef.current = nextGaneshPhase;
+      setGaneshPhase(nextGaneshPhase);
+    }
   });
 
   const jumpToProgress = (frac) => {
@@ -432,7 +444,11 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
     if (!wrap) return;
     const wrapTop = wrap.getBoundingClientRect().top + window.scrollY;
     const top = wrapTop + (wrap.offsetHeight - window.innerHeight) * frac;
-    window.scrollTo({ top, behavior: 'smooth' });
+    if (window.__lenis && typeof window.__lenis.scrollTo === 'function') {
+      window.__lenis.scrollTo(top, { duration: 1.0 });
+    } else {
+      window.scrollTo({ top, behavior: 'smooth' });
+    }
   };
 
   const guestGreeting = guest ? t.welcome.greetingFor(guest) : t.hero.warmestWelcomeGeneral;
@@ -534,7 +550,7 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
     <section
       id="sacred-journey"
       ref={wrapperRef}
-      className="relative z-10 h-[680svh] w-full bg-[#120206]"
+      className="relative z-10 h-[640svh] w-full bg-[#120206]"
     >
       <div
         ref={stageRef}
@@ -658,10 +674,7 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
                 className="pointer-events-none absolute -inset-6 -z-10 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(244,216,138,0.24)_0%,rgba(122,22,42,0.18)_48%,transparent_76%)]"
               />
               {hasShivaVideo ? (
-                <div
-                  className="relative aspect-[2160/2648] w-full"
-                  style={{ contain: 'layout style paint', transform: 'translateZ(0)' }}
-                >
+                <div className="relative aspect-[2160/2648] w-full">
                   <video
                     ref={shivaVideoRef}
                     src={videosAttached ? '/videos/shiv-parvati-blessing.mp4' : undefined}
@@ -735,8 +748,12 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
             </motion.div>
 
             <motion.div
-              style={{ opacity: shivaTextOpacity, y: shivaTextY }}
-              className="pointer-events-auto max-w-md text-center lg:text-left [@media(orientation:landscape)_and_(max-height:540px)]:max-w-sm [@media(orientation:landscape)_and_(max-height:540px)]:text-left"
+              style={{
+                opacity: shivaTextOpacity,
+                y: shivaTextY,
+                pointerEvents: shivaTextPointerEvents,
+              }}
+              className="max-w-md text-center lg:text-left [@media(orientation:landscape)_and_(max-height:540px)]:max-w-sm [@media(orientation:landscape)_and_(max-height:540px)]:text-left"
             >
               <span className="inline-flex items-center gap-1.5 rounded-full border border-[#e8c97a]/55 bg-[#2e060e]/92 px-3.5 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#f4d88a]">
                 <Sparkles className="h-3 w-3" />
@@ -839,16 +856,13 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
               </motion.div>
 
               {hasGaneshVideo ? (
-                <div
-                  className="relative aspect-[1080/1920] w-full"
-                  style={{ contain: 'layout style paint', transform: 'translateZ(0)' }}
-                >
+                <div className="relative aspect-[1080/1920] w-full">
                   <video
                     ref={ganeshVideoRef}
                     src={videosAttached ? '/videos/ganesh-greeting.mp4' : undefined}
                     muted
                     playsInline
-                    preload={videosAttached ? 'metadata' : 'none'}
+                    preload={videosAttached ? 'auto' : 'none'}
                     poster="/assets/art/ganesh-greeting-poster.jpg"
                     onEnded={() => {
                       ganeshVideoEndedRef.current = true;
@@ -929,8 +943,12 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
             </motion.div>
 
             <motion.div
-              style={{ opacity: ganeshTextOpacity, y: ganeshTextY }}
-              className="pointer-events-auto max-w-md text-center lg:text-left [@media(orientation:landscape)_and_(max-height:540px)]:max-w-sm [@media(orientation:landscape)_and_(max-height:540px)]:text-left"
+              style={{
+                opacity: ganeshTextOpacity,
+                y: ganeshTextY,
+                pointerEvents: ganeshTextPointerEvents,
+              }}
+              className="max-w-md text-center lg:text-left [@media(orientation:landscape)_and_(max-height:540px)]:max-w-sm [@media(orientation:landscape)_and_(max-height:540px)]:text-left"
             >
               <p className="font-sanskrit text-xs sm:text-sm text-[#f4d88a]">
                 {labels.ganeshMantra}
@@ -1029,7 +1047,8 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
           <button
             type="button"
             onClick={() => scrollToSection('hero', 20)}
-            className="cursor-pointer pointer-events-auto mt-7 inline-flex items-center gap-2 rounded-full border border-[#e8c97a]/80 bg-gradient-to-r from-[#5c1020] via-[#7a162a] to-[#5c1020] px-7 py-3.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#faf2e2] shadow-[0_14px_40px_rgba(200,155,60,0.28)] transition hover:-translate-y-0.5 hover:brightness-110"
+            style={{ pointerEvents: portalPointerEvents }}
+            className="cursor-pointer mt-7 inline-flex items-center gap-2 rounded-full border border-[#e8c97a]/80 bg-gradient-to-r from-[#5c1020] via-[#7a162a] to-[#5c1020] px-7 py-3.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#faf2e2] shadow-[0_14px_40px_rgba(200,155,60,0.28)] transition hover:-translate-y-0.5 hover:brightness-110"
           >
             {labels.portalBtn}
             <ChevronDown className="h-4 w-4 text-[#f4d88a]" />

@@ -25,6 +25,11 @@ export function scrollToSection(sectionId, extraOffset = 14) {
   const startY = getScrollY();
   if (Math.abs(targetTop - startY) < 2) return;
 
+  if (window.__lenis && typeof window.__lenis.scrollTo === 'function') {
+    window.__lenis.scrollTo(targetTop, { duration: 0.95 });
+    return;
+  }
+
   let userCancelled = false;
   let rafId = 0;
   const cancelAutoScroll = () => {
