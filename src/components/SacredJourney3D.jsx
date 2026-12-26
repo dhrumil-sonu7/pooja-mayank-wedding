@@ -74,9 +74,23 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
     }
   }, [videosAttached]);
 
-  // Bulletproof 3-state viewport pin controller with state caching (zero wasted style writes!)
+  // Bulletproof 3-state viewport pin controller using cached layout bounds (zero forced layout during scroll!)
   const pinStateRef = useRef({ mode: 'init', vh: 0 });
   useEffect(() => {
+    let wrapTop = 0;
+    let wrapHeight = 0;
+    let vh = typeof window !== 'undefined' ? window.innerHeight || 800 : 800;
+
+    const measure = () => {
+      const wrap = wrapperRef.current;
+      if (!wrap) return;
+      const r = wrap.getBoundingClientRect();
+      const sy = window.scrollY || document.documentElement.scrollTop || 0;
+      wrapTop = r.top + sy;
+      wrapHeight = r.height || wrap.offsetHeight;
+      vh = window.innerHeight || document.documentElement.clientHeight || 800;
+    };
+
     const syncPin = () => {
       const wrap = wrapperRef.current;
       const stage = stageRef.current;
@@ -97,9 +111,11 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
         return;
       }
 
-      const rect = wrap.getBoundingClientRect();
-      const vh = window.innerHeight || document.documentElement.clientHeight;
-      const nextMode = rect.top > 0 ? 'before' : rect.bottom > vh ? 'fixed' : 'after';
+      if (wrapHeight === 0) measure();
+      const sy = window.scrollY || document.documentElement.scrollTop || 0;
+      const top = wrapTop - sy;
+      const bottom = top + wrapHeight;
+      const nextMode = top > 0 ? 'before' : bottom > vh ? 'fixed' : 'after';
 
       if (
         pinStateRef.current.mode === nextMode &&
@@ -138,17 +154,30 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
       }
     };
 
+    const onResize = () => {
+      measure();
+      syncPin();
+    };
+
+    measure();
     syncPin();
+    const ro =
+      typeof ResizeObserver !== 'undefined' && wrapperRef.current
+        ? new ResizeObserver(onResize)
+        : null;
+    if (ro && wrapperRef.current) ro.observe(wrapperRef.current);
+
     const vv = window.visualViewport;
     window.addEventListener('scroll', syncPin, { passive: true });
-    window.addEventListener('resize', syncPin, { passive: true });
-    window.addEventListener('orientationchange', syncPin, { passive: true });
-    vv?.addEventListener('resize', syncPin, { passive: true });
+    window.addEventListener('resize', onResize, { passive: true });
+    window.addEventListener('orientationchange', onResize, { passive: true });
+    vv?.addEventListener('resize', onResize, { passive: true });
     return () => {
+      ro?.disconnect();
       window.removeEventListener('scroll', syncPin);
-      window.removeEventListener('resize', syncPin);
-      window.removeEventListener('orientationchange', syncPin);
-      vv?.removeEventListener('resize', syncPin);
+      window.removeEventListener('resize', onResize);
+      window.removeEventListener('orientationchange', onResize);
+      vv?.removeEventListener('resize', onResize);
     };
   }, [active]);
 
@@ -157,8 +186,8 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
     offset: ['start start', 'end end'],
   });
   const smooth = useSpring(scrollYProgress, {
-    stiffness: 120,
-    damping: 24,
+    stiffness: 145,
+    damping: 28,
     restDelta: 0.0005,
   });
 
@@ -614,11 +643,15 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
           style={{ opacity: kailashTextOpacity, y: kailashTextY }}
           className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center px-6 text-center"
         >
-          <p className="font-sanskrit text-xs sm:text-sm tracking-[0.3em] text-[#f4d88a] drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)]">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute h-64 w-[min(92vw,700px)] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(20,3,8,0.52)_0%,transparent_70%)]"
+          />
+          <p className="relative font-sanskrit text-xs sm:text-sm tracking-[0.3em] text-[#f4d88a] [text-shadow:0_2px_10px_rgba(0,0,0,0.85)]">
             {labels.kailashMantra}
           </p>
           <h1
-            className={`gold-foil-text-light mt-2 drop-shadow-[0_12px_36px_rgba(0,0,0,0.8)] ${
+            className={`relative gold-foil-text-light mt-2 ${
               lang === 'en'
                 ? 'font-display text-4xl sm:text-6xl lg:text-7xl tracking-[0.06em] px-4 py-1'
                 : 'font-display text-4xl sm:text-6xl lg:text-7xl font-bold'
@@ -626,10 +659,10 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
           >
             {labels.kailashTitle}
           </h1>
-          <p className="font-serif-royal mt-2 max-w-lg text-lg italic text-[#faf2e2]/95 drop-shadow-[0_2px_16px_rgba(0,0,0,0.9)] sm:text-2xl">
+          <p className="relative font-serif-royal mt-2 max-w-lg text-lg italic text-[#faf2e2]/95 [text-shadow:0_2px_14px_rgba(0,0,0,0.9)] sm:text-2xl">
             {guestGreeting}
           </p>
-          <p className="mt-5 inline-flex items-center gap-2 rounded-full border border-[#e8c97a]/55 bg-[#26040b]/88 px-4 py-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#f4d88a]">
+          <p className="relative mt-5 inline-flex items-center gap-2 rounded-full border border-[#e8c97a]/55 bg-[#26040b]/88 px-4 py-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#f4d88a]">
             <ChevronDown className="h-3.5 w-3.5 animate-bounce" />
             {labels.kailashSub}
           </p>
@@ -929,15 +962,14 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
                 </>
               )}
 
-              {/* Extra Warm Diya Radiance glow across the bottom lamps when lit */}
+              {/* Extra Warm Diya Radiance glow across the bottom lamps when lit (zero blend-mode readback!) */}
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-x-0 bottom-[3%] h-24 transition-opacity duration-1000"
                 style={{
                   opacity: diyaLit ? 0.92 : 0.35,
                   background:
-                    'radial-gradient(ellipse 68% 72% at 50% 60%, rgba(255,198,84,0.42), transparent 75%)',
-                  mixBlendMode: 'screen',
+                    'radial-gradient(ellipse 68% 72% at 50% 60%, rgba(255,214,110,0.36), rgba(255,168,48,0.12) 48%, transparent 76%)',
                 }}
               />
             </motion.div>

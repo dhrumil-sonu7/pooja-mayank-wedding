@@ -1,5 +1,5 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
-import { AnimatePresence, motion, useScroll, useSpring, useTransform } from 'motion/react';
+import { AnimatePresence, motion, useScroll, useTransform } from 'motion/react';
 import { CalendarHeart, ChevronDown, HeartHandshake, MapPin, RotateCcw, Sparkles } from 'lucide-react';
 import bridePhoto from '../../assets/images/bride.jpeg';
 import groomPhoto from '../../assets/images/groom.jpeg';
@@ -101,16 +101,14 @@ export default function HeroSection({ guest, onReplayWelcome }) {
     target: heroRef,
     offset: ['start start', 'end start'],
   });
-  const smoothScroll = useSpring(scrollYProgress, { stiffness: 120, damping: 24 });
+  // Bound directly to scrollYProgress (Lenis smooths wheel; mobile uses native 120Hz inertia)
+  const cardScale = useTransform(scrollYProgress, [0, 1], [1, 0.88]);
+  const cardRotateX = useTransform(scrollYProgress, [0, 1], [0, -9]);
+  const cardY = useTransform(scrollYProgress, [0, 1], [0, -40]);
+  const cardOpacity = useTransform(scrollYProgress, [0, 0.85, 1], [1, 0.85, 0.45]);
 
-  // Heavy designer scroll parallax transforms
-  const cardScale = useTransform(smoothScroll, [0, 1], [1, 0.88]);
-  const cardRotateX = useTransform(smoothScroll, [0, 1], [0, -9]);
-  const cardY = useTransform(smoothScroll, [0, 1], [0, -40]);
-  const cardOpacity = useTransform(smoothScroll, [0, 0.85, 1], [1, 0.85, 0.45]);
-
-  const coupleZoom = useTransform(smoothScroll, [0, 1], [1, 1.08]);
-  const heroMandalaRotate = useTransform(smoothScroll, [0, 1], [0, 180]);
+  const coupleZoom = useTransform(scrollYProgress, [0, 1], [1, 1.08]);
+  const heroMandalaRotate = useTransform(scrollYProgress, [0, 1], [0, 180]);
 
   const portraitCopy =
     lang === 'gu'

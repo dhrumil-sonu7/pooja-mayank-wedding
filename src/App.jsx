@@ -270,13 +270,27 @@ function AppContent() {
 
     let rafId = 0;
     const raf = (time) => {
+      rafId = 0;
+      if (document.hidden) return;
       lenis.raf(time);
       rafId = requestAnimationFrame(raf);
     };
+    const onVisibility = () => {
+      if (document.hidden) {
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      } else if (!rafId) {
+        rafId = requestAnimationFrame(raf);
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
     rafId = requestAnimationFrame(raf);
 
     return () => {
-      cancelAnimationFrame(rafId);
+      if (rafId) cancelAnimationFrame(rafId);
+      document.removeEventListener('visibilitychange', onVisibility);
       if (window.__lenis === lenis) delete window.__lenis;
       lenis.destroy();
     };

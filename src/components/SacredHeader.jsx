@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion, useScroll, useSpring } from 'motion/react';
+import { motion, useScroll } from 'motion/react';
 import ganeshaIdolImg from '../../assets/icons/ganesha-idol.jpg';
 import sathiyaIcon from '../../assets/icons/sathiya.svg';
 import shreenathjiIdolImg from '../../assets/icons/shreenathji-idol.jpg';
@@ -55,7 +55,6 @@ function BlessingShower({ children, label }) {
 export default function SacredHeader() {
   const { t } = useLanguage();
   const { scrollYProgress } = useScroll();
-  const smoothScaleX = useSpring(scrollYProgress, { stiffness: 160, damping: 28, restDelta: 0.001 });
 
   return (
     <header
@@ -146,7 +145,7 @@ export default function SacredHeader() {
       {/* Live Scroll Progress Gold Ribbon */}
       <motion.div
         aria-hidden="true"
-        style={{ scaleX: smoothScaleX, transformOrigin: '0% 50%' }}
+        style={{ scaleX: scrollYProgress, transformOrigin: '0% 50%' }}
         className="h-[3px] w-full bg-gradient-to-r from-[#7A162A] via-[#F4D88A] to-[#C89B3C]"
       />
     </header>

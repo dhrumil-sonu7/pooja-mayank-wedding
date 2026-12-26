@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { motion, useScroll, useSpring, useTransform } from 'motion/react';
+import { motion, useScroll, useTransform } from 'motion/react';
 import mandalaGoldClean from '../../assets/images/mandala-gold-clean.png';
 
 export function MandalaSvg({ className = '' }) {
@@ -121,17 +121,17 @@ export function FloralToran({ className = '' }) {
   );
 }
 
-/* Scroll-drawn golden vine + sacred lotus diamond divider between chapters */
+/* Scroll-drawn golden vine + sacred lotus diamond divider between chapters (100% GPU scaleX!) */
 export function ScrollJourneyConnector({ label = 'Next Celebration' }) {
   const ref = useRef(null);
   const { scrollYProgress } = useScroll({
     target: ref,
     offset: ['start 90%', 'center 50%'],
   });
-  const smoothProgress = useSpring(scrollYProgress, { stiffness: 150, damping: 26 });
-  const pathLength = useTransform(smoothProgress, [0, 1], [0, 1]);
-  const scale = useTransform(smoothProgress, [0, 0.5, 1], [0.76, 1.06, 1]);
-  const opacity = useTransform(smoothProgress, [0, 0.35, 1], [0.25, 0.9, 1]);
+  const lineScaleX = useTransform(scrollYProgress, [0, 1], [0, 1]);
+  const accentScaleX = useTransform(scrollYProgress, [0.25, 1], [0, 1]);
+  const scale = useTransform(scrollYProgress, [0, 0.5, 1], [0.76, 1.06, 1]);
+  const opacity = useTransform(scrollYProgress, [0, 0.35, 1], [0.25, 0.9, 1]);
 
   return (
     <div
@@ -140,21 +140,16 @@ export function ScrollJourneyConnector({ label = 'Next Celebration' }) {
       aria-hidden="true"
     >
       <div className="flex w-full items-center gap-4">
-        <svg viewBox="0 0 220 12" className="h-3 flex-1 overflow-visible" fill="none">
-          <motion.path
-            d="M0 6 H220"
-            stroke="#C89B3C"
-            strokeOpacity={0.5}
-            strokeWidth={1}
-            style={{ pathLength }}
+        <div className="relative h-3 flex-1 flex items-center">
+          <motion.span
+            style={{ scaleX: lineScaleX, transformOrigin: '0% 50%' }}
+            className="block h-px w-full bg-[#C89B3C]/55"
           />
-          <motion.path
-            d="M170 6 L208 6"
-            stroke="#7A162A"
-            strokeWidth={1.6}
-            style={{ pathLength, opacity }}
+          <motion.span
+            style={{ scaleX: accentScaleX, opacity, transformOrigin: '100% 50%' }}
+            className="absolute right-3 top-1/2 -translate-y-1/2 block h-[1.6px] w-9 bg-[#7A162A]"
           />
-        </svg>
+        </div>
 
         <motion.svg
           viewBox="0 0 48 48"
@@ -162,39 +157,32 @@ export function ScrollJourneyConnector({ label = 'Next Celebration' }) {
           fill="none"
           style={{ scale, opacity }}
         >
-          <motion.path
+          <path
             d="M24 3 L31 17 L45 24 L31 31 L24 45 L17 31 L3 24 L17 17 Z"
             stroke="#C89B3C"
             strokeWidth={1.25}
-            style={{ pathLength }}
           />
-          <motion.circle
+          <circle
             cx="24"
             cy="24"
             r="6.5"
             stroke="#7A162A"
             strokeWidth={1}
             strokeOpacity={0.8}
-            style={{ pathLength }}
           />
           <circle cx="24" cy="24" r="2.4" fill="#C89B3C" />
         </motion.svg>
 
-        <svg viewBox="0 0 220 12" className="h-3 flex-1 overflow-visible" fill="none">
-          <motion.path
-            d="M220 6 H0"
-            stroke="#C89B3C"
-            strokeOpacity={0.5}
-            strokeWidth={1}
-            style={{ pathLength }}
+        <div className="relative h-3 flex-1 flex items-center">
+          <motion.span
+            style={{ scaleX: lineScaleX, transformOrigin: '100% 50%' }}
+            className="block h-px w-full bg-[#C89B3C]/55"
           />
-          <motion.path
-            d="M50 6 L12 6"
-            stroke="#7A162A"
-            strokeWidth={1.6}
-            style={{ pathLength, opacity }}
+          <motion.span
+            style={{ scaleX: accentScaleX, opacity, transformOrigin: '0% 50%' }}
+            className="absolute left-3 top-1/2 -translate-y-1/2 block h-[1.6px] w-9 bg-[#7A162A]"
           />
-        </svg>
+        </div>
       </div>
 
       {label && (
@@ -221,62 +209,29 @@ const SPARKLES = [
 ];
 
 /* Multi-layered Scroll-Driven Circular Mandala & Parallax Palace Atmosphere */
-export function RoyalAtmosphere() {
-  const [visible, setVisible] = useState(false);
-
-  // Keep the 5 spinning mandalas & sparkles paused while the opaque SacredJourney3D covers 100% of the screen
-  useEffect(() => {
-    let raf = 0;
-    const check = () => {
-      raf = 0;
-      const heroEl = document.getElementById('hero');
-      if (!heroEl) {
-        setVisible(true);
-        return;
-      }
-      const next = heroEl.getBoundingClientRect().top <= (window.innerHeight || 800) * 1.15;
-      setVisible((prev) => (prev === next ? prev : next));
-    };
-    const schedule = () => {
-      if (!raf) raf = requestAnimationFrame(check);
-    };
-    check();
-    window.addEventListener('scroll', schedule, { passive: true });
-    window.addEventListener('resize', schedule, { passive: true });
-    return () => {
-      if (raf) cancelAnimationFrame(raf);
-      window.removeEventListener('scroll', schedule);
-      window.removeEventListener('resize', schedule);
-    };
-  }, []);
-
+function RoyalAtmosphereInner() {
   const { scrollYProgress } = useScroll();
-  const smoothScroll = useSpring(scrollYProgress, { stiffness: 75, damping: 20, restDelta: 0.001 });
 
-  // Scroll-driven full circular rotations & orbital circular paths (cos/sin phase-shifted keyframes)
-  const mandalaSpinCW = useTransform(smoothScroll, [0, 1], [0, 360]);
-  const mandalaSpinCCW = useTransform(smoothScroll, [0, 1], [0, -360]);
-  const mandalaSpinCenter = useTransform(smoothScroll, [0, 1], [0, 540]);
+  // Bound directly to scrollYProgress (Lenis smooths wheel; touch uses native 120Hz inertia)
+  const mandalaSpinCW = useTransform(scrollYProgress, [0, 1], [0, 360]);
+  const mandalaSpinCCW = useTransform(scrollYProgress, [0, 1], [0, -360]);
+  const mandalaSpinCenter = useTransform(scrollYProgress, [0, 1], [0, 540]);
 
-  const orbitX1 = useTransform(smoothScroll, [0, 0.25, 0.5, 0.75, 1], [0, 56, 0, -56, 0]);
-  const orbitY1 = useTransform(smoothScroll, [0, 0.25, 0.5, 0.75, 1], [-48, 0, 48, 0, -48]);
+  const orbitX1 = useTransform(scrollYProgress, [0, 0.25, 0.5, 0.75, 1], [0, 56, 0, -56, 0]);
+  const orbitY1 = useTransform(scrollYProgress, [0, 0.25, 0.5, 0.75, 1], [-48, 0, 48, 0, -48]);
 
-  const orbitX2 = useTransform(smoothScroll, [0, 0.25, 0.5, 0.75, 1], [0, -64, 0, 64, 0]);
-  const orbitY2 = useTransform(smoothScroll, [0, 0.25, 0.5, 0.75, 1], [52, 0, -52, 0, 52]);
+  const orbitX2 = useTransform(scrollYProgress, [0, 0.25, 0.5, 0.75, 1], [0, -64, 0, 64, 0]);
+  const orbitY2 = useTransform(scrollYProgress, [0, 0.25, 0.5, 0.75, 1], [52, 0, -52, 0, 52]);
 
-  const orbitX3 = useTransform(smoothScroll, [0, 0.25, 0.5, 0.75, 1], [-40, 0, 40, 0, -40]);
-  const orbitY3 = useTransform(smoothScroll, [0, 0.25, 0.5, 0.75, 1], [0, -44, 0, 44, 0]);
+  const orbitX3 = useTransform(scrollYProgress, [0, 0.25, 0.5, 0.75, 1], [-40, 0, 40, 0, -40]);
+  const orbitY3 = useTransform(scrollYProgress, [0, 0.25, 0.5, 0.75, 1], [0, -44, 0, 44, 0]);
 
-  const centerScale = useTransform(smoothScroll, [0, 0.35, 0.7, 1], [0.9, 1.08, 0.95, 1.1]);
+  const centerScale = useTransform(scrollYProgress, [0, 0.35, 0.7, 1], [0.9, 1.08, 0.95, 1.1]);
 
   return (
     <div
-      data-paused={visible ? 'false' : 'true'}
       className="royal-atmosphere pointer-events-none fixed inset-0 z-0 overflow-hidden"
-      style={{
-        contain: 'strict',
-        visibility: visible ? 'visible' : 'hidden',
-      }}
+      style={{ contain: 'strict' }}
       aria-hidden="true"
     >
       {/* Warm Royal Ambient Radial Glows (pre-feathered gradients, zero GPU blur rasterization!) */}
@@ -382,4 +337,37 @@ export function RoyalAtmosphere() {
       ))}
     </div>
   );
+}
+
+export function RoyalAtmosphere() {
+  const [visible, setVisible] = useState(false);
+
+  // Mount the scroll-bound mandalas & sparkles ONLY once #hero approaches — zero CPU/GPU while in SacredJourney3D!
+  useEffect(() => {
+    let raf = 0;
+    const check = () => {
+      raf = 0;
+      const heroEl = document.getElementById('hero');
+      if (!heroEl) {
+        setVisible(true);
+        return;
+      }
+      const next = heroEl.getBoundingClientRect().top <= (window.innerHeight || 800) * 1.15;
+      setVisible((prev) => (prev === next ? prev : next));
+    };
+    const schedule = () => {
+      if (!raf) raf = requestAnimationFrame(check);
+    };
+    check();
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule, { passive: true });
+    return () => {
+      if (raf) cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+    };
+  }, []);
+
+  if (!visible) return null;
+  return <RoyalAtmosphereInner />;
 }

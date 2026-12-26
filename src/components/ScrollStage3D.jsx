@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { motion, useScroll, useTransform, useSpring } from 'motion/react';
+import { motion, useScroll, useTransform } from 'motion/react';
 
 /**
  * Full-3D scroll-scrubbed stage combining rotateX, alternating rotateY,
@@ -34,13 +34,6 @@ export default function ScrollStage3D({
     offset,
   });
 
-  const smooth = useSpring(scrollYProgress, {
-    stiffness: 115,
-    damping: 26,
-    restDelta: 0.002,
-    restSpeed: 0.015,
-  });
-
   const rotXStart = depth === 'dramatic' ? (isDesktop ? 14 : 6) : isDesktop ? 6 : 3;
   const rotXEnd = depth === 'dramatic' ? (isDesktop ? -9 : -4) : isDesktop ? -4 : -2;
   const rotYStart = !isDesktop ? 0 : swing === 'left' ? -10 : swing === 'right' ? 10 : 0;
@@ -51,12 +44,13 @@ export default function ScrollStage3D({
   const scaleStart = depth === 'dramatic' ? 0.86 : 0.93;
   const scaleEnd = depth === 'dramatic' ? 0.93 : 0.97;
 
-  const rotateX = useTransform(smooth, [0, 0.36, 0.66, 1], [rotXStart, 0, 0, rotXEnd]);
-  const rotateY = useTransform(smooth, [0, 0.36, 0.66, 1], [rotYStart, 0, 0, rotYEnd]);
-  const x = useTransform(smooth, [0, 0.36, 1], [xStart, 0, 0]);
-  const scale = useTransform(smooth, [0, 0.34, 0.68, 1], [scaleStart, 1, 1, scaleEnd]);
-  const y = useTransform(smooth, [0, 0.36, 0.68, 1], [yStart, 0, 0, yEnd]);
-  const opacity = useTransform(smooth, [0, 0.18, 0.85, 1], [0.2, 1, 1, 0.35]);
+  // Bind directly to scrollYProgress (Lenis smooths wheel; touch uses native 120Hz inertia)
+  const rotateX = useTransform(scrollYProgress, [0, 0.36, 0.66, 1], [rotXStart, 0, 0, rotXEnd]);
+  const rotateY = useTransform(scrollYProgress, [0, 0.36, 0.66, 1], [rotYStart, 0, 0, rotYEnd]);
+  const x = useTransform(scrollYProgress, [0, 0.36, 1], [xStart, 0, 0]);
+  const scale = useTransform(scrollYProgress, [0, 0.34, 0.68, 1], [scaleStart, 1, 1, scaleEnd]);
+  const y = useTransform(scrollYProgress, [0, 0.36, 0.68, 1], [yStart, 0, 0, yEnd]);
+  const opacity = useTransform(scrollYProgress, [0, 0.18, 0.85, 1], [0.2, 1, 1, 0.35]);
 
   return (
     <div id={id} ref={ref} className={`[perspective:1500px] ${className}`}>
