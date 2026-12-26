@@ -14,6 +14,7 @@ export default function ScrollStage3D({
   swing = 'center',
   offset = ['start end', 'end start'],
   disabled = false,
+  disableTilt = false,
   id,
 }) {
   const ref = useRef(null);
@@ -72,22 +73,30 @@ export default function ScrollStage3D({
   const opacity = useTransform(scrollYProgress, [0, 0.18, 0.85, 1], [0.2, 1, 1, 0.35]);
 
   return (
-    <div id={id} ref={ref} className={`[perspective:1500px] ${className}`}>
+    <div id={id} ref={ref} className={`${disableTilt ? '' : '[perspective:1500px]'} ${className}`}>
       <motion.div
         style={
           disabled
             ? undefined
-            : {
-                rotateX,
-                ...(isDesktop ? { rotateY, x } : null),
-                scale,
-                y,
-                opacity,
-                transformOrigin: '50% 48%',
-                backfaceVisibility: 'hidden',
-                WebkitBackfaceVisibility: 'hidden',
-                willChange: inView ? 'transform, opacity' : 'auto',
-              }
+            : disableTilt
+              ? {
+                  scale,
+                  y,
+                  opacity,
+                  transformOrigin: '50% 50%',
+                  willChange: inView ? 'transform, opacity' : 'auto',
+                }
+              : {
+                  rotateX,
+                  ...(isDesktop ? { rotateY, x } : null),
+                  scale,
+                  y,
+                  opacity,
+                  transformOrigin: '50% 48%',
+                  backfaceVisibility: 'hidden',
+                  WebkitBackfaceVisibility: 'hidden',
+                  willChange: inView ? 'transform, opacity' : 'auto',
+                }
         }
       >
         {children}

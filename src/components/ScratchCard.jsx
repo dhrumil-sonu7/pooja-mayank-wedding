@@ -491,18 +491,25 @@ export default function ScratchCard({ guest }) {
         </p>
       </div>
 
-      <ScrollStage3D depth="gentle">
+      <ScrollStage3D depth="gentle" disableTilt>
         <GlowCard
-          tiltStrength={1.2}
+          tiltStrength={0}
           glowColor="rgba(244, 216, 138, 0.85)"
           glowSecondary="rgba(122, 22, 42, 0.42)"
           borderTint="rgba(200, 155, 60, 0.34)"
           ambientGlow="rgba(200, 155, 60, 0.32)"
-          className="mx-auto w-full max-w-[600px] overflow-hidden rounded-[28px] border border-[#c89b3c]/75 bg-gradient-to-br from-[#4a0d18] via-[#5c1020] to-[#32060f] p-2.5 royal-card-shadow"
+          className="mx-auto w-full max-w-[600px] overflow-hidden rounded-[28px] border border-[#c89b3c]/75 bg-gradient-to-br from-[#4a0d18] via-[#5c1020] to-[#32060f] royal-card-shadow"
         >
+          <div className="p-2.5">
           <div
             ref={containerRef}
             className="relative w-full select-none overflow-hidden rounded-[20px]"
+            style={{
+              isolation: 'isolate',
+              transform: 'translateZ(0)',
+              clipPath: 'inset(0 round 20px)',
+              WebkitMaskImage: '-webkit-radial-gradient(white, black)',
+            }}
           >
             {/* Revealed Royal Ivory Muhurat Card (in-flow so EN/GU/HI always fits cleanly!) */}
             <div className="relative z-0 flex min-h-[290px] w-full flex-col items-center justify-center bg-[#faf2e2] bg-card-silk px-6 py-8 text-center sm:min-h-[320px] sm:px-8 sm:py-9">
@@ -559,7 +566,8 @@ export default function ScratchCard({ guest }) {
                   }}
                   onPointerUp={(e) => endStroke(e.currentTarget, e.pointerId)}
                   onPointerCancel={(e) => endStroke(e.currentTarget, e.pointerId)}
-                  className="absolute inset-0 z-10 block h-full w-full cursor-crosshair touch-none"
+                  style={{ borderRadius: '20px' }}
+                  className="absolute inset-0 z-10 block h-full w-full cursor-crosshair rounded-[20px] touch-none"
                 />
               )}
             </AnimatePresence>
@@ -568,8 +576,10 @@ export default function ScratchCard({ guest }) {
             <canvas
               ref={sparkCanvasRef}
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 z-20 block h-full w-full"
+              style={{ borderRadius: '20px' }}
+              className="pointer-events-none absolute inset-0 z-20 block h-full w-full rounded-[20px]"
             />
+          </div>
           </div>
         </GlowCard>
       </ScrollStage3D>

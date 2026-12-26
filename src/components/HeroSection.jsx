@@ -205,7 +205,7 @@ export default function HeroSection({ guest, onReplayWelcome }) {
       {/* Scroll-Driven Circular Mandala Behind Hero */}
       <motion.div
         aria-hidden="true"
-        style={{ rotate: heroMandalaRotate }}
+        style={{ rotate: heroMandalaRotate, transform: 'translateZ(0)', willChange: 'transform' }}
         className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[560px] h-[560px] sm:w-[820px] sm:h-[820px] text-[#C89B3C]/26"
       >
         <MandalaSvg className="w-full h-full" />
@@ -241,17 +241,21 @@ export default function HeroSection({ guest, onReplayWelcome }) {
           </button>
         </motion.div>
 
-        {/* Royal Palace Arch Invitation Card */}
+        {/* Royal Palace Arch Invitation Card (skip group opacity/scale flattening on mobile to prevent 60MB VRAM lag) */}
         <motion.div
-          style={{
-            scale: cardScale,
-            ...(isDesktop ? { rotateX: cardRotateX } : {}),
-            y: cardY,
-            opacity: cardOpacity,
-          }}
-          initial={{ opacity: 0, y: 28, scale: 0.96 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
+          style={
+            isDesktop
+              ? {
+                  scale: cardScale,
+                  rotateX: cardRotateX,
+                  y: cardY,
+                  opacity: cardOpacity,
+                }
+              : undefined
+          }
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
         >
           <GlowCard
             tiltStrength={0}

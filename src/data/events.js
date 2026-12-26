@@ -7,7 +7,7 @@ export const WEDDING_DAYS = [
     fullDate: 'Saturday, 13th February 2027',
     title: 'Manglik Prasang',
     subtitle: 'Mehendi & Vivah Khel',
-    vibe: 'Every wedding truly begins the evening our favourite people gather early, someone turns up the folk songs, and the smell of fresh henna fills the room. Come sit by us for playful vivah khel, deep mehendi stains that carry warm memories, and the unhurried joy of seeing everyone under one roof.',
+    vibe: 'This is where the laughter begins. Close friends and family arrive early, folk songs drift through the room, fresh henna traces patterns across smiling hands, and playful vivah khel turns a quiet afternoon into the kind of evening everyone keeps talking about.',
     venueName: 'Dabhoi Dashalad Bhavan',
     venueAddress: 'Waghodia - Ajwa Ring Rd, Jalaram Nagar, Madhavpura, Vadodara, Gujarat 390019',
     mapsUrl:
@@ -18,14 +18,14 @@ export const WEDDING_DAYS = [
         name: 'Vivah Khel & Mehendi',
         time: '4:00 PM',
         icon: 'mehendi',
-        note: 'Fresh bridal henna, teasing family games, folk songs, and first-evening warmth',
+        note: 'Intricate henna, playful vivah khel, cheering friends, and the unmistakable glow of night one',
       },
       {
         id: 'day1-dinner',
         name: 'Followed by Dinner',
         time: '7:30 PM onwards',
         icon: 'dinner',
-        note: 'An unhurried evening around the table, where conversations stretch past midnight, dear ones catch up, and nobody is in a rush to leave',
+        note: 'Pull up a chair with friends and loved ones as music lingers, stories roll on, and the first evening feels effortlessly unhurried',
       },
     ],
     calendar: {

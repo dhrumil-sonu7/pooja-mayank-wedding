@@ -148,67 +148,123 @@ function DayVideoSlot({ dayId, theme, locDay, tSchedule }) {
   const videoUrl = resolveDayVideo(dayId);
   const slotRef = useRef(null);
   const videoRef = useRef(null);
-  const [nearViewport, setNearViewport] = useState(false);
-  const [playing, setPlaying] = useState(true);
+  const inViewRef = useRef(false);
+  const userPausedRef = useRef(false);
+  const [shouldMount, setShouldMount] = useState(false);
+  const [frameReady, setFrameReady] = useState(false);
+  const [playing, setPlaying] = useState(false);
   const [userPaused, setUserPaused] = useState(false);
   const [videoAspect, setVideoAspect] = useState(DAY_VIDEO_ASPECTS[dayId] || '4 / 3');
 
-  // Strictly gate HD video decoding to the visible card only (prevents Day 1 loading during ScratchCard
-  // and keeps iOS WebKit well under its ~300 MB GPU video decoder ceiling!).
+  useEffect(() => {
+    userPausedRef.current = userPaused;
+  }, [userPaused]);
+
+  const tryPlay = () => {
+    const v = videoRef.current;
+    if (!v || !inViewRef.current || userPausedRef.current) return;
+    v.defaultMuted = true;
+    v.muted = true;
+    v.playsInline = true;
+    v.setAttribute('webkit-playsinline', 'true');
+    v.setAttribute('x-webkit-airplay', 'deny');
+    const p = v.play();
+    if (p && typeof p.then === 'function') {
+      p.then(() => setPlaying(true)).catch(() => {});
+    } else {
+      setPlaying(true);
+    }
+  };
+
+  // Preload ahead of arrival (650px) and keep mounted while nearby (1200px) so slight scrolling never flashes black.
+  // Unmount cleanly beyond 1200px to stay well under iOS WebKit's GPU video surface limit.
   useEffect(() => {
     const el = slotRef.current;
     if (!el || typeof IntersectionObserver === 'undefined') {
-      setNearViewport(true);
+      setShouldMount(true);
+      inViewRef.current = true;
       return undefined;
     }
-    const obs = new IntersectionObserver(
+
+    const loadObs = new IntersectionObserver(
       (entries) => {
         const entry = entries[0];
         if (!entry) return;
-        const visible = entry.isIntersecting;
-        setNearViewport(visible);
-        const v = videoRef.current;
-        if (!v) return;
-        if (visible && !userPaused) {
-          v.play().catch(() => {});
-          setPlaying(true);
-        } else if (!visible) {
-          try {
-            v.pause();
-            v.removeAttribute('src');
-            v.load();
-          } catch {
-            // ignore
-          }
+        if (entry.isIntersecting) {
+          setShouldMount(true);
+        }
+      },
+      { rootMargin: '650px 0px 650px 0px', threshold: 0.01 },
+    );
+
+    const keepAliveObs = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        if (!entry.isIntersecting) {
+          setShouldMount(false);
+          setFrameReady(false);
           setPlaying(false);
         }
       },
-      { rootMargin: '140px 0px 140px 0px', threshold: 0.01 },
+      { rootMargin: '1200px 0px 1200px 0px', threshold: 0.01 },
     );
-    obs.observe(el);
-    return () => obs.disconnect();
-  }, [userPaused]);
 
+    const playObs = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        inViewRef.current = entry.isIntersecting;
+        const v = videoRef.current;
+        if (entry.isIntersecting) {
+          setShouldMount(true);
+          if (!userPausedRef.current) tryPlay();
+        } else if (v && !v.paused) {
+          v.pause();
+          setPlaying(false);
+        }
+      },
+      { rootMargin: '80px 0px 80px 0px', threshold: 0.01 },
+    );
+
+    loadObs.observe(el);
+    keepAliveObs.observe(el);
+    playObs.observe(el);
+    return () => {
+      loadObs.disconnect();
+      keepAliveObs.disconnect();
+      playObs.disconnect();
+    };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Ensure newly mounted <video> immediately sets iOS inline/muted flags and plays if already in view
   useEffect(() => {
     const v = videoRef.current;
-    if (!v || !nearViewport) return;
+    if (!shouldMount || !v) return;
+    v.defaultMuted = true;
+    v.muted = true;
+    v.playsInline = true;
     v.setAttribute('webkit-playsinline', 'true');
     v.setAttribute('x-webkit-airplay', 'deny');
-    if (!userPaused) {
-      v.play().catch(() => {});
-      setPlaying(true);
+    if (v.readyState >= 2) {
+      setFrameReady(true);
     }
-  }, [nearViewport]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (inViewRef.current && !userPausedRef.current) {
+      tryPlay();
+    }
+  }, [shouldMount]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const togglePlay = () => {
-    if (!videoRef.current) return;
-    if (videoRef.current.paused) {
+    const v = videoRef.current;
+    if (!v) return;
+    if (v.paused) {
+      userPausedRef.current = false;
       setUserPaused(false);
-      videoRef.current.play().catch(() => {});
-      setPlaying(true);
+      v.play().then(() => setPlaying(true)).catch(() => {});
     } else {
+      userPausedRef.current = true;
       setUserPaused(true);
-      videoRef.current.pause();
+      v.pause();
       setPlaying(false);
     }
   };
@@ -217,6 +273,20 @@ function DayVideoSlot({ dayId, theme, locDay, tSchedule }) {
     const v = e.currentTarget;
     if (v.videoWidth > 0 && v.videoHeight > 0) {
       setVideoAspect(`${v.videoWidth} / ${v.videoHeight}`);
+    }
+    if (v.readyState >= 2) {
+      setFrameReady(true);
+    }
+  };
+
+  const handleVideoReady = (e) => {
+    const v = e.currentTarget;
+    if (v.videoWidth > 0 && v.videoHeight > 0) {
+      setVideoAspect(`${v.videoWidth} / ${v.videoHeight}`);
+    }
+    setFrameReady(true);
+    if (inViewRef.current && !userPausedRef.current && v.paused) {
+      tryPlay();
     }
   };
 
@@ -232,28 +302,59 @@ function DayVideoSlot({ dayId, theme, locDay, tSchedule }) {
       {videoUrl ? (
         <div
           style={{ aspectRatio: videoAspect }}
-          className="relative w-full overflow-hidden rounded-[14px] bg-[#1D060A]"
+          className={`relative w-full overflow-hidden rounded-[14px] bg-gradient-to-br ${theme.videoBg}`}
         >
-          <video
-            ref={videoRef}
-            src={nearViewport ? videoUrl : undefined}
-            muted
-            loop
-            playsInline
-            preload={nearViewport ? 'metadata' : 'none'}
-            onLoadedMetadata={handleVideoMetadata}
-            className="block w-full h-full object-contain"
-          />
-          <div className="absolute bottom-3 right-3">
-            <button
-              type="button"
-              onClick={togglePlay}
-              aria-label={playing ? 'Pause video' : 'Play video'}
-              className="cursor-pointer flex h-9 w-9 items-center justify-center rounded-full bg-black/74 text-[#FAF4E8] border border-[#E8C97A]/50 hover:bg-black/88 transition-colors"
+          {/* Warm royal loading frame shown until the first video frame renders (never a black screen!) */}
+          {!frameReady && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-4 text-center text-[#FAF4E8]"
             >
-              {playing ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
-            </button>
-          </div>
+              <MandalaSvg className="w-28 h-28 text-[#E8C97A]/22 animate-[spin-slow_24s_linear_infinite]" />
+              <div className="absolute flex flex-col items-center gap-2">
+                <Film className="w-6 h-6 text-[#F4D88A]/90 animate-pulse" />
+                <p className="font-serif-royal text-base sm:text-lg font-medium text-[#F4D88A]/95">
+                  {locDay?.videoTitle || theme.videoTitle}
+                </p>
+              </div>
+            </div>
+          )}
+
+          {shouldMount && (
+            <video
+              ref={videoRef}
+              src={videoUrl}
+              muted
+              autoPlay
+              loop
+              playsInline
+              preload="auto"
+              onLoadedMetadata={handleVideoMetadata}
+              onLoadedData={handleVideoReady}
+              onCanPlay={handleVideoReady}
+              onPlaying={() => {
+                setFrameReady(true);
+                setPlaying(true);
+              }}
+              onPause={() => setPlaying(false)}
+              className={`relative z-10 block w-full h-full object-contain transition-opacity duration-300 ${
+                frameReady ? 'opacity-100' : 'opacity-0'
+              }`}
+            />
+          )}
+
+          {shouldMount && frameReady && (
+            <div className="absolute bottom-3 right-3 z-20">
+              <button
+                type="button"
+                onClick={togglePlay}
+                aria-label={playing ? 'Pause video' : 'Play video'}
+                className="cursor-pointer flex h-9 w-9 items-center justify-center rounded-full bg-black/74 text-[#FAF4E8] border border-[#E8C97A]/50 hover:bg-black/88 transition-colors"
+              >
+                {playing ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
+              </button>
+            </div>
+          )}
         </div>
       ) : (
         <div

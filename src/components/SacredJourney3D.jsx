@@ -49,33 +49,23 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
   const shivaVideoRef = useRef(null);
   const ganeshVideoRef = useRef(null);
 
-  // Release ~70MB of iOS WebKit GPU video surfaces when inactive or scrolled past Ganesh Ji into #hero
+  // Release ~70MB+ of iOS WebKit GPU video & alpha-mask surfaces immediately when inactive or past Ganesh Ji
   useEffect(() => {
-    const release = (el) => {
-      if (!el) return;
-      try {
-        el.pause();
-        el.removeAttribute('src');
-        el.load();
-      } catch {
-        // ignore
-      }
-    };
     if (!videosAttached) {
       setShivaFrameReady(false);
       setGaneshFrameReady(false);
-      release(shivaVideoRef.current);
-      release(ganeshVideoRef.current);
-    } else {
-      if (shivaVideoRef.current) {
-        shivaVideoRef.current.setAttribute('webkit-playsinline', 'true');
-        shivaVideoRef.current.setAttribute('x-webkit-airplay', 'deny');
-      }
-      if (ganeshVideoRef.current) {
-        ganeshVideoRef.current.setAttribute('webkit-playsinline', 'true');
-        ganeshVideoRef.current.setAttribute('x-webkit-airplay', 'deny');
-      }
+      return;
     }
+    const prep = (el) => {
+      if (!el) return;
+      el.defaultMuted = true;
+      el.muted = true;
+      el.playsInline = true;
+      el.setAttribute('webkit-playsinline', 'true');
+      el.setAttribute('x-webkit-airplay', 'deny');
+    };
+    prep(shivaVideoRef.current);
+    prep(ganeshVideoRef.current);
   }, [videosAttached]);
 
   // Bulletproof 3-state viewport pin controller using cached layout bounds (zero forced layout during scroll!)
@@ -797,27 +787,28 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
                       className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
                     />
                   )}
-                  <video
-                    ref={shivaVideoRef}
-                    src={videosAttached ? '/videos/shiv-parvati-blessing.mp4' : undefined}
-                    muted
-                    playsInline
-                    preload={videosAttached ? 'metadata' : 'none'}
-                    onLoadedData={() => setShivaFrameReady(true)}
-                    onPlaying={() => setShivaFrameReady(true)}
-                    onEnded={() => {
-                      shivaVideoEndedRef.current = true;
-                      setShivaVideoState('ended');
-                      setBlessedShiva(true);
-                      spawnPetals(46, 'gold');
-                    }}
-                    onError={() => {
-                      if (videosAttached) setHasShivaVideo(false);
-                    }}
-                    className={`relative z-10 h-full w-full object-cover object-center transition-opacity duration-300 ${
-                      shivaFrameReady ? 'opacity-100' : 'opacity-0'
-                    }`}
-                  />
+                  {videosAttached && (
+                    <video
+                      ref={shivaVideoRef}
+                      src="/videos/shiv-parvati-blessing.mp4"
+                      muted
+                      playsInline
+                      preload="auto"
+                      onLoadedData={() => setShivaFrameReady(true)}
+                      onCanPlay={() => setShivaFrameReady(true)}
+                      onPlaying={() => setShivaFrameReady(true)}
+                      onEnded={() => {
+                        shivaVideoEndedRef.current = true;
+                        setShivaVideoState('ended');
+                        setBlessedShiva(true);
+                        spawnPetals(46, 'gold');
+                      }}
+                      onError={() => setHasShivaVideo(false)}
+                      className={`relative z-10 h-full w-full object-cover object-center transition-opacity duration-300 ${
+                        shivaFrameReady ? 'opacity-100' : 'opacity-0'
+                      }`}
+                    />
+                  )}
                 </div>
               ) : (
                 <img
@@ -987,26 +978,27 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
                       className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
                     />
                   )}
-                  <video
-                    ref={ganeshVideoRef}
-                    src={videosAttached ? '/videos/ganesh-greeting.mp4' : undefined}
-                    muted
-                    playsInline
-                    preload={videosAttached ? 'auto' : 'none'}
-                    onLoadedData={() => setGaneshFrameReady(true)}
-                    onPlaying={() => setGaneshFrameReady(true)}
-                    onEnded={() => {
-                      ganeshVideoEndedRef.current = true;
-                      setGaneshVideoState('ended');
-                      spawnPetals(46, 'marigold');
-                    }}
-                    onError={() => {
-                      if (videosAttached) setHasGaneshVideo(false);
-                    }}
-                    className={`relative z-10 h-full w-full object-cover object-center transition-opacity duration-300 ${
-                      ganeshFrameReady ? 'opacity-100' : 'opacity-0'
-                    }`}
-                  />
+                  {videosAttached && (
+                    <video
+                      ref={ganeshVideoRef}
+                      src="/videos/ganesh-greeting.mp4"
+                      muted
+                      playsInline
+                      preload="auto"
+                      onLoadedData={() => setGaneshFrameReady(true)}
+                      onCanPlay={() => setGaneshFrameReady(true)}
+                      onPlaying={() => setGaneshFrameReady(true)}
+                      onEnded={() => {
+                        ganeshVideoEndedRef.current = true;
+                        setGaneshVideoState('ended');
+                        spawnPetals(46, 'marigold');
+                      }}
+                      onError={() => setHasGaneshVideo(false)}
+                      className={`relative z-10 h-full w-full object-cover object-center transition-opacity duration-300 ${
+                        ganeshFrameReady ? 'opacity-100' : 'opacity-0'
+                      }`}
+                    />
+                  )}
                 </div>
               ) : (
                 <img

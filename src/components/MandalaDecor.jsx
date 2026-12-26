@@ -247,7 +247,7 @@ function RoyalAtmosphereInner() {
 
       {/* 1. Top-Left Orbital Gold Paisley Mandala */}
       <motion.div
-        style={{ x: orbitX1, y: orbitY1, rotate: mandalaSpinCW, backfaceVisibility: 'hidden' }}
+        style={{ x: orbitX1, y: orbitY1, rotate: mandalaSpinCW, backfaceVisibility: 'hidden', willChange: 'transform' }}
         className="absolute -left-28 sm:-left-36 top-[4%] w-[300px] h-[300px] sm:w-[540px] sm:h-[540px] opacity-32 select-none"
       >
         <img
@@ -261,7 +261,7 @@ function RoyalAtmosphereInner() {
 
       {/* 2. Upper-Right Orbital Gold Paisley Mandala */}
       <motion.div
-        style={{ x: orbitX2, y: orbitY2, rotate: mandalaSpinCCW, backfaceVisibility: 'hidden' }}
+        style={{ x: orbitX2, y: orbitY2, rotate: mandalaSpinCCW, backfaceVisibility: 'hidden', willChange: 'transform' }}
         className="absolute -right-28 sm:-right-36 top-[26%] w-[320px] h-[320px] sm:w-[560px] sm:h-[560px] opacity-30 select-none"
       >
         <img
@@ -275,7 +275,7 @@ function RoyalAtmosphereInner() {
 
       {/* 3. Center Royal Mandala Halo */}
       <motion.div
-        style={{ rotate: mandalaSpinCenter, scale: centerScale, backfaceVisibility: 'hidden' }}
+        style={{ rotate: mandalaSpinCenter, scale: centerScale, backfaceVisibility: 'hidden', willChange: 'transform' }}
         className="absolute left-1/2 -translate-x-1/2 top-1/2 -translate-y-1/2 w-[420px] h-[420px] sm:w-[700px] sm:h-[700px] opacity-22 select-none"
       >
         <img
@@ -289,7 +289,7 @@ function RoyalAtmosphereInner() {
 
       {/* 4. Mid-Lower-Left Orbital Mandala */}
       <motion.div
-        style={{ x: orbitX3, y: orbitY3, rotate: mandalaSpinCW, backfaceVisibility: 'hidden' }}
+        style={{ x: orbitX3, y: orbitY3, rotate: mandalaSpinCW, backfaceVisibility: 'hidden', willChange: 'transform' }}
         className="absolute -left-24 sm:-left-32 top-[58%] w-[280px] h-[280px] sm:w-[480px] sm:h-[480px] opacity-28 select-none"
       >
         <img
@@ -303,7 +303,7 @@ function RoyalAtmosphereInner() {
 
       {/* 5. Lower-Right Orbital Mandala */}
       <motion.div
-        style={{ x: orbitX1, y: orbitY2, rotate: mandalaSpinCCW, backfaceVisibility: 'hidden' }}
+        style={{ x: orbitX1, y: orbitY2, rotate: mandalaSpinCCW, backfaceVisibility: 'hidden', willChange: 'transform' }}
         className="absolute -right-24 sm:-right-32 bottom-[4%] w-[300px] h-[300px] sm:w-[500px] sm:h-[500px] opacity-30 select-none"
       >
         <img
