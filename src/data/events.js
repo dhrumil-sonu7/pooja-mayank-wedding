@@ -7,7 +7,7 @@ export const WEDDING_DAYS = [
     fullDate: 'Saturday, 13th February 2027',
     title: 'Manglik Prasang',
     subtitle: 'Mehendi & Vivah Khel',
-    vibe: 'Every wedding truly begins the evening cousins gather early, someone turns up the folk songs, and the smell of fresh henna fills the room. Come sit by us for playful vivah khel, deep mehendi stains that tell old family stories, and the unhurried joy of seeing everyone under one roof.',
+    vibe: 'Every wedding truly begins the evening our favourite people gather early, someone turns up the folk songs, and the smell of fresh henna fills the room. Come sit by us for playful vivah khel, deep mehendi stains that carry warm memories, and the unhurried joy of seeing everyone under one roof.',
     venueName: 'Dabhoi Dashalad Bhavan',
     venueAddress: 'Waghodia - Ajwa Ring Rd, Jalaram Nagar, Madhavpura, Vadodara, Gujarat 390019',
     mapsUrl:
@@ -25,7 +25,7 @@ export const WEDDING_DAYS = [
         name: 'Followed by Dinner',
         time: '7:30 PM onwards',
         icon: 'dinner',
-        note: 'An unhurried evening around the table, where conversations stretch past midnight, old cousins catch up, and nobody is in a rush to leave',
+        note: 'An unhurried evening around the table, where conversations stretch past midnight, dear ones catch up, and nobody is in a rush to leave',
       },
     ],
     calendar: {
@@ -102,7 +102,7 @@ export const WEDDING_DAYS = [
     fullDate: 'Sunday, 14th February 2027',
     title: 'Haldi Carnival',
     subtitle: 'Turmeric Glow & Dinner',
-    vibe: 'By dusk, prayer gives way to pure sunshine in a bowl. Come dressed for marigold petals in your hair, warm bowls of haldi passed from elder hands to laughing friends, beats that pull shy uncles onto the floor, and a glowing Vadodara evening none of us will forget.',
+    vibe: 'By dusk, prayer gives way to pure sunshine in a bowl. Come dressed for marigold petals in your hair, warm bowls of haldi passed from elder hands to laughing friends, beats that pull everyone onto the floor, and a glowing Vadodara evening none of us will forget.',
     venueName: 'Bhavans Party Plot',
     venueAddress: "Near Vrajbhoomi, Bhavan's Crossing, 90, Waghodia Rd, Shree Hari Twp, Madhavpura, Vadodara, Gujarat 390019",
     mapsUrl:
@@ -202,7 +202,7 @@ export const WEDDING_DAYS = [
         name: 'Dinner',
         time: '7:30 PM onwards',
         icon: 'dinner',
-        note: 'A lingering celebration dinner with old friends, new relatives, and full hearts',
+        note: 'A lingering celebration dinner with old friends, loved ones, and full hearts',
       },
     ],
     calendar: {
