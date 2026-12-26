@@ -257,7 +257,7 @@ export default function HeroSection({ guest, onReplayWelcome }) {
           transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
         >
           <GlowCard
-            tiltStrength={1.2}
+            tiltStrength={0}
             sheen
             glowColor="rgba(244, 216, 138, 0.78)"
             glowSecondary="rgba(122, 22, 42, 0.42)"
@@ -312,14 +312,22 @@ export default function HeroSection({ guest, onReplayWelcome }) {
                     className="h-full overflow-hidden rounded-[32px] border border-[#C89B3C]/60 bg-[#FFFDF8] bg-card-silk p-5 text-center shadow-[0_20px_54px_rgba(58,8,18,0.16)] sm:p-7"
                   >
                     {/* Sculpted Arch Photo Frame fitted specifically for bride.jpeg */}
-                    <div className="relative mx-auto w-full max-w-[340px] overflow-hidden rounded-[220px_220px_26px_26px/150px_150px_26px_26px] border border-[#C89B3C]/65 bg-[#32060F] shadow-[0_20px_48px_rgba(58,8,18,0.22)]">
+                    <div className="relative mx-auto w-full max-w-[340px] rounded-[220px_220px_26px_26px/150px_150px_26px_26px] border border-[#C89B3C]/65 bg-[#32060F] shadow-[0_20px_48px_rgba(58,8,18,0.22)]">
                       <div className="pointer-events-none absolute inset-[6px] z-20 rounded-[212px_212px_20px_20px/144px_144px_20px_20px] border border-[#F4D88A]/40" />
-                      <div className="relative aspect-[4/5] w-full overflow-hidden">
+                      <div
+                        className="relative aspect-[4/5] w-full overflow-hidden rounded-[219px_219px_25px_25px/149px_149px_25px_25px] bg-[#32060F]"
+                        style={{
+                          isolation: 'isolate',
+                          transform: 'translateZ(0)',
+                          clipPath: 'inset(0 round 219px 219px 25px 25px / 149px 149px 25px 25px)',
+                        }}
+                      >
                         <img
                           src={bridePhoto}
                           alt={portraitCopy.brideFull}
-                          loading="lazy"
-                          className="h-full w-full object-cover object-[50%_72%] transition-transform duration-[1100ms] ease-out hover:scale-[1.04]"
+                          loading="eager"
+                          decoding="async"
+                          className="h-full w-full object-cover object-[50%_72%] transition-transform duration-[1100ms] ease-out [@media(hover:hover)]:hover:scale-[1.04]"
                         />
                         <div
                           aria-hidden="true"
@@ -327,9 +335,9 @@ export default function HeroSection({ guest, onReplayWelcome }) {
                         />
                       </div>
                       <div className="pointer-events-none absolute inset-x-0 bottom-3.5 z-20 flex justify-center px-2">
-                        <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[#E8C97A]/55 bg-[#32060F]/82 px-3 py-1 text-[8.5px] min-[390px]:text-[9.5px] font-semibold uppercase tracking-[0.14em] min-[390px]:tracking-[0.2em] text-[#F4D88A] backdrop-blur-md">
+                        <span className="inline-flex max-w-[94%] items-center gap-1.5 whitespace-nowrap rounded-full border border-[#E8C97A]/55 bg-[#32060F]/92 px-2.5 min-[390px]:px-3 py-1 text-[8px] min-[390px]:text-[9.5px] font-semibold uppercase tracking-[0.11em] min-[390px]:tracking-[0.2em] text-[#F4D88A] shadow-[0_4px_14px_rgba(0,0,0,0.35)]">
                           <Sparkles className="h-3 w-3 shrink-0" />
-                          <span>{portraitCopy.brideTag}</span>
+                          <span className="truncate">{portraitCopy.brideTag}</span>
                         </span>
                       </div>
                     </div>
@@ -372,14 +380,22 @@ export default function HeroSection({ guest, onReplayWelcome }) {
                     className="h-full overflow-hidden rounded-[32px] border border-[#C89B3C]/60 bg-[#FFFDF8] bg-card-silk p-5 text-center shadow-[0_20px_54px_rgba(58,8,18,0.16)] sm:p-7"
                   >
                     {/* Matching Sculpted Arch Photo Frame fitted specifically for groom.jpeg */}
-                    <div className="relative mx-auto w-full max-w-[340px] overflow-hidden rounded-[220px_220px_26px_26px/150px_150px_26px_26px] border border-[#C89B3C]/65 bg-[#32060F] shadow-[0_20px_48px_rgba(58,8,18,0.22)]">
+                    <div className="relative mx-auto w-full max-w-[340px] rounded-[220px_220px_26px_26px/150px_150px_26px_26px] border border-[#C89B3C]/65 bg-[#32060F] shadow-[0_20px_48px_rgba(58,8,18,0.22)]">
                       <div className="pointer-events-none absolute inset-[6px] z-20 rounded-[212px_212px_20px_20px/144px_144px_20px_20px] border border-[#F4D88A]/40" />
-                      <div className="relative aspect-[4/5] w-full overflow-hidden">
+                      <div
+                        className="relative aspect-[4/5] w-full overflow-hidden rounded-[219px_219px_25px_25px/149px_149px_25px_25px] bg-[#32060F]"
+                        style={{
+                          isolation: 'isolate',
+                          transform: 'translateZ(0)',
+                          clipPath: 'inset(0 round 219px 219px 25px 25px / 149px 149px 25px 25px)',
+                        }}
+                      >
                         <img
                           src={groomPhoto}
                           alt={portraitCopy.groomFull}
-                          loading="lazy"
-                          className="h-full w-full object-cover object-[50%_72%] transition-transform duration-[1100ms] ease-out hover:scale-[1.04]"
+                          loading="eager"
+                          decoding="async"
+                          className="h-full w-full object-cover object-[50%_72%] transition-transform duration-[1100ms] ease-out [@media(hover:hover)]:hover:scale-[1.04]"
                         />
                         <div
                           aria-hidden="true"
@@ -387,9 +403,9 @@ export default function HeroSection({ guest, onReplayWelcome }) {
                         />
                       </div>
                       <div className="pointer-events-none absolute inset-x-0 bottom-3.5 z-20 flex justify-center px-2">
-                        <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[#E8C97A]/55 bg-[#32060F]/82 px-3 py-1 text-[8.5px] min-[390px]:text-[9.5px] font-semibold uppercase tracking-[0.14em] min-[390px]:tracking-[0.2em] text-[#F4D88A] backdrop-blur-md">
+                        <span className="inline-flex max-w-[94%] items-center gap-1.5 whitespace-nowrap rounded-full border border-[#E8C97A]/55 bg-[#32060F]/92 px-2.5 min-[390px]:px-3 py-1 text-[8px] min-[390px]:text-[9.5px] font-semibold uppercase tracking-[0.11em] min-[390px]:tracking-[0.2em] text-[#F4D88A] shadow-[0_4px_14px_rgba(0,0,0,0.35)]">
                           <Sparkles className="h-3 w-3 shrink-0" />
-                          <span>{portraitCopy.groomTag}</span>
+                          <span className="truncate">{portraitCopy.groomTag}</span>
                         </span>
                       </div>
                     </div>

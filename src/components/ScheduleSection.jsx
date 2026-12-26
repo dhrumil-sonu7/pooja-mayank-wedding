@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { AnimatePresence, motion, useScroll, useSpring, useTransform } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   CalendarPlus,
   Check,
@@ -145,7 +145,7 @@ function DayVideoSlot({ dayId, theme, locDay, tSchedule }) {
   const [userPaused, setUserPaused] = useState(false);
   const [videoAspect, setVideoAspect] = useState('4 / 3');
 
-  // Gate HD video decoding to nearby cards so iPhone WebKit (Safari & Chrome) stays well under decoder/GPU RAM limits
+  // Gate HD video decoding to nearby cards so mobile phones keep at most 1-2 videos in VRAM
   useEffect(() => {
     const el = slotRef.current;
     if (!el || typeof IntersectionObserver === 'undefined') {
@@ -157,18 +157,24 @@ function DayVideoSlot({ dayId, theme, locDay, tSchedule }) {
         const entry = entries[0];
         if (!entry) return;
         const visible = entry.isIntersecting;
-        setNearViewport((prev) => prev || visible);
+        setNearViewport(visible);
         const v = videoRef.current;
         if (!v) return;
         if (visible && !userPaused) {
           v.play().catch(() => {});
           setPlaying(true);
-        } else if (!visible && !v.paused) {
-          v.pause();
+        } else if (!visible) {
+          try {
+            v.pause();
+            v.removeAttribute('src');
+            v.load();
+          } catch {
+            // ignore
+          }
           setPlaying(false);
         }
       },
-      { rootMargin: '240px 0px 240px 0px', threshold: 0.01 },
+      { rootMargin: '550px 0px 550px 0px', threshold: 0.01 },
     );
     obs.observe(el);
     return () => obs.disconnect();
@@ -234,7 +240,7 @@ function DayVideoSlot({ dayId, theme, locDay, tSchedule }) {
               type="button"
               onClick={togglePlay}
               aria-label={playing ? 'Pause video' : 'Play video'}
-              className="cursor-pointer flex h-9 w-9 items-center justify-center rounded-full bg-black/60 text-[#FAF4E8] backdrop-blur-sm border border-[#E8C97A]/50 hover:bg-black/80 transition-colors"
+              className="cursor-pointer flex h-9 w-9 items-center justify-center rounded-full bg-black/74 text-[#FAF4E8] border border-[#E8C97A]/50 hover:bg-black/88 transition-colors"
             >
               {playing ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
             </button>
@@ -257,7 +263,7 @@ function DayVideoSlot({ dayId, theme, locDay, tSchedule }) {
           <motion.div
             animate={{ scale: [1, 1.07, 1] }}
             transition={{ duration: 2.8, repeat: Infinity, ease: 'easeInOut' }}
-            className="relative z-10 flex h-11 w-11 items-center justify-center rounded-full border border-[#E8C97A]/65 bg-white/10 backdrop-blur-xs"
+            className="relative z-10 flex h-11 w-11 items-center justify-center rounded-full border border-[#E8C97A]/65 bg-white/15"
           >
             <Film className="w-5 h-5 text-[#F4D88A]" aria-hidden="true" />
           </motion.div>
@@ -279,27 +285,13 @@ function DayVideoSlot({ dayId, theme, locDay, tSchedule }) {
 }
 
 function ScrollDayCard({ day, index, openCalMenuId, setOpenCalMenuId, downloadedId, onDownloadIcs, tSchedule }) {
-  const cardRef = useRef(null);
   const theme = DAY_THEMES[day.id] || DAY_THEMES['day-1'];
   const locDay = tSchedule.days[day.id];
-
-  // Heavy, unmistakable scroll-linked 3D card transition
-  const { scrollYProgress } = useScroll({
-    target: cardRef,
-    offset: ['start 96%', 'end 8%'],
-  });
-
-  const smoothProgress = useSpring(scrollYProgress, { stiffness: 120, damping: 22 });
-
-  // Split horizontal wing entrance transforms
-  const leftWingX = useTransform(smoothProgress, [0, 0.26], [-48, 0]);
-  const rightWingX = useTransform(smoothProgress, [0, 0.26], [48, 0]);
-
   const swing = index % 2 === 0 ? 'left' : 'right';
 
   return (
     <ScrollStage3D id={day.id} depth="gentle" swing={swing} className="scroll-mt-24">
-      <div ref={cardRef}>
+      <div>
         <GlowCard
           tiltStrength={2.0}
           glowColor={theme.glowColor}
@@ -314,10 +306,13 @@ function ScrollDayCard({ day, index, openCalMenuId, setOpenCalMenuId, downloaded
           className={`relative bg-gradient-to-r ${theme.headerBg} px-5 py-5 sm:px-8 sm:py-6 text-center border-b-2 border-[#E8C97A]/85 overflow-hidden`}
         >
           <motion.div
-            style={{ x: leftWingX }}
+            initial={{ x: -34, opacity: 0.25 }}
+            whileInView={{ x: 0, opacity: 1 }}
+            viewport={{ once: true, amount: 0.35 }}
+            transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
             className="flex flex-wrap items-center justify-center gap-2.5"
           >
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-black/28 px-3 sm:px-4 py-1 text-[9.5px] sm:text-[10.5px] font-semibold uppercase tracking-[0.14em] sm:tracking-[0.2em] text-[#F4D88A] border border-[#E8C97A]/55 backdrop-blur-sm">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-black/40 px-3 sm:px-4 py-1 text-[9.5px] sm:text-[10.5px] font-semibold uppercase tracking-[0.14em] sm:tracking-[0.2em] text-[#F4D88A] border border-[#E8C97A]/55">
               <Sparkles className="w-3 h-3 shrink-0" aria-hidden="true" />
               <span>{theme.dayWord}</span>
             </span>
@@ -327,7 +322,10 @@ function ScrollDayCard({ day, index, openCalMenuId, setOpenCalMenuId, downloaded
           </motion.div>
 
           <motion.h3
-            style={{ x: rightWingX }}
+            initial={{ x: 34, opacity: 0.25 }}
+            whileInView={{ x: 0, opacity: 1 }}
+            viewport={{ once: true, amount: 0.35 }}
+            transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
             className="mt-2 font-display text-2xl sm:text-4xl uppercase text-[#FAF4E8] tracking-[0.04em] leading-[1.2]"
           >
             {locDay?.dayLabel || day.dayLabel}: {locDay?.title || day.title}
@@ -536,21 +534,27 @@ export default function ScheduleSection() {
   const [showRail, setShowRail] = useState(false);
 
   useEffect(() => {
+    let raf = 0;
     const checkRailVisibility = () => {
+      raf = 0;
       const heroEl = document.getElementById('hero');
       if (!heroEl) {
         setShowRail(true);
         return;
       }
-      const rect = heroEl.getBoundingClientRect();
-      setShowRail(rect.top < window.innerHeight * 0.85);
+      const next = heroEl.getBoundingClientRect().top < window.innerHeight * 0.85;
+      setShowRail((prev) => (prev === next ? prev : next));
+    };
+    const schedule = () => {
+      if (!raf) raf = requestAnimationFrame(checkRailVisibility);
     };
     checkRailVisibility();
-    window.addEventListener('scroll', checkRailVisibility, { passive: true });
-    window.addEventListener('resize', checkRailVisibility, { passive: true });
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule, { passive: true });
     return () => {
-      window.removeEventListener('scroll', checkRailVisibility);
-      window.removeEventListener('resize', checkRailVisibility);
+      if (raf) cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
     };
   }, []);
 
@@ -585,7 +589,7 @@ export default function ScheduleSection() {
   const floatingChapterRail = (
     <nav
       aria-label="Wedding celebration chapters"
-      className={`fixed bottom-4 left-2 right-[4.25rem] sm:right-auto sm:left-1/2 sm:-translate-x-1/2 z-40 sm:w-auto flex items-center justify-between sm:justify-center gap-0 sm:gap-1 rounded-full border border-[#C89B3C]/70 bg-[#32060F]/92 px-1 sm:px-2 py-1 sm:py-1.5 text-[clamp(7.5px,2.05vw,10.5px)] sm:text-[11px] font-semibold text-[#FAF4E8] shadow-[0_12px_32px_rgba(0,0,0,0.35)] backdrop-blur-md overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden transition-all duration-300 ${
+      className={`fixed bottom-4 left-2 right-[4.25rem] sm:right-auto sm:left-1/2 sm:-translate-x-1/2 z-40 sm:w-auto flex items-center justify-between sm:justify-center gap-0 sm:gap-1 rounded-full border border-[#C89B3C]/70 bg-[#32060F]/96 px-1 sm:px-2 py-1 sm:py-1.5 text-[clamp(7.5px,2.05vw,10.5px)] sm:text-[11px] font-semibold text-[#FAF4E8] shadow-[0_12px_32px_rgba(0,0,0,0.35)] overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden transition-all duration-300 ${
         showRail ? 'opacity-100 translate-y-0 pointer-events-auto' : 'opacity-0 translate-y-6 pointer-events-none'
       }`}
     >

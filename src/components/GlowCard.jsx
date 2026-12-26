@@ -11,7 +11,7 @@ function getGlowObserver() {
           entry.target.dataset.offscreen = entry.isIntersecting ? 'false' : 'true';
         }
       },
-      { rootMargin: '120px 0px 120px 0px', threshold: 0.01 },
+      { rootMargin: '40px 0px 40px 0px', threshold: 0.01 },
     );
   }
   return sharedObserver;
@@ -41,6 +41,8 @@ export default function GlowCard({
   const rectRef = useRef(null);
   const rafRef = useRef(0);
   const lastPosRef = useRef({ x: 0, y: 0 });
+  const touchOriginRef = useRef(null);
+  const touchGlowTimerRef = useRef(null);
 
   useEffect(() => {
     const el = cardRef.current;
@@ -50,6 +52,7 @@ export default function GlowCard({
     return () => {
       obs.unobserve(el);
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
+      if (touchGlowTimerRef.current) clearTimeout(touchGlowTimerRef.current);
     };
   }, []);
 
@@ -81,16 +84,29 @@ export default function GlowCard({
     }
   };
 
+  const clearTouchGlow = () => {
+    touchOriginRef.current = null;
+    if (touchGlowTimerRef.current) {
+      clearTimeout(touchGlowTimerRef.current);
+      touchGlowTimerRef.current = null;
+    }
+    if (cardRef.current) {
+      delete cardRef.current.dataset.touching;
+    }
+  };
+
   const resetTilt = () => {
     rectRef.current = null;
+    clearTouchGlow();
     if (rafRef.current) {
       cancelAnimationFrame(rafRef.current);
       rafRef.current = 0;
     }
     if (!cardRef.current) return;
-    delete cardRef.current.dataset.touching;
-    cardRef.current.style.transform =
-      'perspective(1150px) rotateX(0deg) rotateY(0deg) translateZ(0px)';
+    if (tiltStrength > 0) {
+      cardRef.current.style.transform =
+        'perspective(1150px) rotateX(0deg) rotateY(0deg) translateZ(0px)';
+    }
   };
 
   const handlePointerEnter = (e) => {
@@ -106,37 +122,52 @@ export default function GlowCard({
     scheduleTilt(e.clientX, e.clientY);
   };
 
+  // On touch devices, skip 3D tilt entirely so vertical scrolling never fights
+  // GPU transforms or clips nested cards; only illuminate spotlight on intentional hold.
   const handleTouchStart = (e) => {
+    if (e.touches.length !== 1 || !cardRef.current) return;
     const touch = e.touches[0];
-    if (!touch || !cardRef.current) return;
-    rectRef.current = cardRef.current.getBoundingClientRect();
-    cardRef.current.dataset.touching = 'true';
-    scheduleTilt(touch.clientX, touch.clientY);
+    const el = cardRef.current;
+    const rect = el.getBoundingClientRect();
+    touchOriginRef.current = { x: touch.clientX, y: touch.clientY };
+    if (touchGlowTimerRef.current) clearTimeout(touchGlowTimerRef.current);
+    touchGlowTimerRef.current = setTimeout(() => {
+      if (!touchOriginRef.current || !cardRef.current) return;
+      el.style.setProperty('--mx', `${(touch.clientX - rect.left).toFixed(1)}px`);
+      el.style.setProperty('--my', `${(touch.clientY - rect.top).toFixed(1)}px`);
+      el.dataset.touching = 'true';
+    }, 110);
   };
 
   const handleTouchMove = (e) => {
+    const origin = touchOriginRef.current;
     const touch = e.touches[0];
-    if (!touch) return;
-    scheduleTilt(touch.clientX, touch.clientY);
+    if (!origin || !touch) return;
+    if (Math.hypot(touch.clientX - origin.x, touch.clientY - origin.y) > 8) {
+      clearTouchGlow();
+    }
   };
 
   return (
     <div
       id={id}
       ref={cardRef}
+      data-offscreen="true"
       onPointerEnter={handlePointerEnter}
       onPointerMove={handlePointerMove}
       onPointerLeave={resetTilt}
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
-      onTouchEnd={resetTilt}
-      onTouchCancel={resetTilt}
+      onTouchEnd={clearTouchGlow}
+      onTouchCancel={clearTouchGlow}
       style={{
         '--card-glow': glowColor,
         '--card-glow-2': glowSecondary,
         '--card-border': borderTint,
         '--card-ambient': ambientGlow || glowSecondary,
-        transition: 'transform 0.5s cubic-bezier(0.22, 1, 0.36, 1)',
+        ...(tiltStrength > 0
+          ? { transition: 'transform 0.5s cubic-bezier(0.22, 1, 0.36, 1)' }
+          : null),
         ...style,
       }}
       className={`glow-card ${className}`}

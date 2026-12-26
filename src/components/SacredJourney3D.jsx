@@ -30,6 +30,7 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
   const ganeshVideoEndedRef = useRef(false);
 
   const [activeScene, setActiveScene] = useState('kailash');
+  const [stageInView, setStageInView] = useState(active);
   const [diyaLit, setDiyaLit] = useState(false);
   const [bellRings, setBellRings] = useState([]);
   const [blessedShiva, setBlessedShiva] = useState(false);
@@ -89,6 +90,7 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
           stage.style.right = '0px';
           stage.style.height = '100svh';
           setVideosAttached(false);
+          setStageInView(false);
         }
         return;
       }
@@ -105,6 +107,7 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
       }
       pinStateRef.current = { mode: nextMode, vh };
       setVideosAttached(nextMode !== 'after');
+      setStageInView(nextMode !== 'after');
 
       if (nextMode === 'before') {
         stage.style.position = 'absolute';
@@ -152,62 +155,64 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
     offset: ['start start', 'end end'],
   });
   const smooth = useSpring(scrollYProgress, {
-    stiffness: 190,
-    damping: 30,
+    stiffness: 95,
+    damping: 24,
     restDelta: 0.0005,
-    restSpeed: 0.01,
+    restSpeed: 0.006,
   });
 
   // ----- Scene 1: Whole Kailash Parvat -----
-  const kailashOpacity = useTransform(smooth, [0, 0.2, 0.31], [1, 0.92, 0]);
-  const kailashScale = useTransform(smooth, [0, 0.31], [1.0, 1.5]);
-  const kailashY = useTransform(smooth, [0, 0.31], ['0%', '-8%']);
-  const kailashTextOpacity = useTransform(smooth, [0, 0.14, 0.24], [1, 0.95, 0]);
-  const kailashTextY = useTransform(smooth, [0, 0.24], [0, -64]);
-  const mistDriftX = useTransform(smooth, [0, 0.34], ['-4%', '8%']);
+  const kailashOpacity = useTransform(smooth, [0, 0.2, 0.28], [1, 0.92, 0]);
+  const kailashScale = useTransform(smooth, [0, 0.28], [1.0, 1.5]);
+  const kailashY = useTransform(smooth, [0, 0.28], ['0%', '-8%']);
+  const kailashTextOpacity = useTransform(smooth, [0, 0.14, 0.23], [1, 0.95, 0]);
+  const kailashTextY = useTransform(smooth, [0, 0.23], [0, -64]);
+  const mistDriftX = useTransform(smooth, [0, 0.3], ['-4%', '8%']);
 
-  // ----- Scene 2: Real Shiv & Parvati (3D approach -> steady final frame playing ONCE) -----
-  const shivaOpacity = useTransform(smooth, [0.18, 0.28, 0.52, 0.6], [0, 1, 1, 0]);
-  const shivaScale = useTransform(smooth, [0.18, 0.36, 0.52, 0.6], [0.7, 1.03, 1.03, 1.24]);
-  const shivaRotX = useTransform(smooth, [0.18, 0.36, 0.52, 0.6], [14, 0, 0, -6]);
-  const shivaRotY = useTransform(smooth, [0.18, 0.36, 0.52, 0.6], [-10, 0, 0, 4]);
-  const shivaFlareOpacity = useTransform(smooth, [0.32, 0.42, 0.52, 0.58], [0, 1, 0.85, 0]);
-  const shivaFlareScale = useTransform(smooth, [0.32, 0.48], [0.35, 2.2]);
-  const shivaRayRot = useTransform(smooth, [0.2, 0.6], [0, 80]);
-  const shivaTextOpacity = useTransform(smooth, [0.24, 0.33, 0.51, 0.58], [0, 1, 1, 0]);
-  const shivaTextY = useTransform(smooth, [0.24, 0.35, 0.58], [40, 0, -34]);
+  // ----- Scene 2: Real Shiv & Parvati (3D approach -> generous settled dwell playing ONCE) -----
+  const shivaOpacity = useTransform(smooth, [0.18, 0.26, 0.54, 0.61], [0, 1, 1, 0]);
+  const shivaScale = useTransform(smooth, [0.18, 0.32, 0.54, 0.61], [0.7, 1.03, 1.03, 1.24]);
+  const shivaRotX = useTransform(smooth, [0.18, 0.32, 0.54, 0.61], [14, 0, 0, -6]);
+  const shivaRotY = useTransform(smooth, [0.18, 0.32, 0.54, 0.61], [-10, 0, 0, 4]);
+  const shivaFlareOpacity = useTransform(smooth, [0.3, 0.4, 0.53, 0.59], [0, 1, 0.85, 0]);
+  const shivaFlareScale = useTransform(smooth, [0.3, 0.48], [0.35, 2.2]);
+  const shivaRayRot = useTransform(smooth, [0.18, 0.61], [0, 80]);
+  const shivaTextOpacity = useTransform(smooth, [0.22, 0.3, 0.53, 0.6], [0, 1, 1, 0]);
+  const shivaTextY = useTransform(smooth, [0.22, 0.32, 0.6], [40, 0, -34]);
 
-  // ----- Scene 3: Real Lord Ganesha (3D approach -> steady final frame playing ONCE per visit) -----
-  const ganeshOpacity = useTransform(smooth, [0.52, 0.62, 0.83, 0.91], [0, 1, 1, 0]);
-  const ganeshScale = useTransform(smooth, [0.52, 0.67, 0.83, 0.91], [0.68, 1.03, 1.03, 1.24]);
-  const ganeshRotY = useTransform(smooth, [0.52, 0.67, 0.83, 0.91], [-14, 0, 0, -6]);
+  // ----- Scene 3: Real Lord Ganesha (3D approach -> generous settled dwell playing ONCE per visit) -----
+  const ganeshOpacity = useTransform(smooth, [0.54, 0.62, 0.85, 0.92], [0, 1, 1, 0]);
+  const ganeshScale = useTransform(smooth, [0.54, 0.66, 0.85, 0.92], [0.68, 1.03, 1.03, 1.24]);
+  const ganeshRotY = useTransform(smooth, [0.54, 0.66, 0.85, 0.92], [-14, 0, 0, -6]);
   const ganeshGreetRock = useTransform(
     smooth,
-    [0.58, 0.65, 0.7, 0.75, 0.8, 0.86],
+    [0.6, 0.66, 0.71, 0.76, 0.81, 0.87],
     [0, -3.2, 3.2, -2.5, 2.0, 0],
   );
-  const ganeshPalmFlareOpacity = useTransform(smooth, [0.61, 0.69, 0.8, 0.88], [0, 1, 0.95, 0]);
-  const ganeshPalmFlareScale = useTransform(smooth, [0.61, 0.72, 0.82], [0.4, 1.55, 1.9]);
-  const ganeshHaloRot = useTransform(smooth, [0.52, 0.92], [0, 115]);
-  const ganeshTextOpacity = useTransform(smooth, [0.58, 0.67, 0.82, 0.89], [0, 1, 1, 0]);
-  const ganeshTextY = useTransform(smooth, [0.58, 0.67], [30, 0]);
+  const ganeshPalmFlareOpacity = useTransform(smooth, [0.62, 0.7, 0.82, 0.89], [0, 1, 0.95, 0]);
+  const ganeshPalmFlareScale = useTransform(smooth, [0.62, 0.74, 0.84], [0.4, 1.55, 1.9]);
+  const ganeshHaloRot = useTransform(smooth, [0.54, 0.92], [0, 115]);
+  const ganeshTextOpacity = useTransform(smooth, [0.59, 0.67, 0.84, 0.91], [0, 1, 1, 0]);
+  const ganeshTextY = useTransform(smooth, [0.59, 0.67], [30, 0]);
 
   // ----- Scene 4: Portal into Royal Wedding Invitation -----
-  const portalOpacity = useTransform(smooth, [0.83, 0.91, 1], [0, 1, 1]);
-  const portalScale = useTransform(smooth, [0.83, 0.96, 1], [0.84, 1.0, 1.02]);
+  const portalOpacity = useTransform(smooth, [0.86, 0.93, 1], [0, 1, 1]);
+  const portalScale = useTransform(smooth, [0.86, 0.97, 1], [0.84, 1.0, 1.02]);
 
   // GPU visibility culling: prevents invisible buttons from blocking taps & frees iOS WebKit video layers!
-  const kailashVisibility = useTransform(smooth, (v) => (v > 0.32 ? 'hidden' : 'visible'));
-  const shivaVisibility = useTransform(smooth, (v) => (v < 0.17 || v > 0.61 ? 'hidden' : 'visible'));
-  const ganeshVisibility = useTransform(smooth, (v) => (v < 0.51 || v > 0.92 ? 'hidden' : 'visible'));
-  const portalVisibility = useTransform(smooth, (v) => (v < 0.82 ? 'hidden' : 'visible'));
+  const kailashVisibility = useTransform(smooth, (v) => (v > 0.29 ? 'hidden' : 'visible'));
+  const shivaVisibility = useTransform(smooth, (v) => (v < 0.17 || v > 0.62 ? 'hidden' : 'visible'));
+  const ganeshVisibility = useTransform(smooth, (v) => (v < 0.53 || v > 0.93 ? 'hidden' : 'visible'));
+  const portalVisibility = useTransform(smooth, (v) => (v < 0.85 ? 'hidden' : 'visible'));
 
   // Pure GPU opacity tint overlay instead of animating backgroundColor (eliminates full-screen repaints!)
-  const royalTintOpacity = useTransform(smooth, [0.76, 0.96], [0, 1]);
+  const royalTintOpacity = useTransform(smooth, [0.78, 0.96], [0, 1]);
+
+  const startPetalLoopRef = useRef(() => {});
 
   const spawnPetals = (amount = 42, mode = 'marigold') => {
     const c = petalCanvasRef.current;
-    const w = c ? c.width : window.innerWidth;
+    const w = c ? c.clientWidth || window.innerWidth : window.innerWidth;
     const colors =
       mode === 'gold'
         ? ['#f4d88a', '#e8c97a', '#fff3c4', '#c89b3c', '#ffffff']
@@ -226,45 +231,46 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
         color: colors[Math.floor(Math.random() * colors.length)],
       });
     }
+    startPetalLoopRef.current();
   };
 
   useEffect(() => {
     const canvas = petalCanvasRef.current;
-    if (!canvas) return;
+    if (!canvas) return undefined;
     const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+    if (!ctx) return undefined;
     let raf = 0;
-    let clearedWhenEmpty = false;
+
     const tick = () => {
-      raf = requestAnimationFrame(tick);
+      raf = 0;
       if (petalsRef.current.length === 0) {
-        if (!clearedWhenEmpty) {
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-          clearedWhenEmpty = true;
-        }
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
         return;
       }
-      clearedWhenEmpty = false;
-      const nextW = canvas.clientWidth || window.innerWidth;
-      const nextH = canvas.clientHeight || window.innerHeight;
-      if (canvas.width !== nextW || canvas.height !== nextH) {
-        canvas.width = nextW;
-        canvas.height = nextH;
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const cssW = canvas.clientWidth || window.innerWidth;
+      const cssH = canvas.clientHeight || window.innerHeight;
+      const bufW = Math.round(cssW * dpr);
+      const bufH = Math.round(cssH * dpr);
+      if (canvas.width !== bufW || canvas.height !== bufH) {
+        canvas.width = bufW;
+        canvas.height = bufH;
       }
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, cssW, cssH);
       const alive = [];
       for (const p of petalsRef.current) {
         p.sway += 0.04;
         p.x += p.vx + Math.sin(p.sway) * 0.9;
         p.y += p.vy;
         p.rot += p.vrot;
-        if (p.y > canvas.height * 0.85) p.alpha -= 0.02;
-        if (p.alpha > 0 && p.y < canvas.height + 30) {
-          const c = Math.cos(p.rot);
-          const sn = Math.sin(p.rot);
+        if (p.y > cssH * 0.85) p.alpha -= 0.02;
+        if (p.alpha > 0 && p.y < cssH + 30) {
+          const c = Math.cos(p.rot) * dpr;
+          const sn = Math.sin(p.rot) * dpr;
           ctx.globalAlpha = p.alpha;
-          ctx.setTransform(c, sn, -sn, c, p.x, p.y);
+          ctx.setTransform(c, sn, -sn, c, p.x * dpr, p.y * dpr);
           ctx.fillStyle = p.color;
           ctx.beginPath();
           ctx.ellipse(0, 0, p.size * 0.55, p.size, 0, 0, Math.PI * 2);
@@ -275,9 +281,22 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.globalAlpha = 1;
       petalsRef.current = alive;
+      if (alive.length > 0) {
+        raf = requestAnimationFrame(tick);
+      }
     };
-    tick();
-    return () => cancelAnimationFrame(raf);
+
+    // Only run the canvas loop while petals are actively falling — zero idle CPU cost!
+    startPetalLoopRef.current = () => {
+      if (!raf && petalsRef.current.length > 0) {
+        raf = requestAnimationFrame(tick);
+      }
+    };
+
+    return () => {
+      startPetalLoopRef.current = () => {};
+      if (raf) cancelAnimationFrame(raf);
+    };
   }, []);
 
   const triggerBell = () => {
@@ -341,15 +360,15 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
 
   useMotionValueEvent(smooth, 'change', (v) => {
     const next =
-      v < 0.24 ? 'kailash' : v < 0.56 ? 'shiva' : v < 0.85 ? 'ganesh' : 'itinerary';
+      v < 0.24 ? 'kailash' : v < 0.57 ? 'shiva' : v < 0.88 ? 'ganesh' : 'itinerary';
 
     if (next !== lastSceneRef.current) {
       lastSceneRef.current = next;
       setActiveScene(next);
     }
 
-    // Reset Shiv-Parvati ONLY once completely faded out (opacity === 0 at v < 0.17 or v > 0.61)
-    if (v < 0.17 || v > 0.61) {
+    // Reset Shiv-Parvati ONLY once completely faded out (opacity === 0 at v < 0.17 or v > 0.62)
+    if (v < 0.17 || v > 0.62) {
       if (shivaHasPlayedRef.current || shivaVideoEndedRef.current || shivaChimedRef.current) {
         shivaHasPlayedRef.current = false;
         shivaVideoEndedRef.current = false;
@@ -364,8 +383,8 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
       }
     }
 
-    // Reset Ganesh Ji ONLY once completely faded out (opacity === 0 at v < 0.51 or v > 0.92)
-    if (v < 0.51 || v > 0.92) {
+    // Reset Ganesh Ji ONLY once completely faded out (opacity === 0 at v < 0.53 or v > 0.93)
+    if (v < 0.53 || v > 0.93) {
       if (ganeshHasPlayedRef.current || ganeshVideoEndedRef.current || ganeshShowerRef.current) {
         ganeshHasPlayedRef.current = false;
         ganeshVideoEndedRef.current = false;
@@ -379,8 +398,8 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
       }
     }
 
-    // Play shiv-parvati-blessing.mp4 ONLY when settled on final frame (v >= 0.36), ONCE per visit
-    if (v >= 0.36 && v <= 0.56) {
+    // Play shiv-parvati-blessing.mp4 ONLY when settled on final frame (v >= 0.32), ONCE per visit
+    if (v >= 0.32 && v <= 0.56) {
       playShivaOnce();
       if (!shivaChimedRef.current) {
         shivaChimedRef.current = true;
@@ -392,8 +411,8 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
       }
     }
 
-    // Play ganesh-greeting.mp4 ONLY when settled on final frame (v >= 0.67), ONCE per visit
-    if (v >= 0.67 && v <= 0.84) {
+    // Play ganesh-greeting.mp4 ONLY when settled on final frame (v >= 0.66), ONCE per visit
+    if (v >= 0.66 && v <= 0.86) {
       playGaneshOnce();
       if (!ganeshShowerRef.current) {
         ganeshShowerRef.current = true;
@@ -404,8 +423,8 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
       }
     }
 
-    setShivaPhase(v >= 0.36 ? 'blessed' : 'approach');
-    setGaneshPhase(v >= 0.67 ? 'greeting' : 'approach');
+    setShivaPhase(v >= 0.32 ? 'blessed' : 'approach');
+    setGaneshPhase(v >= 0.66 ? 'greeting' : 'approach');
   });
 
   const jumpToProgress = (frac) => {
@@ -515,7 +534,7 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
     <section
       id="sacred-journey"
       ref={wrapperRef}
-      className="relative z-10 h-[480svh] w-full bg-[#120206]"
+      className="relative z-10 h-[680svh] w-full bg-[#120206]"
     >
       <div
         ref={stageRef}
@@ -594,7 +613,7 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
           <p className="font-serif-royal mt-2 max-w-lg text-lg italic text-[#faf2e2]/95 drop-shadow-[0_2px_16px_rgba(0,0,0,0.9)] sm:text-2xl">
             {guestGreeting}
           </p>
-          <p className="mt-5 inline-flex items-center gap-2 rounded-full border border-[#e8c97a]/55 bg-[#26040b]/75 px-4 py-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#f4d88a] backdrop-blur-md">
+          <p className="mt-5 inline-flex items-center gap-2 rounded-full border border-[#e8c97a]/55 bg-[#26040b]/88 px-4 py-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#f4d88a]">
             <ChevronDown className="h-3.5 w-3.5 animate-bounce" />
             {labels.kailashSub}
           </p>
@@ -612,7 +631,7 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
             WebkitBackfaceVisibility: 'hidden',
             willChange: 'transform, opacity',
           }}
-          className="pointer-events-none absolute inset-0 z-[5] flex items-center justify-center px-4 pb-16 pt-16 sm:px-6 sm:py-0 [@media(orientation:landscape)_and_(max-height:540px)]:pb-12 [@media(orientation:landscape)_and_(max-height:540px)]:pt-14"
+          className="pointer-events-none absolute inset-0 z-[5] flex items-center justify-center px-4 pb-14 pt-4 sm:px-6 sm:py-0 [@media(orientation:landscape)_and_(max-height:540px)]:pb-12 [@media(orientation:landscape)_and_(max-height:540px)]:pt-4"
         >
           {/* Rotating Golden-Maroon Celestial Ray Halo behind Shiv-Parvati (radial-masked, zero blur-2xl pass!) */}
           <motion.div
@@ -627,19 +646,22 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
             className="absolute h-[400px] w-[400px] rounded-full bg-[conic-gradient(from_0deg,rgba(200,155,60,0.28),transparent_25deg,rgba(244,216,138,0.28)_50deg,transparent_78deg,rgba(122,22,42,0.3)_120deg,transparent_150deg,rgba(244,216,138,0.26)_200deg,transparent_240deg,rgba(200,155,60,0.26)_300deg,transparent_340deg)] sm:h-[640px] sm:w-[640px] lg:h-[780px] lg:w-[780px]"
           />
 
-          <div className="relative flex max-w-6xl flex-col items-center justify-center gap-3 sm:gap-6 lg:flex-row lg:gap-12 [@media(orientation:landscape)_and_(max-height:540px)]:flex-row [@media(orientation:landscape)_and_(max-height:540px)]:gap-6">
+          <div className="relative flex max-w-6xl flex-col items-center justify-center gap-2 sm:gap-5 lg:flex-row lg:gap-12 [@media(orientation:landscape)_and_(max-height:540px)]:flex-row [@media(orientation:landscape)_and_(max-height:540px)]:gap-6">
             <motion.div
-              animate={{ y: [0, -5, 0] }}
+              animate={stageInView ? { y: [0, -5, 0] } : undefined}
               transition={{ repeat: Infinity, duration: 6.8, ease: 'easeInOut' }}
-              style={{ willChange: 'transform', transform: 'translateZ(0)' }}
-              className="relative w-[196px] min-[390px]:w-[225px] sm:w-[340px] lg:w-[465px] [@media(orientation:landscape)_and_(max-height:540px)]:w-[182px]"
+              style={{ willChange: stageInView ? 'transform' : 'auto', transform: 'translateZ(0)' }}
+              className="relative w-[min(84vw,calc((100svh-255px)/1.226),440px)] sm:w-[min(64vw,calc((100svh-270px)/1.226),500px)] lg:w-[min(46vw,calc((100svh-72px)/1.226),620px)] [@media(orientation:landscape)_and_(max-height:540px)]:w-[min(40vw,calc((100svh-68px)/1.226))]"
             >
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute -inset-6 -z-10 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(244,216,138,0.24)_0%,rgba(122,22,42,0.18)_48%,transparent_76%)]"
               />
               {hasShivaVideo ? (
-                <div className="relative aspect-[2160/2648] w-full">
+                <div
+                  className="relative aspect-[2160/2648] w-full"
+                  style={{ contain: 'layout style paint', transform: 'translateZ(0)' }}
+                >
                   <video
                     ref={shivaVideoRef}
                     src={videosAttached ? '/videos/shiv-parvati-blessing.mp4' : undefined}
@@ -716,7 +738,7 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
               style={{ opacity: shivaTextOpacity, y: shivaTextY }}
               className="pointer-events-auto max-w-md text-center lg:text-left [@media(orientation:landscape)_and_(max-height:540px)]:max-w-sm [@media(orientation:landscape)_and_(max-height:540px)]:text-left"
             >
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#e8c97a]/55 bg-[#2e060e]/80 px-3.5 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#f4d88a] backdrop-blur-md">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#e8c97a]/55 bg-[#2e060e]/92 px-3.5 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#f4d88a]">
                 <Sparkles className="h-3 w-3" />
                 {labels.shivaBadge}
               </span>
@@ -777,7 +799,7 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
             WebkitBackfaceVisibility: 'hidden',
             willChange: 'transform, opacity',
           }}
-          className="pointer-events-none absolute inset-0 z-[6] flex items-center justify-center px-4 pb-16 pt-16 sm:px-6 sm:py-0 [@media(orientation:landscape)_and_(max-height:540px)]:pb-12 [@media(orientation:landscape)_and_(max-height:540px)]:pt-14"
+          className="pointer-events-none absolute inset-0 z-[6] flex items-center justify-center px-4 pb-14 pt-7 sm:px-6 sm:py-0 [@media(orientation:landscape)_and_(max-height:540px)]:pb-12 [@media(orientation:landscape)_and_(max-height:540px)]:pt-6"
         >
           {/* Warm Rotating Marigold-Gold-Crimson Sunbeam Halo behind Ganesh Ji (radial-masked, zero blur-2xl pass!) */}
           <motion.div
@@ -792,16 +814,16 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
             className="absolute h-[400px] w-[400px] rounded-full bg-[conic-gradient(from_0deg,rgba(242,184,72,0.3),transparent_24deg,rgba(154,27,50,0.26)_52deg,transparent_80deg,rgba(242,184,72,0.26)_130deg,transparent_165deg,rgba(224,96,52,0.22)_220deg,transparent_255deg,rgba(242,184,72,0.3)_310deg)] sm:h-[640px] sm:w-[640px] lg:h-[780px] lg:w-[780px]"
           />
 
-          <div className="relative flex max-w-6xl flex-col items-center justify-center gap-3 sm:gap-6 lg:flex-row-reverse lg:gap-12 [@media(orientation:landscape)_and_(max-height:540px)]:flex-row-reverse [@media(orientation:landscape)_and_(max-height:540px)]:gap-6">
+          <div className="relative flex max-w-6xl flex-col items-center justify-center gap-2 sm:gap-5 lg:flex-row-reverse lg:gap-12 [@media(orientation:landscape)_and_(max-height:540px)]:flex-row-reverse [@media(orientation:landscape)_and_(max-height:540px)]:gap-6">
             <motion.div
               style={
                 hasGaneshVideo
-                  ? { willChange: 'transform', transform: 'translateZ(0)' }
+                  ? { willChange: stageInView ? 'transform' : 'auto', transform: 'translateZ(0)' }
                   : { rotateZ: ganeshGreetRock, transformOrigin: '50% 72%' }
               }
-              animate={{ y: [0, -5, 0] }}
+              animate={stageInView ? { y: [0, -5, 0] } : undefined}
               transition={{ repeat: Infinity, duration: 5.8, ease: 'easeInOut' }}
-              className="relative w-[154px] min-[390px]:w-[178px] sm:w-[270px] lg:w-[340px] [@media(orientation:landscape)_and_(max-height:540px)]:w-[138px]"
+              className="relative w-[min(68vw,calc((100svh-275px)/1.778),320px)] sm:w-[min(52vw,calc((100svh-280px)/1.778),360px)] lg:w-[min(34vw,calc((100svh-80px)/1.778),430px)] [@media(orientation:landscape)_and_(max-height:540px)]:w-[min(28vw,calc((100svh-72px)/1.778))]"
             >
               <div
                 aria-hidden="true"
@@ -811,13 +833,16 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
               {/* Floating "Hi!" Greeting Pill */}
               <motion.div
                 style={{ opacity: ganeshTextOpacity, y: ganeshTextY }}
-                className="absolute -top-3 left-1/2 z-30 -translate-x-1/2 whitespace-nowrap rounded-full border border-[#e8c97a]/75 bg-[#2e060e]/92 px-3 py-1 text-[9.5px] font-semibold tracking-[0.08em] text-[#f4d88a] shadow-[0_12px_32px_rgba(200,155,60,0.42)] backdrop-blur-md sm:-top-4 sm:px-4 sm:py-1.5 sm:text-[10.5px]"
+                className="absolute -top-3 left-1/2 z-30 -translate-x-1/2 whitespace-nowrap rounded-full border border-[#e8c97a]/75 bg-[#2e060e]/95 px-3 py-1 text-[9.5px] font-semibold tracking-[0.08em] text-[#f4d88a] shadow-[0_12px_32px_rgba(200,155,60,0.42)] sm:-top-4 sm:px-4 sm:py-1.5 sm:text-[10.5px]"
               >
                 {labels.ganeshHi}
               </motion.div>
 
               {hasGaneshVideo ? (
-                <div className="relative aspect-[1080/1920] w-full">
+                <div
+                  className="relative aspect-[1080/1920] w-full"
+                  style={{ contain: 'layout style paint', transform: 'translateZ(0)' }}
+                >
                   <video
                     ref={ganeshVideoRef}
                     src={videosAttached ? '/videos/ganesh-greeting.mp4' : undefined}
@@ -942,7 +967,7 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
                     playGaneshOnce();
                     triggerBell();
                   }}
-                  className="cursor-pointer inline-flex items-center gap-1.5 rounded-full border border-[#e8c97a]/55 bg-[#2a060d]/70 px-3 py-1.5 sm:px-4 sm:py-2 text-[9.5px] sm:text-[10px] font-semibold uppercase tracking-[0.14em] sm:tracking-[0.16em] text-[#f4d88a] backdrop-blur-md transition hover:scale-105 hover:bg-[#4a0d18]"
+                  className="cursor-pointer inline-flex items-center gap-1.5 rounded-full border border-[#e8c97a]/55 bg-[#2a060d]/88 px-3 py-1.5 sm:px-4 sm:py-2 text-[9.5px] sm:text-[10px] font-semibold uppercase tracking-[0.14em] sm:tracking-[0.16em] text-[#f4d88a] transition hover:scale-105 hover:bg-[#4a0d18]"
                 >
                   <Bell className="h-3.5 w-3.5" />
                   {labels.ringBell}
@@ -953,7 +978,7 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
                     playGaneshOnce();
                     spawnPetals(42, 'marigold');
                   }}
-                  className="cursor-pointer inline-flex items-center gap-1.5 rounded-full border border-[#e8c97a]/55 bg-[#2a060d]/70 px-3 py-1.5 sm:px-4 sm:py-2 text-[9.5px] sm:text-[10px] font-semibold uppercase tracking-[0.14em] sm:tracking-[0.16em] text-[#ffe4b5] backdrop-blur-md transition hover:scale-105 hover:bg-[#4a0d18]"
+                  className="cursor-pointer inline-flex items-center gap-1.5 rounded-full border border-[#e8c97a]/55 bg-[#2a060d]/88 px-3 py-1.5 sm:px-4 sm:py-2 text-[9.5px] sm:text-[10px] font-semibold uppercase tracking-[0.14em] sm:tracking-[0.16em] text-[#ffe4b5] transition hover:scale-105 hover:bg-[#4a0d18]"
                 >
                   <Flower2 className="h-3.5 w-3.5" />
                   {labels.offerPushpa}
@@ -966,7 +991,7 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
                     if (soundEnabled) playRevealSparkle();
                     spawnPetals(28, 'marigold');
                   }}
-                  className="cursor-pointer inline-flex items-center gap-1.5 rounded-full border border-[#f4d88a]/65 bg-[#3d0a12]/75 px-3 py-1.5 sm:px-4 sm:py-2 text-[9.5px] sm:text-[10px] font-semibold uppercase tracking-[0.14em] sm:tracking-[0.16em] text-[#fff0c2] backdrop-blur-md transition hover:scale-105 hover:bg-[#5c1020]"
+                  className="cursor-pointer inline-flex items-center gap-1.5 rounded-full border border-[#f4d88a]/65 bg-[#3d0a12]/90 px-3 py-1.5 sm:px-4 sm:py-2 text-[9.5px] sm:text-[10px] font-semibold uppercase tracking-[0.14em] sm:tracking-[0.16em] text-[#fff0c2] transition hover:scale-105 hover:bg-[#5c1020]"
                 >
                   <Flame className="h-3.5 w-3.5" />
                   {diyaLit ? labels.diyaLit : labels.lightDiya}
@@ -981,7 +1006,7 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
           style={{ opacity: portalOpacity, visibility: portalVisibility, scale: portalScale }}
           className="pointer-events-none absolute inset-0 z-[7] flex flex-col items-center justify-center px-6 text-center"
         >
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#e8c97a]/55 bg-[#26040b]/85 px-4 py-1 text-[10px] font-semibold uppercase tracking-[0.24em] text-[#f4d88a] backdrop-blur-md">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#e8c97a]/55 bg-[#26040b]/92 px-4 py-1 text-[10px] font-semibold uppercase tracking-[0.24em] text-[#f4d88a]">
             <Sparkles className="h-3 w-3" />
             {labels.portalTag}
           </span>
@@ -1024,9 +1049,9 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
         >
           {[
             { id: 'kailash', label: labels.nav[0], frac: 0.04 },
-            { id: 'shiva', label: labels.nav[1], frac: 0.39 },
-            { id: 'ganesh', label: labels.nav[2], frac: 0.7 },
-            { id: 'itinerary', label: labels.nav[3], frac: 0.96 },
+            { id: 'shiva', label: labels.nav[1], frac: 0.42 },
+            { id: 'ganesh', label: labels.nav[2], frac: 0.74 },
+            { id: 'itinerary', label: labels.nav[3], frac: 0.97 },
           ].map((step) => {
             const active = activeScene === step.id;
             return (
@@ -1058,13 +1083,13 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
         {/* Mobile Bottom-Center Compact Scene Stepper */}
         <nav
           aria-label="Mobile 3D journey stepper"
-          className="absolute bottom-[max(1rem,env(safe-area-inset-bottom))] left-1/2 z-20 flex -translate-x-1/2 items-center gap-1 rounded-full border border-[#c89b3c]/50 bg-[#26040b]/82 px-2 py-1 backdrop-blur-md sm:hidden"
+          className="absolute bottom-[max(1rem,env(safe-area-inset-bottom))] left-1/2 z-20 flex -translate-x-1/2 items-center gap-1 rounded-full border border-[#c89b3c]/50 bg-[#26040b]/92 px-2 py-1 sm:hidden"
         >
           {[
             { id: 'kailash', label: labels.nav[0], frac: 0.04 },
-            { id: 'shiva', label: labels.nav[1], frac: 0.39 },
-            { id: 'ganesh', label: labels.nav[2], frac: 0.7 },
-            { id: 'itinerary', label: labels.nav[3], frac: 0.96 },
+            { id: 'shiva', label: labels.nav[1], frac: 0.42 },
+            { id: 'ganesh', label: labels.nav[2], frac: 0.74 },
+            { id: 'itinerary', label: labels.nav[3], frac: 0.97 },
           ].map((step) => {
             const active = activeScene === step.id;
             return (

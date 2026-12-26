@@ -13,10 +13,10 @@ export default function LanguageSwitcher({ variant = 'light', layoutKey = 'langP
     <div
       role="group"
       aria-label="Choose invitation language"
-      className={`inline-flex items-center gap-1 rounded-full border p-1 backdrop-blur-md shadow-sm ${
+      className={`inline-flex items-center gap-1 rounded-full border p-1 shadow-sm ${
         isDarkSurface
-          ? 'border-[#E8C97A]/55 bg-[#26040B]/78 text-[#FAF4E8]'
-          : 'border-[#C89B3C]/65 bg-[#FFFDF8]/92 text-[#4A0D18]'
+          ? 'border-[#E8C97A]/55 bg-[#26040B]/92 text-[#FAF4E8]'
+          : 'border-[#C89B3C]/65 bg-[#FFFDF8]/97 text-[#4A0D18]'
       } ${className}`}
     >
       <span

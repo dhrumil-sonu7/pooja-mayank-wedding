@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion, useScroll, useSpring, useTransform } from 'motion/react';
 import mandalaGoldClean from '../../assets/images/mandala-gold-clean.png';
 
@@ -222,6 +222,34 @@ const SPARKLES = [
 
 /* Multi-layered Scroll-Driven Circular Mandala & Parallax Palace Atmosphere */
 export function RoyalAtmosphere() {
+  const [visible, setVisible] = useState(false);
+
+  // Keep the 5 spinning mandalas & sparkles paused while the opaque SacredJourney3D covers 100% of the screen
+  useEffect(() => {
+    let raf = 0;
+    const check = () => {
+      raf = 0;
+      const heroEl = document.getElementById('hero');
+      if (!heroEl) {
+        setVisible(true);
+        return;
+      }
+      const next = heroEl.getBoundingClientRect().top <= (window.innerHeight || 800) * 1.15;
+      setVisible((prev) => (prev === next ? prev : next));
+    };
+    const schedule = () => {
+      if (!raf) raf = requestAnimationFrame(check);
+    };
+    check();
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule, { passive: true });
+    return () => {
+      if (raf) cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+    };
+  }, []);
+
   const { scrollYProgress } = useScroll();
   const smoothScroll = useSpring(scrollYProgress, { stiffness: 75, damping: 20, restDelta: 0.001 });
 
@@ -243,21 +271,22 @@ export function RoyalAtmosphere() {
 
   return (
     <div
-      className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
-      style={{ contain: 'layout style paint' }}
+      data-paused={visible ? 'false' : 'true'}
+      className="royal-atmosphere pointer-events-none fixed inset-0 z-0 overflow-hidden"
+      style={{
+        contain: 'strict',
+        visibility: visible ? 'visible' : 'hidden',
+      }}
       aria-hidden="true"
     >
       {/* Warm Royal Ambient Radial Glows (pre-feathered gradients, zero GPU blur rasterization!) */}
       <div
-        style={{ transform: 'translateZ(0)' }}
         className="absolute -top-24 left-1/2 -translate-x-1/2 w-[900px] h-[420px] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(122,22,42,0.16)_0%,rgba(122,22,42,0.06)_45%,transparent_72%)]"
       />
       <div
-        style={{ transform: 'translateZ(0)' }}
         className="absolute top-[42%] -left-32 w-[520px] h-[520px] rounded-full bg-[radial-gradient(circle_at_center,rgba(232,175,65,0.24)_0%,rgba(232,175,65,0.09)_44%,transparent_72%)]"
       />
       <div
-        style={{ transform: 'translateZ(0)' }}
         className="absolute top-[66%] -right-32 w-[560px] h-[560px] rounded-full bg-[radial-gradient(circle_at_center,rgba(154,27,50,0.15)_0%,rgba(154,27,50,0.05)_44%,transparent_72%)]"
       />
 

@@ -14,7 +14,7 @@ export default function MusicToggle({ playing, onToggle }) {
       initial={{ opacity: 0, scale: 0.6 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ delay: 0.9, duration: 0.6 }}
-      className="cursor-pointer fixed bottom-4 right-4 z-[120] flex h-12 w-12 items-center justify-center rounded-full border border-[#C89B3C]/65 bg-[#3A0812]/90 text-[#F4D88A] shadow-[0_8px_30px_rgba(0,0,0,0.45)] backdrop-blur-md transition-all hover:scale-105 hover:border-[#F4D88A] active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F4D88A]"
+      className="cursor-pointer fixed bottom-4 right-4 z-[120] flex h-12 w-12 items-center justify-center rounded-full border border-[#C89B3C]/65 bg-[#3A0812]/94 text-[#F4D88A] shadow-[0_8px_30px_rgba(0,0,0,0.45)] transition-all hover:scale-105 hover:border-[#F4D88A] active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F4D88A]"
     >
       {playing ? (
         <img

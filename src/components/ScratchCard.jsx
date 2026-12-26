@@ -231,26 +231,23 @@ export default function ScratchCard({ guest }) {
     };
   }, [paintFoil, revealed]);
 
-  // Gold dust spark particle animation loop (uses untransformed layout dimensions & idles when empty)
+  const startSparkLoopRef = useRef(() => {});
+
+  // Gold dust spark particle animation loop — runs strictly on demand while sparks are alive!
   useEffect(() => {
     const sc = sparkCanvasRef.current;
     const box = containerRef.current;
-    if (!sc || !box) return;
+    if (!sc || !box) return undefined;
     const ctx = sc.getContext('2d');
-    if (!ctx) return;
+    if (!ctx) return undefined;
     let raf = 0;
-    let cleared = false;
 
     const tick = () => {
-      raf = requestAnimationFrame(tick);
+      raf = 0;
       if (sparksRef.current.length === 0) {
-        if (!cleared) {
-          ctx.clearRect(0, 0, sc.width, sc.height);
-          cleared = true;
-        }
+        ctx.clearRect(0, 0, sc.width, sc.height);
         return;
       }
-      cleared = false;
       const bw = box.clientWidth;
       const bh = box.clientHeight;
       if (sc.width !== bw || sc.height !== bh) {
@@ -275,9 +272,21 @@ export default function ScratchCard({ guest }) {
       }
       ctx.globalAlpha = 1;
       sparksRef.current = alive;
+      if (alive.length > 0) {
+        raf = requestAnimationFrame(tick);
+      }
     };
-    tick();
-    return () => cancelAnimationFrame(raf);
+
+    startSparkLoopRef.current = () => {
+      if (!raf && sparksRef.current.length > 0) {
+        raf = requestAnimationFrame(tick);
+      }
+    };
+
+    return () => {
+      startSparkLoopRef.current = () => {};
+      if (raf) cancelAnimationFrame(raf);
+    };
   }, []);
 
   const spawnSparks = (x, y, count = 7) => {
@@ -295,6 +304,7 @@ export default function ScratchCard({ guest }) {
         color: colors[i % colors.length],
       });
     }
+    startSparkLoopRef.current();
   };
 
   const checkProgress = () => {

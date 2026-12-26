@@ -31,9 +31,9 @@ function BlessingShower({ children, label }) {
         {BLESSING_PARTICLES.map((p, i) => (
           <span
             key={i}
-            className="blessing-mote absolute w-1.5 h-1.5 rounded-full shadow-[0_0_6px_rgba(251,191,36,0.9)]"
+            className="blessing-mote absolute w-2 h-2 rounded-full"
             style={{
-              backgroundColor: p.color,
+              background: `radial-gradient(circle, #fff8d6 0%, ${p.color} 48%, transparent 78%)`,
               '--bx': p.bx,
               '--delay': p.delay,
               '--dur': p.dur,
@@ -59,8 +59,8 @@ export default function SacredHeader() {
 
   return (
     <header
-      style={{ willChange: 'transform', transform: 'translateZ(0)', contain: 'layout style' }}
-      className="sticky top-0 z-30 w-full border-b border-[#C89B3C]/50 bg-[#FAF2E2]/94 backdrop-blur-md shadow-[0_6px_26px_rgba(58,8,18,0.1)]"
+      style={{ contain: 'layout style' }}
+      className="sticky top-0 z-30 w-full border-b border-[#C89B3C]/50 bg-[#FAF2E2]/97 shadow-[0_6px_26px_rgba(58,8,18,0.1)]"
     >
       <div className="mx-auto max-w-5xl px-1.5 sm:px-6 pt-2 pb-1.5 sm:pt-2.5 sm:pb-2">
         <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-1 sm:gap-3">

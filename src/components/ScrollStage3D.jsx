@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion, useScroll, useTransform, useSpring } from 'motion/react';
 
 /**
@@ -16,25 +16,38 @@ export default function ScrollStage3D({
   id,
 }) {
   const ref = useRef(null);
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 768 : true,
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return undefined;
+    const mq = window.matchMedia('(min-width: 768px)');
+    const sync = () => setIsDesktop(mq.matches);
+    sync();
+    mq.addEventListener?.('change', sync);
+    return () => mq.removeEventListener?.('change', sync);
+  }, []);
+
   const { scrollYProgress } = useScroll({
     target: ref,
     offset,
   });
 
   const smooth = useSpring(scrollYProgress, {
-    stiffness: 150,
+    stiffness: 115,
     damping: 26,
-    restDelta: 0.001,
-    restSpeed: 0.01,
+    restDelta: 0.002,
+    restSpeed: 0.015,
   });
 
-  const rotXStart = depth === 'dramatic' ? 14 : 6;
-  const rotXEnd = depth === 'dramatic' ? -9 : -4;
-  const rotYStart = swing === 'left' ? -10 : swing === 'right' ? 10 : 0;
-  const rotYEnd = swing === 'left' ? 5 : swing === 'right' ? -5 : 0;
-  const xStart = swing === 'left' ? -34 : swing === 'right' ? 34 : 0;
-  const yStart = depth === 'dramatic' ? 88 : 42;
-  const yEnd = depth === 'dramatic' ? -48 : -22;
+  const rotXStart = depth === 'dramatic' ? (isDesktop ? 14 : 6) : isDesktop ? 6 : 3;
+  const rotXEnd = depth === 'dramatic' ? (isDesktop ? -9 : -4) : isDesktop ? -4 : -2;
+  const rotYStart = !isDesktop ? 0 : swing === 'left' ? -10 : swing === 'right' ? 10 : 0;
+  const rotYEnd = !isDesktop ? 0 : swing === 'left' ? 5 : swing === 'right' ? -5 : 0;
+  const xStart = !isDesktop ? 0 : swing === 'left' ? -34 : swing === 'right' ? 34 : 0;
+  const yStart = depth === 'dramatic' ? (isDesktop ? 88 : 56) : isDesktop ? 42 : 28;
+  const yEnd = depth === 'dramatic' ? (isDesktop ? -48 : -32) : isDesktop ? -22 : -14;
   const scaleStart = depth === 'dramatic' ? 0.86 : 0.93;
   const scaleEnd = depth === 'dramatic' ? 0.93 : 0.97;
 
@@ -53,14 +66,11 @@ export default function ScrollStage3D({
             ? undefined
             : {
                 rotateX,
-                rotateY,
-                x,
+                ...(isDesktop ? { rotateY, x } : null),
                 scale,
                 y,
                 opacity,
                 transformOrigin: '50% 48%',
-                transformStyle: 'preserve-3d',
-                WebkitTransformStyle: 'preserve-3d',
                 backfaceVisibility: 'hidden',
                 WebkitBackfaceVisibility: 'hidden',
                 willChange: 'transform, opacity',

@@ -287,8 +287,6 @@
   --card-ambient: rgba(200, 155, 60, 0.22);
   isolation: isolate;
   contain: layout style;
-  transform-style: preserve-3d;
-  -webkit-transform-style: preserve-3d;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
   box-shadow:
@@ -319,6 +317,9 @@
   -webkit-mask:
     linear-gradient(#fff 0 0) content-box,
     linear-gradient(#fff 0 0);
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
   pointer-events: none;
@@ -346,9 +347,17 @@
     transparent 315deg,
     transparent 360deg
   );
+  -webkit-mask-image: radial-gradient(circle closest-side, #000 72%, transparent 100%);
+  mask-image: radial-gradient(circle closest-side, #000 72%, transparent 100%);
   transform: translate(-50%, -50%) rotate(0deg);
   will-change: transform;
   animation: aura-rotate 14s linear infinite;
+}
+
+@media (max-width: 639px) {
+  .glow-card-ring::before {
+    width: min(220%, 840px);
+  }
 }
 
 .glow-card:hover .glow-card-ring,
@@ -362,7 +371,8 @@
 }
 
 .glow-card[data-offscreen="true"] .glow-card-ring::before,
-.glow-card[data-offscreen="true"] .royal-sheen {
+.glow-card[data-offscreen="true"] .royal-sheen,
+.royal-atmosphere[data-paused="true"] * {
   animation-play-state: paused !important;
 }
 
@@ -380,6 +390,9 @@
     transparent 70%
   );
   -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask:
     linear-gradient(#fff 0 0) content-box,
     linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
