@@ -144,21 +144,109 @@ const DAY_VIDEO_ASPECTS = {
   'day-4': '1936 / 1440',
 };
 
-function DayVideoSlot({ dayId, theme, locDay, tSchedule }) {
+const DAY_VIDEO_POSTERS = {
+  'day-1': '/assets/art/day1-mehendi-poster.jpg',
+  'day-2': '/assets/art/day2-manglik-poster.jpg',
+  'day-2-haldi': '/assets/art/day2-haldi-poster.jpg',
+  'day-3': '/assets/art/day3-wedding-poster.jpg',
+  'day-4': '/assets/art/day4-reception-poster.jpg',
+};
+
+function forceReleaseVideo(el) {
+  if (!el) return;
+  try {
+    el.pause();
+    el.removeAttribute('src');
+    el.load();
+  } catch {
+    // ignore
+  }
+}
+
+function isMobileOrIosDevice() {
+  if (typeof window === 'undefined') return false;
+  const ua = typeof navigator !== 'undefined' ? navigator.userAgent || '' : '';
+  const platform = typeof navigator !== 'undefined' ? navigator.platform || '' : '';
+  const touch = typeof navigator !== 'undefined' ? navigator.maxTouchPoints || 0 : 0;
+  return (
+    /iP(hone|ad|od)/i.test(ua) ||
+    (platform === 'MacIntel' && touch > 1) ||
+    touch > 0 ||
+    window.innerWidth < 768
+  );
+}
+
+function DayVideoSlot({
+  dayId,
+  theme,
+  locDay,
+  tSchedule,
+  mobileMode = false,
+  mobileActive = false,
+  preloadUnlocked = false,
+  onPreloadDone,
+}) {
   const videoUrl = resolveDayVideo(dayId);
   const slotRef = useRef(null);
   const videoRef = useRef(null);
+  const videoElRef = useRef(null);
   const inViewRef = useRef(false);
   const userPausedRef = useRef(false);
-  const [shouldMount, setShouldMount] = useState(false);
+  const preloadSignaledRef = useRef(false);
+  const preloadTriggeredRef = useRef(preloadUnlocked);
+  const retryCountRef = useRef(0);
+  const retryTimerRef = useRef(0);
+  const [desktopMount, setDesktopMount] = useState(preloadUnlocked);
+  const shouldMount = mobileMode ? mobileActive : desktopMount;
   const [frameReady, setFrameReady] = useState(false);
+  const [loadError, setLoadError] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [userPaused, setUserPaused] = useState(false);
   const [videoAspect, setVideoAspect] = useState(DAY_VIDEO_ASPECTS[dayId] || '4 / 3');
 
+  const signalPreloadDone = () => {
+    if (preloadSignaledRef.current) return;
+    preloadSignaledRef.current = true;
+    onPreloadDone?.();
+  };
+
   useEffect(() => {
     userPausedRef.current = userPaused;
   }, [userPaused]);
+
+  // Desktop sequential eager preload queue (mobile strictly allows only 1 active video decoder at a time!)
+  useEffect(() => {
+    if (mobileMode) return;
+    if (preloadUnlocked && !preloadTriggeredRef.current) {
+      preloadTriggeredRef.current = true;
+      setDesktopMount(true);
+    }
+  }, [mobileMode, preloadUnlocked]);
+
+  // Immediately release AVPlayer / CVPixelBuffer hardware memory on iOS WebKit when unmounting
+  useEffect(() => {
+    if (!shouldMount) {
+      forceReleaseVideo(videoElRef.current);
+      videoElRef.current = null;
+      setFrameReady(false);
+      setPlaying(false);
+      setLoadError(false);
+      retryCountRef.current = 0;
+      if (retryTimerRef.current) {
+        window.clearTimeout(retryTimerRef.current);
+        retryTimerRef.current = 0;
+      }
+      return undefined;
+    }
+    return () => {
+      if (retryTimerRef.current) {
+        window.clearTimeout(retryTimerRef.current);
+        retryTimerRef.current = 0;
+      }
+      forceReleaseVideo(videoElRef.current);
+      videoElRef.current = null;
+    };
+  }, [shouldMount]);
 
   const tryPlay = () => {
     const v = videoRef.current;
@@ -170,45 +258,58 @@ function DayVideoSlot({ dayId, theme, locDay, tSchedule }) {
     v.setAttribute('x-webkit-airplay', 'deny');
     const p = v.play();
     if (p && typeof p.then === 'function') {
-      p.then(() => setPlaying(true)).catch(() => {});
+      p.then(() => {
+        setLoadError(false);
+        setPlaying(true);
+      }).catch(() => {});
     } else {
       setPlaying(true);
     }
   };
 
-  // Preload ahead of arrival (650px) and keep mounted while nearby (1200px) so slight scrolling never flashes black.
-  // Unmount cleanly beyond 1200px to stay well under iOS WebKit's GPU video surface limit.
+  const triggerRetry = (forceManual = false) => {
+    const v = videoRef.current;
+    if (!v) return;
+    if (!forceManual && retryCountRef.current >= 2) {
+      setLoadError(true);
+      signalPreloadDone();
+      return;
+    }
+    retryCountRef.current = forceManual ? 0 : retryCountRef.current + 1;
+    setLoadError(false);
+    if (retryTimerRef.current) window.clearTimeout(retryTimerRef.current);
+    const delay = forceManual ? 0 : 400 * retryCountRef.current;
+    retryTimerRef.current = window.setTimeout(() => {
+      retryTimerRef.current = 0;
+      const el = videoRef.current;
+      if (!el) return;
+      try {
+        el.load();
+      } catch {
+        // ignore
+      }
+      if (inViewRef.current && !userPausedRef.current) tryPlay();
+    }, delay);
+  };
+
+  // Play/pause strictly when visible. On desktop, also preload 1600px ahead; on iOS/mobile,
+  // ScheduleSection's single-slot controller strictly guarantees MAX 1 decoded video in RAM!
   useEffect(() => {
     const el = slotRef.current;
     if (!el || typeof IntersectionObserver === 'undefined') {
-      setShouldMount(true);
+      if (!mobileMode) setDesktopMount(true);
       inViewRef.current = true;
       return undefined;
     }
 
-    const loadObs = new IntersectionObserver(
-      (entries) => {
-        const entry = entries[0];
-        if (!entry) return;
-        if (entry.isIntersecting) {
-          setShouldMount(true);
-        }
-      },
-      { rootMargin: '650px 0px 650px 0px', threshold: 0.01 },
-    );
-
-    const keepAliveObs = new IntersectionObserver(
-      (entries) => {
-        const entry = entries[0];
-        if (!entry) return;
-        if (!entry.isIntersecting) {
-          setShouldMount(false);
-          setFrameReady(false);
-          setPlaying(false);
-        }
-      },
-      { rootMargin: '1200px 0px 1200px 0px', threshold: 0.01 },
-    );
+    const loadObs = !mobileMode
+      ? new IntersectionObserver(
+          (entries) => {
+            if (entries[0]?.isIntersecting) setDesktopMount(true);
+          },
+          { rootMargin: '1600px 0px 1600px 0px', threshold: 0.01 },
+        )
+      : null;
 
     const playObs = new IntersectionObserver(
       (entries) => {
@@ -217,25 +318,23 @@ function DayVideoSlot({ dayId, theme, locDay, tSchedule }) {
         inViewRef.current = entry.isIntersecting;
         const v = videoRef.current;
         if (entry.isIntersecting) {
-          setShouldMount(true);
+          if (!mobileMode) setDesktopMount(true);
           if (!userPausedRef.current) tryPlay();
         } else if (v && !v.paused) {
           v.pause();
           setPlaying(false);
         }
       },
-      { rootMargin: '80px 0px 80px 0px', threshold: 0.01 },
+      { rootMargin: '120px 0px 120px 0px', threshold: 0.01 },
     );
 
-    loadObs.observe(el);
-    keepAliveObs.observe(el);
+    loadObs?.observe(el);
     playObs.observe(el);
     return () => {
-      loadObs.disconnect();
-      keepAliveObs.disconnect();
+      loadObs?.disconnect();
       playObs.disconnect();
     };
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [mobileMode]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Ensure newly mounted <video> immediately sets iOS inline/muted flags and plays if already in view
   useEffect(() => {
@@ -248,6 +347,7 @@ function DayVideoSlot({ dayId, theme, locDay, tSchedule }) {
     v.setAttribute('x-webkit-airplay', 'deny');
     if (v.readyState >= 2) {
       setFrameReady(true);
+      signalPreloadDone();
     }
     if (inViewRef.current && !userPausedRef.current) {
       tryPlay();
@@ -276,6 +376,8 @@ function DayVideoSlot({ dayId, theme, locDay, tSchedule }) {
     }
     if (v.readyState >= 2) {
       setFrameReady(true);
+      setLoadError(false);
+      signalPreloadDone();
     }
   };
 
@@ -284,7 +386,10 @@ function DayVideoSlot({ dayId, theme, locDay, tSchedule }) {
     if (v.videoWidth > 0 && v.videoHeight > 0) {
       setVideoAspect(`${v.videoWidth} / ${v.videoHeight}`);
     }
+    retryCountRef.current = 0;
+    setLoadError(false);
     setFrameReady(true);
+    signalPreloadDone();
     if (inViewRef.current && !userPausedRef.current && v.paused) {
       tryPlay();
     }
@@ -304,25 +409,34 @@ function DayVideoSlot({ dayId, theme, locDay, tSchedule }) {
           style={{ aspectRatio: videoAspect }}
           className={`relative w-full overflow-hidden rounded-[14px] bg-gradient-to-br ${theme.videoBg}`}
         >
-          {/* Warm royal loading frame shown until the first video frame renders (never a black screen!) */}
-          {!frameReady && (
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-4 text-center text-[#FAF4E8]"
-            >
-              <MandalaSvg className="w-28 h-28 text-[#E8C97A]/22 animate-[spin-slow_24s_linear_infinite]" />
-              <div className="absolute flex flex-col items-center gap-2">
-                <Film className="w-6 h-6 text-[#F4D88A]/90 animate-pulse" />
-                <p className="font-serif-royal text-base sm:text-lg font-medium text-[#F4D88A]/95">
-                  {locDay?.videoTitle || theme.videoTitle}
-                </p>
-              </div>
+          {/* Instant crisp frame-1 poster shown while buffering or after iOS releases an offscreen decoder */}
+          {!frameReady && DAY_VIDEO_POSTERS[dayId] && (
+            <img
+              src={DAY_VIDEO_POSTERS[dayId]}
+              alt={locDay?.videoTitle || theme.videoTitle}
+              loading="eager"
+              decoding="async"
+              className="pointer-events-none absolute inset-0 h-full w-full object-contain"
+            />
+          )}
+          {!frameReady && loadError && (
+            <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/45 px-4 text-center">
+              <button
+                type="button"
+                onClick={() => triggerRetry(true)}
+                className="cursor-pointer rounded-full border border-[#F4D88A]/80 bg-[#32060F]/92 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#FAF4E8] shadow-md hover:bg-[#5c1020]"
+              >
+                Tap to Retry Video
+              </button>
             </div>
           )}
 
           {shouldMount && (
             <video
-              ref={videoRef}
+              ref={(el) => {
+                videoRef.current = el;
+                if (el) videoElRef.current = el;
+              }}
               src={videoUrl}
               muted
               autoPlay
@@ -332,10 +446,18 @@ function DayVideoSlot({ dayId, theme, locDay, tSchedule }) {
               onLoadedMetadata={handleVideoMetadata}
               onLoadedData={handleVideoReady}
               onCanPlay={handleVideoReady}
+              onCanPlayThrough={handleVideoReady}
               onPlaying={() => {
+                retryCountRef.current = 0;
+                setLoadError(false);
                 setFrameReady(true);
                 setPlaying(true);
+                signalPreloadDone();
               }}
+              onStalled={() => {
+                if (!frameReady) triggerRetry(false);
+              }}
+              onError={() => triggerRetry(false)}
               onPause={() => setPlaying(false)}
               className={`relative z-10 block w-full h-full object-contain transition-opacity duration-300 ${
                 frameReady ? 'opacity-100' : 'opacity-0'
@@ -394,7 +516,19 @@ function DayVideoSlot({ dayId, theme, locDay, tSchedule }) {
   );
 }
 
-function ScrollDayCard({ day, index, openCalMenuId, setOpenCalMenuId, downloadedId, onDownloadIcs, tSchedule }) {
+function ScrollDayCard({
+  day,
+  index,
+  openCalMenuId,
+  setOpenCalMenuId,
+  downloadedId,
+  onDownloadIcs,
+  tSchedule,
+  mobileMode,
+  mobileActive,
+  preloadUnlocked,
+  onPreloadDone,
+}) {
   const theme = DAY_THEMES[day.id] || DAY_THEMES['day-1'];
   const locDay = tSchedule.days[day.id];
   const swing = index % 2 === 0 ? 'left' : 'right';
@@ -473,7 +607,16 @@ function ScrollDayCard({ day, index, openCalMenuId, setOpenCalMenuId, downloaded
             </motion.div>
 
             {/* Dedicated Per-Day Celebration Video Showcase */}
-            <DayVideoSlot dayId={day.id} theme={theme} locDay={locDay} tSchedule={tSchedule} />
+            <DayVideoSlot
+              dayId={day.id}
+              theme={theme}
+              locDay={locDay}
+              tSchedule={tSchedule}
+              mobileMode={mobileMode}
+              mobileActive={mobileActive}
+              preloadUnlocked={preloadUnlocked}
+              onPreloadDone={onPreloadDone}
+            />
 
             {/* Staggered Scroll-Triggered Ritual Timeline */}
             <div className="mt-7 relative">
@@ -642,6 +785,94 @@ export default function ScheduleSection() {
   const [downloadedId, setDownloadedId] = useState(null);
   const [activeStep, setActiveStep] = useState('hero');
   const [showRail, setShowRail] = useState(false);
+  const [preloadCursor, setPreloadCursor] = useState(-1);
+  const [mobileMode, setMobileMode] = useState(isMobileOrIosDevice);
+  const [activeVideoDayId, setActiveVideoDayId] = useState(null);
+
+  useEffect(() => {
+    const sync = () => setMobileMode(isMobileOrIosDevice());
+    sync();
+    window.addEventListener('resize', sync, { passive: true });
+    return () => window.removeEventListener('resize', sync);
+  }, []);
+
+  // Desktop: start sequential eager preloading as soon as #hero enters view.
+  useEffect(() => {
+    if (mobileMode) return undefined;
+    const heroEl = document.getElementById('hero');
+    if (!heroEl || typeof IntersectionObserver === 'undefined') {
+      setPreloadCursor(0);
+      return undefined;
+    }
+    const obs = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setPreloadCursor((c) => (c < 0 ? 0 : c));
+          obs.disconnect();
+        }
+      },
+      { rootMargin: '200px 0px 200px 0px', threshold: 0.01 },
+    );
+    obs.observe(heroEl);
+    return () => obs.disconnect();
+  }, [mobileMode]);
+
+  // Mobile/iOS STRICT single-decoder controller:
+  // Keeps AT MOST 1 event <video> mounted at a time (immediately releasing Day 3's 32.5 MB surface
+  // before Day 4 Reception allocates its decoder!), completely preventing iOS Jetsam tab crashes.
+  useEffect(() => {
+    if (!mobileMode) {
+      setActiveVideoDayId(null);
+      return undefined;
+    }
+    let raf = 0;
+    const pickActive = () => {
+      raf = 0;
+      const vh = window.innerHeight || 800;
+      const center = vh * 0.5;
+      let bestId = null;
+      let bestDist = Infinity;
+
+      for (const day of WEDDING_DAYS) {
+        const el = document.getElementById(day.id);
+        if (!el) continue;
+        const r = el.getBoundingClientRect();
+        // Skip cards far offscreen (except allow Day 1 pre-warm once user is past #muhurat / near #schedule)
+        if (r.bottom < -vh * 0.25 || r.top > vh * 1.35) continue;
+        const cardCenter = (r.top + r.bottom) * 0.5;
+        const dist = Math.abs(cardCenter - center);
+        if (dist < bestDist) {
+          bestDist = dist;
+          bestId = day.id;
+        }
+      }
+
+      // When user finishes ScratchCard or scrolls inside #hero, gently pre-warm ONLY Day 1
+      if (!bestId) {
+        const muhuratEl = document.getElementById('muhurat');
+        if (muhuratEl) {
+          const mr = muhuratEl.getBoundingClientRect();
+          if (mr.top < vh * 0.9 && mr.bottom > -vh * 0.3) {
+            bestId = 'day-1';
+          }
+        }
+      }
+
+      setActiveVideoDayId((prev) => (prev === bestId ? prev : bestId));
+    };
+
+    const schedule = () => {
+      if (!raf) raf = requestAnimationFrame(pickActive);
+    };
+    pickActive();
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule, { passive: true });
+    return () => {
+      if (raf) cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+    };
+  }, [mobileMode]);
 
   useEffect(() => {
     let raf = 0;
@@ -772,6 +1003,10 @@ export default function ScheduleSection() {
                 downloadedId={downloadedId}
                 onDownloadIcs={handleDownloadIcs}
                 tSchedule={t.schedule}
+                mobileMode={mobileMode}
+                mobileActive={activeVideoDayId === day.id}
+                preloadUnlocked={!mobileMode && idx <= preloadCursor}
+                onPreloadDone={() => setPreloadCursor((c) => Math.max(c, idx + 1))}
               />
 
               {day.id === 'day-1' && <ScrollJourneyConnector label={t.schedule.connectors.toDay2} />}

@@ -24,11 +24,19 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
   const lastSceneRef = useRef('kailash');
   const shivaChimedRef = useRef(false);
   const shivaHasPlayedRef = useRef(false);
+  const shivaStartingRef = useRef(false);
+  const shivaInRangeRef = useRef(false);
   const shivaVideoEndedRef = useRef(false);
+  const shivaRetryCountRef = useRef(0);
+  const shivaRetryTimerRef = useRef(0);
   const shivaPhaseRef = useRef('approach');
   const ganeshShowerRef = useRef(false);
   const ganeshHasPlayedRef = useRef(false);
+  const ganeshStartingRef = useRef(false);
+  const ganeshInRangeRef = useRef(false);
   const ganeshVideoEndedRef = useRef(false);
+  const ganeshRetryCountRef = useRef(0);
+  const ganeshRetryTimerRef = useRef(0);
   const ganeshPhaseRef = useRef('approach');
 
   const [activeScene, setActiveScene] = useState('kailash');
@@ -48,10 +56,41 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
   const [videosAttached, setVideosAttached] = useState(active);
   const shivaVideoRef = useRef(null);
   const ganeshVideoRef = useRef(null);
+  const shivaVideoElRef = useRef(null);
+  const ganeshVideoElRef = useRef(null);
 
-  // Release ~70MB+ of iOS WebKit GPU video & alpha-mask surfaces immediately when inactive or past Ganesh Ji
+  const releaseDeityVideo = (el) => {
+    if (!el) return;
+    try {
+      el.pause();
+      el.removeAttribute('src');
+      el.load();
+    } catch {
+      // ignore
+    }
+  };
+
+  // Release ~70MB+ of iOS WebKit GPU video & alpha-mask surfaces SYNCHRONOUSLY when inactive or past Ganesh Ji
   useEffect(() => {
     if (!videosAttached) {
+      releaseDeityVideo(shivaVideoElRef.current);
+      releaseDeityVideo(ganeshVideoElRef.current);
+      shivaVideoElRef.current = null;
+      ganeshVideoElRef.current = null;
+      shivaStartingRef.current = false;
+      shivaHasPlayedRef.current = false;
+      shivaVideoEndedRef.current = false;
+      ganeshStartingRef.current = false;
+      ganeshHasPlayedRef.current = false;
+      ganeshVideoEndedRef.current = false;
+      if (shivaRetryTimerRef.current) {
+        window.clearTimeout(shivaRetryTimerRef.current);
+        shivaRetryTimerRef.current = 0;
+      }
+      if (ganeshRetryTimerRef.current) {
+        window.clearTimeout(ganeshRetryTimerRef.current);
+        ganeshRetryTimerRef.current = 0;
+      }
       setShivaFrameReady(false);
       setGaneshFrameReady(false);
       return;
@@ -66,7 +105,16 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
     };
     prep(shivaVideoRef.current);
     prep(ganeshVideoRef.current);
-  }, [videosAttached]);
+    if (shivaInRangeRef.current) playShivaOnce();
+    if (ganeshInRangeRef.current) playGaneshOnce();
+  }, [videosAttached]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    return () => {
+      if (shivaRetryTimerRef.current) window.clearTimeout(shivaRetryTimerRef.current);
+      if (ganeshRetryTimerRef.current) window.clearTimeout(ganeshRetryTimerRef.current);
+    };
+  }, []);
 
   // Bulletproof 3-state viewport pin controller using cached layout bounds (zero forced layout during scroll!)
   const pinStateRef = useRef({ mode: 'init', vh: 0 });
@@ -335,27 +383,52 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
     }, 2000);
   };
 
-  // Trigger Shiv-Parvati blessing video EXACTLY ONCE when scroll lands on the final frame
+  // Trigger Shiv-Parvati blessing video reliably once per scroll visit (never locks out during buffering!)
   const playShivaOnce = () => {
     const sv = shivaVideoRef.current;
-    if (!sv || !hasShivaVideo || shivaHasPlayedRef.current || shivaVideoEndedRef.current) return;
-    shivaHasPlayedRef.current = true;
+    if (
+      !sv ||
+      !hasShivaVideo ||
+      shivaHasPlayedRef.current ||
+      shivaStartingRef.current ||
+      shivaVideoEndedRef.current
+    ) {
+      return;
+    }
+    shivaStartingRef.current = true;
+    sv.defaultMuted = true;
     sv.muted = true;
     sv.playsInline = true;
     sv.loop = false;
-    if (sv.currentTime > 0.15) sv.currentTime = 0;
+    sv.setAttribute('webkit-playsinline', 'true');
+    try {
+      if (sv.readyState >= 1 && sv.currentTime > 0.15) sv.currentTime = 0;
+    } catch {
+      // ignore if still buffering
+    }
     const p = sv.play();
     if (p && typeof p.then === 'function') {
       p.then(() => {
+        shivaStartingRef.current = false;
+        if (!shivaInRangeRef.current) {
+          sv.pause();
+          return;
+        }
+        shivaHasPlayedRef.current = true;
         setShivaVideoState('playing');
         setBlessedShiva(true);
         spawnPetals(38, 'gold');
         if (soundEnabled) playRevealSparkle();
-      }).catch(() => {
-        shivaHasPlayedRef.current = false;
-        setShivaVideoState('tap-needed');
+      }).catch((err) => {
+        shivaStartingRef.current = false;
+        if (err?.name === 'NotAllowedError') {
+          setShivaVideoState('tap-needed');
+        }
+        // AbortError / buffering errors stay unlocked so onCanPlay/scroll automatically retries!
       });
     } else {
+      shivaStartingRef.current = false;
+      shivaHasPlayedRef.current = true;
       setShivaVideoState('playing');
       setBlessedShiva(true);
     }
@@ -370,27 +443,34 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
       setBlessedShiva(true);
       return;
     }
-    shivaHasPlayedRef.current = true;
+    shivaRetryCountRef.current = 0;
+    shivaHasPlayedRef.current = false;
+    shivaStartingRef.current = true;
     shivaVideoEndedRef.current = false;
+    sv.defaultMuted = true;
     sv.muted = true;
     sv.playsInline = true;
     sv.loop = false;
     try {
       sv.pause();
-      sv.currentTime = 0;
+      if (sv.readyState >= 1) sv.currentTime = 0;
     } catch {
       // ignore if metadata is still loading
     }
     const p = sv.play();
     if (p && typeof p.then === 'function') {
       p.then(() => {
+        shivaStartingRef.current = false;
+        shivaHasPlayedRef.current = true;
         setShivaVideoState('playing');
         setBlessedShiva(true);
-      }).catch(() => {
-        shivaHasPlayedRef.current = false;
-        setShivaVideoState('tap-needed');
+      }).catch((err) => {
+        shivaStartingRef.current = false;
+        if (err?.name === 'NotAllowedError') setShivaVideoState('tap-needed');
       });
     } else {
+      shivaStartingRef.current = false;
+      shivaHasPlayedRef.current = true;
       setShivaVideoState('playing');
       setBlessedShiva(true);
     }
@@ -403,52 +483,131 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
     if (soundEnabled) playRevealSparkle();
     spawnPetals(42, 'marigold');
     if (!gv || !hasGaneshVideo) return;
-    ganeshHasPlayedRef.current = true;
+    ganeshRetryCountRef.current = 0;
+    ganeshHasPlayedRef.current = false;
+    ganeshStartingRef.current = true;
     ganeshVideoEndedRef.current = false;
+    gv.defaultMuted = true;
     gv.muted = true;
     gv.playsInline = true;
     gv.loop = false;
     try {
       gv.pause();
-      gv.currentTime = 0;
+      if (gv.readyState >= 1) gv.currentTime = 0;
     } catch {
       // ignore if metadata is still loading
     }
     const p = gv.play();
     if (p && typeof p.then === 'function') {
       p.then(() => {
+        ganeshStartingRef.current = false;
+        ganeshHasPlayedRef.current = true;
         setGaneshVideoState('playing');
-      }).catch(() => {
-        ganeshHasPlayedRef.current = false;
-        setGaneshVideoState('tap-needed');
+      }).catch((err) => {
+        ganeshStartingRef.current = false;
+        if (err?.name === 'NotAllowedError') setGaneshVideoState('tap-needed');
       });
     } else {
+      ganeshStartingRef.current = false;
+      ganeshHasPlayedRef.current = true;
       setGaneshVideoState('playing');
     }
   };
 
-  // Trigger Ganesh Ji greeting/blessing video EXACTLY ONCE per visit on his final settled frame
+  // Trigger Ganesh Ji greeting/blessing video reliably once per scroll visit (never locks out during buffering!)
   const playGaneshOnce = () => {
     const gv = ganeshVideoRef.current;
-    if (!gv || !hasGaneshVideo || ganeshHasPlayedRef.current || ganeshVideoEndedRef.current) return;
-    ganeshHasPlayedRef.current = true;
+    if (
+      !gv ||
+      !hasGaneshVideo ||
+      ganeshHasPlayedRef.current ||
+      ganeshStartingRef.current ||
+      ganeshVideoEndedRef.current
+    ) {
+      return;
+    }
+    ganeshStartingRef.current = true;
+    gv.defaultMuted = true;
     gv.muted = true;
     gv.playsInline = true;
     gv.loop = false;
-    if (gv.currentTime > 0.15) gv.currentTime = 0;
+    gv.setAttribute('webkit-playsinline', 'true');
+    try {
+      if (gv.readyState >= 1 && gv.currentTime > 0.15) gv.currentTime = 0;
+    } catch {
+      // ignore if still buffering
+    }
     const p = gv.play();
     if (p && typeof p.then === 'function') {
       p.then(() => {
+        ganeshStartingRef.current = false;
+        if (!ganeshInRangeRef.current) {
+          gv.pause();
+          return;
+        }
+        ganeshHasPlayedRef.current = true;
         setGaneshVideoState('playing');
         spawnPetals(42, 'marigold');
         if (soundEnabled) playTempleBell();
-      }).catch(() => {
-        ganeshHasPlayedRef.current = false;
-        setGaneshVideoState('tap-needed');
+      }).catch((err) => {
+        ganeshStartingRef.current = false;
+        if (err?.name === 'NotAllowedError') {
+          setGaneshVideoState('tap-needed');
+        }
       });
     } else {
+      ganeshStartingRef.current = false;
+      ganeshHasPlayedRef.current = true;
       setGaneshVideoState('playing');
     }
+  };
+
+  const handleShivaRetry = () => {
+    const sv = shivaVideoRef.current;
+    if (!sv || shivaRetryCountRef.current >= 2) {
+      setHasShivaVideo(false);
+      return;
+    }
+    shivaRetryCountRef.current += 1;
+    shivaStartingRef.current = false;
+    if (shivaRetryTimerRef.current) window.clearTimeout(shivaRetryTimerRef.current);
+    shivaRetryTimerRef.current = window.setTimeout(() => {
+      shivaRetryTimerRef.current = 0;
+      const el = shivaVideoRef.current;
+      if (!el) return;
+      try {
+        el.load();
+      } catch {
+        // ignore
+      }
+      if (shivaInRangeRef.current && !shivaVideoEndedRef.current) {
+        playShivaOnce();
+      }
+    }, 350 * shivaRetryCountRef.current);
+  };
+
+  const handleGaneshRetry = () => {
+    const gv = ganeshVideoRef.current;
+    if (!gv || ganeshRetryCountRef.current >= 2) {
+      setHasGaneshVideo(false);
+      return;
+    }
+    ganeshRetryCountRef.current += 1;
+    ganeshStartingRef.current = false;
+    if (ganeshRetryTimerRef.current) window.clearTimeout(ganeshRetryTimerRef.current);
+    ganeshRetryTimerRef.current = window.setTimeout(() => {
+      ganeshRetryTimerRef.current = 0;
+      const el = ganeshVideoRef.current;
+      if (!el) return;
+      try {
+        el.load();
+      } catch {
+        // ignore
+      }
+      if (ganeshInRangeRef.current && !ganeshVideoEndedRef.current) {
+        playGaneshOnce();
+      }
+    }, 350 * ganeshRetryCountRef.current);
   };
 
   useMotionValueEvent(smooth, 'change', (v) => {
@@ -460,10 +619,21 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
       setActiveScene(next);
     }
 
+    const inShivaRange = v >= 0.19 && v <= 0.58;
+    const inGaneshRange = v >= 0.52 && v <= 0.88;
+    shivaInRangeRef.current = inShivaRange;
+    ganeshInRangeRef.current = inGaneshRange;
+
     // Reset Shiv-Parvati ONLY once completely faded out (opacity === 0 at v < 0.14 or v > 0.62)
     if (v < 0.14 || v > 0.62) {
-      if (shivaHasPlayedRef.current || shivaVideoEndedRef.current || shivaChimedRef.current) {
+      if (
+        shivaHasPlayedRef.current ||
+        shivaStartingRef.current ||
+        shivaVideoEndedRef.current ||
+        shivaChimedRef.current
+      ) {
         shivaHasPlayedRef.current = false;
+        shivaStartingRef.current = false;
         shivaVideoEndedRef.current = false;
         shivaChimedRef.current = false;
         setShivaVideoState('idle');
@@ -471,28 +641,42 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
         const sv = shivaVideoRef.current;
         if (sv && hasShivaVideo) {
           sv.pause();
-          if (sv.currentTime > 0.05) sv.currentTime = 0;
+          try {
+            if (sv.readyState >= 1 && sv.currentTime > 0.05) sv.currentTime = 0;
+          } catch {
+            // ignore
+          }
         }
       }
     }
 
     // Reset Ganesh Ji ONLY once completely faded out (opacity === 0 at v < 0.49 or v > 0.93)
     if (v < 0.49 || v > 0.93) {
-      if (ganeshHasPlayedRef.current || ganeshVideoEndedRef.current || ganeshShowerRef.current) {
+      if (
+        ganeshHasPlayedRef.current ||
+        ganeshStartingRef.current ||
+        ganeshVideoEndedRef.current ||
+        ganeshShowerRef.current
+      ) {
         ganeshHasPlayedRef.current = false;
+        ganeshStartingRef.current = false;
         ganeshVideoEndedRef.current = false;
         ganeshShowerRef.current = false;
         setGaneshVideoState('idle');
         const gv = ganeshVideoRef.current;
         if (gv && hasGaneshVideo) {
           gv.pause();
-          if (gv.currentTime > 0.05) gv.currentTime = 0;
+          try {
+            if (gv.readyState >= 1 && gv.currentTime > 0.05) gv.currentTime = 0;
+          } catch {
+            // ignore
+          }
         }
       }
     }
 
     // Start shiv-parvati-blessing.mp4 right as Shiv-Parvati begins fading in (zero frozen-poster -> video jump!)
-    if (v >= 0.21 && v <= 0.56) {
+    if (inShivaRange) {
       playShivaOnce();
       if (!shivaChimedRef.current) {
         shivaChimedRef.current = true;
@@ -505,7 +689,7 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
     }
 
     // Start ganesh-greeting.mp4 right as Ganesh Ji begins fading in (zero frozen-poster -> video jump!)
-    if (v >= 0.545 && v <= 0.86) {
+    if (inGaneshRange) {
       playGaneshOnce();
       if (!ganeshShowerRef.current) {
         ganeshShowerRef.current = true;
@@ -804,21 +988,46 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
                   )}
                   {videosAttached && (
                     <video
-                      ref={shivaVideoRef}
+                      ref={(el) => {
+                        shivaVideoRef.current = el;
+                        if (el) shivaVideoElRef.current = el;
+                      }}
                       src="/videos/shiv-parvati-blessing.mp4"
                       muted
                       playsInline
                       preload="auto"
-                      onLoadedData={() => setShivaFrameReady(true)}
-                      onCanPlay={() => setShivaFrameReady(true)}
-                      onPlaying={() => setShivaFrameReady(true)}
+                      onLoadedData={() => {
+                        setShivaFrameReady(true);
+                        if (shivaInRangeRef.current) playShivaOnce();
+                      }}
+                      onCanPlay={() => {
+                        setShivaFrameReady(true);
+                        if (shivaInRangeRef.current) playShivaOnce();
+                      }}
+                      onCanPlayThrough={() => {
+                        setShivaFrameReady(true);
+                        if (shivaInRangeRef.current) playShivaOnce();
+                      }}
+                      onPlaying={() => {
+                        shivaStartingRef.current = false;
+                        shivaHasPlayedRef.current = true;
+                        setShivaFrameReady(true);
+                        setShivaVideoState('playing');
+                      }}
+                      onStalled={() => {
+                        if (shivaInRangeRef.current && !shivaVideoEndedRef.current) {
+                          shivaStartingRef.current = false;
+                          playShivaOnce();
+                        }
+                      }}
                       onEnded={() => {
+                        shivaStartingRef.current = false;
                         shivaVideoEndedRef.current = true;
                         setShivaVideoState('ended');
                         setBlessedShiva(true);
                         spawnPetals(46, 'gold');
                       }}
-                      onError={() => setHasShivaVideo(false)}
+                      onError={handleShivaRetry}
                       className={`relative z-10 h-full w-full object-cover object-center transition-opacity duration-300 ${
                         shivaFrameReady ? 'opacity-100' : 'opacity-0'
                       }`}
@@ -995,20 +1204,45 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
                   )}
                   {videosAttached && (
                     <video
-                      ref={ganeshVideoRef}
+                      ref={(el) => {
+                        ganeshVideoRef.current = el;
+                        if (el) ganeshVideoElRef.current = el;
+                      }}
                       src="/videos/ganesh-greeting.mp4"
                       muted
                       playsInline
                       preload="auto"
-                      onLoadedData={() => setGaneshFrameReady(true)}
-                      onCanPlay={() => setGaneshFrameReady(true)}
-                      onPlaying={() => setGaneshFrameReady(true)}
+                      onLoadedData={() => {
+                        setGaneshFrameReady(true);
+                        if (ganeshInRangeRef.current) playGaneshOnce();
+                      }}
+                      onCanPlay={() => {
+                        setGaneshFrameReady(true);
+                        if (ganeshInRangeRef.current) playGaneshOnce();
+                      }}
+                      onCanPlayThrough={() => {
+                        setGaneshFrameReady(true);
+                        if (ganeshInRangeRef.current) playGaneshOnce();
+                      }}
+                      onPlaying={() => {
+                        ganeshStartingRef.current = false;
+                        ganeshHasPlayedRef.current = true;
+                        setGaneshFrameReady(true);
+                        setGaneshVideoState('playing');
+                      }}
+                      onStalled={() => {
+                        if (ganeshInRangeRef.current && !ganeshVideoEndedRef.current) {
+                          ganeshStartingRef.current = false;
+                          playGaneshOnce();
+                        }
+                      }}
                       onEnded={() => {
+                        ganeshStartingRef.current = false;
                         ganeshVideoEndedRef.current = true;
                         setGaneshVideoState('ended');
                         spawnPetals(46, 'marigold');
                       }}
-                      onError={() => setHasGaneshVideo(false)}
+                      onError={handleGaneshRetry}
                       className={`relative z-10 h-full w-full object-cover object-center transition-opacity duration-300 ${
                         ganeshFrameReady ? 'opacity-100' : 'opacity-0'
                       }`}
