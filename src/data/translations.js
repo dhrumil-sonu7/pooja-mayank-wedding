@@ -97,7 +97,7 @@ export const TRANSLATIONS = {
           fullDate: 'Saturday, 13th February 2027',
           title: 'Manglik Prasang',
           subtitle: 'Mehendi & Vivah Khel',
-          vibe: 'This is where the laughter begins. Close friends and family arrive early, folk songs drift through the room, fresh henna traces patterns across smiling hands, and playful vivah khel turns a quiet afternoon into the kind of evening everyone keeps talking about.',
+          vibe: 'An afternoon steeped in tradition, colour, and pure joy. Watch delicate mehendi bloom across Pooja’s palms as the spirited charm of vivah khel welcomes the festivities, marking a bright and heartfelt start to the wedding celebrations.',
           venueName: 'Dabhoi Dashalad Bhavan',
           venueAddress:
             'Waghodia - Ajwa Ring Rd, Jalaram Nagar, Madhavpura, Vadodara, Gujarat 390019',
@@ -403,7 +403,7 @@ export const TRANSLATIONS = {
           fullDate: 'શનિવાર, ૧૩ ફેબ્રુઆરી ૨૦૨૭',
           title: 'માંગલિક પ્રસંગ',
           subtitle: 'મહેંદી અને વિવાહ ખેલ',
-          vibe: 'અહીંથી જ ખુશીઓની અસલી શરૂઆત થાય છે. ખાસ મિત્રો અને પરિવારજનો વહેલા આવી જાય, ઢોલકીના તાલે ગીતો ગૂંજે, હાથોમાં તાજી મહેંદી રચાય અને મજાના વિવાહ ખેલ આ પહેલી સાંજને સૌથી યાદગાર બનાવી દે.',
+          vibe: 'પરંપરા, રંગ અને ખુશીઓથી ભરેલી એક સુંદર સાંજ. પૂજાના હાથોમાં ખીલતી નાજુક મહેંદી અને વિવાહ ખેલના ઉલ્લાસ સાથે આ શુભ લગ્નોત્સવનો ઉમંગભર્યો અને હૃદયસ્પર્શી પ્રારંભ કરીએ.',
           venueName: 'ડભોઇ દશાલાડ ભવન',
           venueAddress:
             'વાઘોડિયા - આજવા રિંગ રોડ, જલારામ નગર, માધવપુરા, વડોદરા, ગુજરાત ૩૯૦૦૧૯',
@@ -710,7 +710,7 @@ export const TRANSLATIONS = {
           fullDate: 'शनिवार, 13 फरवरी 2027',
           title: 'मांगलिक प्रसंग',
           subtitle: 'मेहंदी एवं विवाह खेल',
-          vibe: 'यहीं से हँसी-ख़ुशी की असली शुरुआत होती है। क़रीबी दोस्त और परिवारजन वक़्त से पहले आ जुटते हैं, ढोलक की थाप गूँजती है, हाथों पर ताज़ी मेहंदी रचती है और मस्ती भरे विवाह खेल पहली ही शाम को सबसे यादगार बना देते हैं।',
+          vibe: 'परंपरा, रंग और उमंग से सजी एक ख़ूबसूरत शाम। पूजा के हाथों पर खिलती नाज़ुक मेहंदी और विवाह खेल की रौनक के साथ इस शुभ लग्नोत्सव की एक प्यारी और दिल को छू लेने वाली शुरुआत में आपका स्वागत है।',
           venueName: 'डभोई दशालाड भवन',
           venueAddress:
             'वाघोडिया - आजवा रिंग रोड, जलाराम नगर, माधवपुरा, वडोदरा, गुजरात 390019',
