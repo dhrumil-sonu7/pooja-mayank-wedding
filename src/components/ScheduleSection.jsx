@@ -171,7 +171,7 @@ function isMobileOrIosDevice() {
   return (
     /iP(hone|ad|od)/i.test(ua) ||
     (platform === 'MacIntel' && touch > 1) ||
-    touch > 0 ||
+    /Android/i.test(ua) ||
     window.innerWidth < 768
   );
 }
@@ -223,11 +223,17 @@ function DayVideoSlot({
     }
   }, [mobileMode, preloadUnlocked]);
 
-  // Immediately release AVPlayer / CVPixelBuffer hardware memory on iOS WebKit when unmounting
+  // Immediately release AVPlayer / CVPixelBuffer hardware memory on real unmount ONLY
+  // (guards React.StrictMode double-effect replay so live mounted <video> src is NEVER wiped!).
   useEffect(() => {
     if (!shouldMount) {
-      forceReleaseVideo(videoElRef.current);
+      const prevEl = videoElRef.current;
       videoElRef.current = null;
+      if (prevEl) {
+        queueMicrotask(() => {
+          if (!prevEl.isConnected) forceReleaseVideo(prevEl);
+        });
+      }
       setFrameReady(false);
       setPlaying(false);
       setLoadError(false);
@@ -243,8 +249,12 @@ function DayVideoSlot({
         window.clearTimeout(retryTimerRef.current);
         retryTimerRef.current = 0;
       }
-      forceReleaseVideo(videoElRef.current);
-      videoElRef.current = null;
+      const el = videoElRef.current;
+      if (el) {
+        queueMicrotask(() => {
+          if (!el.isConnected) forceReleaseVideo(el);
+        });
+      }
     };
   }, [shouldMount]);
 

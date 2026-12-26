@@ -70,13 +70,18 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
     }
   };
 
-  // Release ~70MB+ of iOS WebKit GPU video & alpha-mask surfaces SYNCHRONOUSLY when inactive or past Ganesh Ji
+  // Release ~70MB+ of iOS WebKit GPU video & alpha-mask surfaces SYNCHRONOUSLY when detached
+  // (guards React.StrictMode so live connected <video> elements never lose src!).
   useEffect(() => {
     if (!videosAttached) {
-      releaseDeityVideo(shivaVideoElRef.current);
-      releaseDeityVideo(ganeshVideoElRef.current);
+      const prevShiva = shivaVideoElRef.current;
+      const prevGanesh = ganeshVideoElRef.current;
       shivaVideoElRef.current = null;
       ganeshVideoElRef.current = null;
+      queueMicrotask(() => {
+        if (prevShiva && !prevShiva.isConnected) releaseDeityVideo(prevShiva);
+        if (prevGanesh && !prevGanesh.isConnected) releaseDeityVideo(prevGanesh);
+      });
       shivaStartingRef.current = false;
       shivaHasPlayedRef.current = false;
       shivaVideoEndedRef.current = false;
@@ -105,8 +110,21 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
     };
     prep(shivaVideoRef.current);
     prep(ganeshVideoRef.current);
+    if (shivaVideoRef.current?.readyState >= 2) setShivaFrameReady(true);
+    if (ganeshVideoRef.current?.readyState >= 2) setGaneshFrameReady(true);
     if (shivaInRangeRef.current) playShivaOnce();
     if (ganeshInRangeRef.current) playGaneshOnce();
+    // Safety catch: if a browser served a cached clip and skipped firing onLoadedData before listener attach
+    const checkId = window.setInterval(() => {
+      const sv = shivaVideoRef.current;
+      const gv = ganeshVideoRef.current;
+      if (sv && sv.readyState >= 2) setShivaFrameReady(true);
+      if (gv && gv.readyState >= 2) setGaneshFrameReady(true);
+      if ((!sv || sv.readyState >= 2) && (!gv || gv.readyState >= 2)) {
+        window.clearInterval(checkId);
+      }
+    }, 200);
+    return () => window.clearInterval(checkId);
   }, [videosAttached]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
@@ -462,6 +480,7 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
       p.then(() => {
         shivaStartingRef.current = false;
         shivaHasPlayedRef.current = true;
+        setShivaFrameReady(true);
         setShivaVideoState('playing');
         setBlessedShiva(true);
       }).catch((err) => {
@@ -502,6 +521,7 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
       p.then(() => {
         ganeshStartingRef.current = false;
         ganeshHasPlayedRef.current = true;
+        setGaneshFrameReady(true);
         setGaneshVideoState('playing');
       }).catch((err) => {
         ganeshStartingRef.current = false;
