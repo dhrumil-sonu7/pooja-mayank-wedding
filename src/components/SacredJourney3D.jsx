@@ -1,0 +1,1031 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { motion, useScroll, useTransform, useSpring, useMotionValueEvent } from 'motion/react';
+import { Bell, ChevronDown, Flame, Flower2, Sparkles } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
+import { scrollToSection } from '../utils/scrollToSection';
+import { playRevealSparkle, playTempleBell } from '../utils/templeChimes';
+
+/**
+ * Full-Screen Pinned 480vh Multi-Scene 3D Scroll Odyssey:
+ *   0% -> 27%  : Whole Mount Kailash & Lake Mansarovar establishing shot
+ *   22% -> 58% : Real Shiv & Parvati masked video with diya glow, halo waves & once-per-visit replay
+ *   54% -> 86% : Real Lord Ganesha masked video with greeting pill, Abhaya Mudra glow,
+ *                interactive Bell / Pushpa / Diya controls & once-per-visit replay
+ *   82% -> 100%: Portal opening smoothly into this project's Royal Shubh Vivah Invitation
+ *
+ * Styled in this project's royal velvet maroon, antique gold, and ivory parchment palette & fonts.
+ */
+export default function SacredJourney3D({ guest, soundEnabled = true, active = true }) {
+  const { t, lang } = useLanguage();
+  const wrapperRef = useRef(null);
+  const stageRef = useRef(null);
+  const petalCanvasRef = useRef(null);
+  const petalsRef = useRef([]);
+  const lastSceneRef = useRef('kailash');
+  const shivaChimedRef = useRef(false);
+  const shivaHasPlayedRef = useRef(false);
+  const shivaVideoEndedRef = useRef(false);
+  const ganeshShowerRef = useRef(false);
+  const ganeshHasPlayedRef = useRef(false);
+  const ganeshVideoEndedRef = useRef(false);
+
+  const [activeScene, setActiveScene] = useState('kailash');
+  const [diyaLit, setDiyaLit] = useState(false);
+  const [bellRings, setBellRings] = useState([]);
+  const [blessedShiva, setBlessedShiva] = useState(false);
+  const [shivaPhase, setShivaPhase] = useState('approach');
+  const [ganeshPhase, setGaneshPhase] = useState('approach');
+  const [shivaVideoState, setShivaVideoState] = useState('idle');
+  const [ganeshVideoState, setGaneshVideoState] = useState('idle');
+
+  const [hasShivaVideo, setHasShivaVideo] = useState(true);
+  const [hasGaneshVideo, setHasGaneshVideo] = useState(true);
+  const shivaVideoRef = useRef(null);
+  const ganeshVideoRef = useRef(null);
+
+  useEffect(() => {
+    if (shivaVideoRef.current) {
+      shivaVideoRef.current.setAttribute('webkit-playsinline', 'true');
+      shivaVideoRef.current.setAttribute('x-webkit-airplay', 'deny');
+    }
+    if (ganeshVideoRef.current) {
+      ganeshVideoRef.current.setAttribute('webkit-playsinline', 'true');
+      ganeshVideoRef.current.setAttribute('x-webkit-airplay', 'deny');
+    }
+  }, []);
+
+  // Bulletproof 3-state viewport pin controller (prevents mobile URL-bar / overflow-x-clip sticky drift!)
+  useEffect(() => {
+    const syncPin = () => {
+      const wrap = wrapperRef.current;
+      const stage = stageRef.current;
+      if (!wrap || !stage) return;
+
+      if (!active) {
+        stage.style.position = 'absolute';
+        stage.style.top = '0px';
+        stage.style.bottom = 'auto';
+        stage.style.left = '0px';
+        stage.style.right = '0px';
+        stage.style.height = '100svh';
+        return;
+      }
+
+      const rect = wrap.getBoundingClientRect();
+      const vh = window.innerHeight || document.documentElement.clientHeight;
+
+      if (rect.top > 0) {
+        // Before entering the 3D scroll journey
+        stage.style.position = 'absolute';
+        stage.style.top = '0px';
+        stage.style.bottom = 'auto';
+        stage.style.left = '0px';
+        stage.style.right = '0px';
+        stage.style.height = `${vh}px`;
+      } else if (rect.bottom > vh) {
+        // Active scroll animation: LOCKED static to live mobile/desktop viewport (top: 0, bottom: 0)
+        stage.style.position = 'fixed';
+        stage.style.top = '0px';
+        stage.style.bottom = '0px';
+        stage.style.left = '0px';
+        stage.style.right = '0px';
+        stage.style.height = 'auto';
+      } else {
+        // All scroll animations finished: release cleanly at bottom so lower page scrolls into view
+        stage.style.position = 'absolute';
+        stage.style.top = 'auto';
+        stage.style.bottom = '0px';
+        stage.style.left = '0px';
+        stage.style.right = '0px';
+        stage.style.height = `${vh}px`;
+      }
+    };
+
+    syncPin();
+    const vv = window.visualViewport;
+    window.addEventListener('scroll', syncPin, { passive: true });
+    window.addEventListener('resize', syncPin, { passive: true });
+    window.addEventListener('orientationchange', syncPin, { passive: true });
+    vv?.addEventListener('resize', syncPin, { passive: true });
+    vv?.addEventListener('scroll', syncPin, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', syncPin);
+      window.removeEventListener('resize', syncPin);
+      window.removeEventListener('orientationchange', syncPin);
+      vv?.removeEventListener('resize', syncPin);
+      vv?.removeEventListener('scroll', syncPin);
+    };
+  }, [active]);
+
+  const { scrollYProgress } = useScroll({
+    target: wrapperRef,
+    offset: ['start start', 'end end'],
+  });
+  const smooth = useSpring(scrollYProgress, { stiffness: 190, damping: 30, restDelta: 0.0005 });
+
+  // ----- Scene 1: Whole Kailash Parvat -----
+  const kailashOpacity = useTransform(smooth, [0, 0.2, 0.31], [1, 0.92, 0]);
+  const kailashScale = useTransform(smooth, [0, 0.31], [1.0, 1.5]);
+  const kailashY = useTransform(smooth, [0, 0.31], ['0%', '-8%']);
+  const kailashTextOpacity = useTransform(smooth, [0, 0.14, 0.24], [1, 0.95, 0]);
+  const kailashTextY = useTransform(smooth, [0, 0.24], [0, -64]);
+  const mistDriftX = useTransform(smooth, [0, 0.34], ['-4%', '8%']);
+
+  // ----- Scene 2: Real Shiv & Parvati (3D approach -> steady final frame playing ONCE) -----
+  const shivaOpacity = useTransform(smooth, [0.18, 0.28, 0.52, 0.6], [0, 1, 1, 0]);
+  const shivaScale = useTransform(smooth, [0.18, 0.36, 0.52, 0.6], [0.7, 1.03, 1.03, 1.24]);
+  const shivaRotX = useTransform(smooth, [0.18, 0.36, 0.52, 0.6], [14, 0, 0, -6]);
+  const shivaRotY = useTransform(smooth, [0.18, 0.36, 0.52, 0.6], [-10, 0, 0, 4]);
+  const shivaFlareOpacity = useTransform(smooth, [0.32, 0.42, 0.52, 0.58], [0, 1, 0.85, 0]);
+  const shivaFlareScale = useTransform(smooth, [0.32, 0.48], [0.35, 2.2]);
+  const shivaRayRot = useTransform(smooth, [0.2, 0.6], [0, 80]);
+  const shivaTextOpacity = useTransform(smooth, [0.24, 0.33, 0.51, 0.58], [0, 1, 1, 0]);
+  const shivaTextY = useTransform(smooth, [0.24, 0.35, 0.58], [40, 0, -34]);
+
+  // ----- Scene 3: Real Lord Ganesha (3D approach -> steady final frame playing ONCE per visit) -----
+  const ganeshOpacity = useTransform(smooth, [0.52, 0.62, 0.83, 0.91], [0, 1, 1, 0]);
+  const ganeshScale = useTransform(smooth, [0.52, 0.67, 0.83, 0.91], [0.68, 1.03, 1.03, 1.24]);
+  const ganeshRotY = useTransform(smooth, [0.52, 0.67, 0.83, 0.91], [-14, 0, 0, -6]);
+  const ganeshGreetRock = useTransform(
+    smooth,
+    [0.58, 0.65, 0.7, 0.75, 0.8, 0.86],
+    [0, -3.2, 3.2, -2.5, 2.0, 0],
+  );
+  const ganeshPalmFlareOpacity = useTransform(smooth, [0.61, 0.69, 0.8, 0.88], [0, 1, 0.95, 0]);
+  const ganeshPalmFlareScale = useTransform(smooth, [0.61, 0.72, 0.82], [0.4, 1.55, 1.9]);
+  const ganeshHaloRot = useTransform(smooth, [0.52, 0.92], [0, 115]);
+  const ganeshTextOpacity = useTransform(smooth, [0.58, 0.67, 0.82, 0.89], [0, 1, 1, 0]);
+  const ganeshTextY = useTransform(smooth, [0.58, 0.67], [30, 0]);
+
+  // ----- Scene 4: Portal into Royal Wedding Invitation -----
+  const portalOpacity = useTransform(smooth, [0.83, 0.91, 1], [0, 1, 1]);
+  const portalScale = useTransform(smooth, [0.83, 0.96, 1], [0.84, 1.0, 1.02]);
+
+  // Keep dark seamless backing directly behind alpha-masked videos and transition gracefully
+  const bgTransition = useTransform(
+    smooth,
+    [0, 0.25, 0.55, 0.84, 0.97],
+    ['#120206', '#0e0205', '#0a0204', '#1d0309', '#32060f'],
+  );
+
+  const spawnPetals = (amount = 42, mode = 'marigold') => {
+    const c = petalCanvasRef.current;
+    const w = c ? c.width : window.innerWidth;
+    const colors =
+      mode === 'gold'
+        ? ['#f4d88a', '#e8c97a', '#fff3c4', '#c89b3c', '#ffffff']
+        : ['#f5a623', '#ff701a', '#9a1b32', '#fff0cf', '#f4d88a'];
+    for (let i = 0; i < amount; i++) {
+      petalsRef.current.push({
+        x: Math.random() * w,
+        y: -20 - Math.random() * 140,
+        vx: (Math.random() - 0.5) * 1.1,
+        vy: 1.7 + Math.random() * 2.5,
+        size: 5 + Math.random() * 8,
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 0.09,
+        sway: Math.random() * Math.PI * 2,
+        alpha: 0.92,
+        color: colors[Math.floor(Math.random() * colors.length)],
+      });
+    }
+  };
+
+  useEffect(() => {
+    const canvas = petalCanvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    let raf = 0;
+    let clearedWhenEmpty = false;
+    const tick = () => {
+      raf = requestAnimationFrame(tick);
+      if (petalsRef.current.length === 0) {
+        if (!clearedWhenEmpty) {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          clearedWhenEmpty = true;
+        }
+        return;
+      }
+      clearedWhenEmpty = false;
+      const nextW = canvas.clientWidth || window.innerWidth;
+      const nextH = canvas.clientHeight || window.innerHeight;
+      if (canvas.width !== nextW || canvas.height !== nextH) {
+        canvas.width = nextW;
+        canvas.height = nextH;
+      }
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const alive = [];
+      for (const p of petalsRef.current) {
+        p.sway += 0.04;
+        p.x += p.vx + Math.sin(p.sway) * 0.9;
+        p.y += p.vy;
+        p.rot += p.vrot;
+        if (p.y > canvas.height * 0.85) p.alpha -= 0.02;
+        if (p.alpha > 0 && p.y < canvas.height + 30) {
+          ctx.save();
+          ctx.globalAlpha = p.alpha;
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, p.size * 0.55, p.size, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+          alive.push(p);
+        }
+      }
+      petalsRef.current = alive;
+    };
+    tick();
+    return () => cancelAnimationFrame(raf);
+  }, []);
+
+  const triggerBell = () => {
+    if (soundEnabled) playTempleBell();
+    const id = Date.now();
+    setBellRings((prev) => [...prev.slice(-2), id]);
+    window.setTimeout(() => {
+      setBellRings((prev) => prev.filter((item) => item !== id));
+    }, 2000);
+  };
+
+  // Trigger Shiv-Parvati blessing video EXACTLY ONCE when scroll lands on the final frame
+  const playShivaOnce = () => {
+    const sv = shivaVideoRef.current;
+    if (!sv || !hasShivaVideo || shivaHasPlayedRef.current || shivaVideoEndedRef.current) return;
+    shivaHasPlayedRef.current = true;
+    sv.muted = true;
+    sv.playsInline = true;
+    sv.loop = false;
+    if (sv.currentTime > 0.15) sv.currentTime = 0;
+    const p = sv.play();
+    if (p && typeof p.then === 'function') {
+      p.then(() => {
+        setShivaVideoState('playing');
+        setBlessedShiva(true);
+        spawnPetals(38, 'gold');
+        if (soundEnabled) playRevealSparkle();
+      }).catch(() => {
+        shivaHasPlayedRef.current = false;
+        setShivaVideoState('tap-needed');
+      });
+    } else {
+      setShivaVideoState('playing');
+      setBlessedShiva(true);
+    }
+  };
+
+  // Trigger Ganesh Ji greeting/blessing video EXACTLY ONCE per visit on his final settled frame
+  const playGaneshOnce = () => {
+    const gv = ganeshVideoRef.current;
+    if (!gv || !hasGaneshVideo || ganeshHasPlayedRef.current || ganeshVideoEndedRef.current) return;
+    ganeshHasPlayedRef.current = true;
+    gv.muted = true;
+    gv.playsInline = true;
+    gv.loop = false;
+    if (gv.currentTime > 0.15) gv.currentTime = 0;
+    const p = gv.play();
+    if (p && typeof p.then === 'function') {
+      p.then(() => {
+        setGaneshVideoState('playing');
+        spawnPetals(42, 'marigold');
+        if (soundEnabled) playTempleBell();
+      }).catch(() => {
+        ganeshHasPlayedRef.current = false;
+        setGaneshVideoState('tap-needed');
+      });
+    } else {
+      setGaneshVideoState('playing');
+    }
+  };
+
+  useMotionValueEvent(smooth, 'change', (v) => {
+    const next =
+      v < 0.24 ? 'kailash' : v < 0.56 ? 'shiva' : v < 0.85 ? 'ganesh' : 'itinerary';
+
+    if (next !== lastSceneRef.current) {
+      lastSceneRef.current = next;
+      setActiveScene(next);
+    }
+
+    // Reset Shiv-Parvati ONLY once completely faded out (opacity === 0 at v < 0.17 or v > 0.61)
+    if (v < 0.17 || v > 0.61) {
+      if (shivaHasPlayedRef.current || shivaVideoEndedRef.current || shivaChimedRef.current) {
+        shivaHasPlayedRef.current = false;
+        shivaVideoEndedRef.current = false;
+        shivaChimedRef.current = false;
+        setShivaVideoState('idle');
+        setBlessedShiva(false);
+        const sv = shivaVideoRef.current;
+        if (sv && hasShivaVideo) {
+          sv.pause();
+          if (sv.currentTime > 0.05) sv.currentTime = 0;
+        }
+      }
+    }
+
+    // Reset Ganesh Ji ONLY once completely faded out (opacity === 0 at v < 0.51 or v > 0.92)
+    if (v < 0.51 || v > 0.92) {
+      if (ganeshHasPlayedRef.current || ganeshVideoEndedRef.current || ganeshShowerRef.current) {
+        ganeshHasPlayedRef.current = false;
+        ganeshVideoEndedRef.current = false;
+        ganeshShowerRef.current = false;
+        setGaneshVideoState('idle');
+        const gv = ganeshVideoRef.current;
+        if (gv && hasGaneshVideo) {
+          gv.pause();
+          if (gv.currentTime > 0.05) gv.currentTime = 0;
+        }
+      }
+    }
+
+    // Play shiv-parvati-blessing.mp4 ONLY when settled on final frame (v >= 0.36), ONCE per visit
+    if (v >= 0.36 && v <= 0.56) {
+      playShivaOnce();
+      if (!shivaChimedRef.current) {
+        shivaChimedRef.current = true;
+        if (!hasShivaVideo) {
+          setBlessedShiva(true);
+          spawnPetals(42, 'gold');
+          if (soundEnabled) playRevealSparkle();
+        }
+      }
+    }
+
+    // Play ganesh-greeting.mp4 ONLY when settled on final frame (v >= 0.67), ONCE per visit
+    if (v >= 0.67 && v <= 0.84) {
+      playGaneshOnce();
+      if (!ganeshShowerRef.current) {
+        ganeshShowerRef.current = true;
+        if (!hasGaneshVideo) {
+          spawnPetals(48, 'marigold');
+          if (soundEnabled) playTempleBell();
+        }
+      }
+    }
+
+    setShivaPhase(v >= 0.36 ? 'blessed' : 'approach');
+    setGaneshPhase(v >= 0.67 ? 'greeting' : 'approach');
+  });
+
+  const jumpToProgress = (frac) => {
+    const wrap = wrapperRef.current;
+    if (!wrap) return;
+    const top = wrap.offsetTop + (wrap.offsetHeight - window.innerHeight) * frac;
+    window.scrollTo({ top, behavior: 'smooth' });
+  };
+
+  const guestGreeting = guest ? t.welcome.greetingFor(guest) : t.hero.warmestWelcomeGeneral;
+
+  const labels =
+    lang === 'gu'
+      ? {
+          kailashMantra: 'ૐ નમઃ શિવાય',
+          kailashTitle: 'કૈલાશ પર્વત',
+          kailashSub: 'શિવ–પાર્વતીના આશીર્વાદ લેવા નીચે સ્ક્રોલ કરો',
+          shivaBadge: 'અધ્યાય ૧ · શિવ–પાર્વતીના આશીર્વાદ',
+          shivaTitle: 'હર હર મહાદેવ',
+          shivaSub: 'ભગવાન શિવ અને માતા પાર્વતી આપ સૌને અખંડ સૌભાગ્ય અને સુખના આશીર્વાદ આપે છે',
+          shivaBlessed: '✨ દિવ્ય આશીર્વાદ પ્રાપ્ત',
+          shivaPlaying: '✨ દિવ્ય આશીર્વાદ પ્રાપ્ત થઈ રહ્યા છે…',
+          shivaTap: 'શિવ–પાર્વતીના આશીર્વાદ માટે નીચે ટૅપ કરો',
+          shivaScroll: '↓ આશીર્વાદ લેવા સ્ક્રોલ કરો',
+          shivaBtn: 'શિવ–પાર્વતીના આશીર્વાદ મેળવો',
+          ganeshMantra: 'વક્રતુંડ મહાકાય સૂર્યકોટિ સમપ્રભ',
+          ganeshHi: '🙏 નમસ્તે! ગણપતિ બાપ્પા આપનું સ્વાગત કરે છે',
+          ganeshTitle: 'શ્રી ગણેશ જી',
+          ganeshSub: 'વિઘ્નહર્તાના ચરણોમાં વંદન કરીએ અને શુભ લગ્નોત્સવની શરૂઆત કરીએ',
+          ganeshEnded: '🙏 ગણપતિ બાપ્પા આપ સૌને આશીર્વાદ આપે છે!',
+          ganeshPlaying: '✨ ગણપતિ બાપ્પાના આશીર્વાદ પ્રાપ્ત થઈ રહ્યા છે…',
+          ganeshTap: 'ગણપતિ બાપ્પાના આશીર્વાદ માટે નીચે ટૅપ કરો',
+          ganeshScroll: '↓ દર્શન માટે નીચે સ્ક્રોલ કરો',
+          ringBell: 'ઘંટ વગાડો',
+          offerPushpa: 'પુષ્પ અર્પણ',
+          lightDiya: 'દીપ પ્રગટાવો',
+          diyaLit: 'દીપ પ્રજ્વલિત',
+          portalTag: 'કંકુપત્રીનો પ્રારંભ',
+          portalTitle: 'લગ્ન કાર્યક્રમ અને વિગતો',
+          portalBtn: 'નિમંત્રણમાં પ્રવેશ કરો',
+          nav: ['કૈલાશ', 'શિવ–પાર્વતી', 'ગણેશ જી', 'નિમંત્રણ'],
+        }
+      : lang === 'hi'
+        ? {
+            kailashMantra: 'ॐ नमः शिवाय',
+            kailashTitle: 'कैलाश पर्वत',
+            kailashSub: 'शिव–पार्वती के आशीर्वाद लेने हेतु नीचे स्क्रॉल करें',
+            shivaBadge: 'अध्याय १ · शिव–पार्वती का आशीर्वाद',
+            shivaTitle: 'हर हर महादेव',
+            shivaSub: 'भगवान शिव एवं माता पार्वती आप सभी को अखंड सौभाग्य और सुख का आशीर्वाद देते हैं',
+            shivaBlessed: '✨ दिव्य आशीर्वाद प्राप्त',
+            shivaPlaying: '✨ दिव्य आशीर्वाद प्राप्त हो रहे हैं…',
+            shivaTap: 'शिव–पार्वती के आशीर्वाद हेतु नीचे टैप करें',
+            shivaScroll: '↓ आशीर्वाद हेतु स्क्रॉल करें',
+            shivaBtn: 'शिव–पार्वती का आशीर्वाद प्राप्त करें',
+            ganeshMantra: 'वक्रतुण्ड महाकाय सूर्यकोटि समप्रभ',
+            ganeshHi: '🙏 नमस्ते! गणपति बप्पा आपका स्वागत करते हैं',
+            ganeshTitle: 'श्री गणेश जी',
+            ganeshSub: 'विघ्नहर्ता के चरणों में नमन कर शुभ विवाहोत्सव में प्रवेश करें',
+            ganeshEnded: '🙏 गणपति बप्पा आपको व आपके परिवार को आशीर्वाद देते हैं!',
+            ganeshPlaying: '✨ गणपति बप्पा के आशीर्वाद प्राप्त हो रहे हैं…',
+            ganeshTap: 'गणपति बप्पा के आशीर्वाद हेतु नीचे टैप करें',
+            ganeshScroll: '↓ दर्शन हेतु नीचे स्क्रॉल करें',
+            ringBell: 'घंटी बजाएँ',
+            offerPushpa: 'पुष्प अर्पित करें',
+            lightDiya: 'दीपक जलाएँ',
+            diyaLit: 'दीपक प्रज्वलित',
+            portalTag: 'विवाह उत्सव प्रारंभ',
+            portalTitle: 'विवाह कार्यक्रम एवं विवरण',
+            portalBtn: 'निमंत्रण में प्रवेश करें',
+            nav: ['कैलाश', 'शिव–पार्वती', 'गणेश जी', 'निमंत्रण'],
+          }
+        : {
+            kailashMantra: 'Om Namah Shivay',
+            kailashTitle: 'Kailash Parvat',
+            kailashSub: 'Scroll downward to seek Shiv–Parvati’s blessings',
+            shivaBadge: 'Act I · Divine Blessings of Shiva & Parvati',
+            shivaTitle: 'Har Har Mahadev',
+            shivaSub:
+              'Lord Shiva & Maa Parvati radiate eternal grace and blessings upon you & the couple',
+            shivaBlessed: '✨ Divine Blessings Bestowed',
+            shivaPlaying: '✨ Receiving divine blessings…',
+            shivaTap: 'Tap below to receive Shiv–Parvati blessings',
+            shivaScroll: '↓ Scroll to receive blessings',
+            shivaBtn: 'Receive Shiv–Parvati Blessings',
+            ganeshMantra: 'Vakratunda Mahakaya Suryakoti Samaprabha',
+            ganeshHi: '🙏 Hi! Ganpati Bappa Welcomes You',
+            ganeshTitle: 'Shri Ganesh Ji',
+            ganeshSub:
+              'Vighnaharta raises his hand in blessing and greets you warmly before we enter the celebrations',
+            ganeshEnded: '🙏 Ganpati Bappa blesses you & your family!',
+            ganeshPlaying: '✨ Receiving Ganpati Bappa’s blessings…',
+            ganeshTap: 'Tap below to receive Ganpati Bappa’s blessings',
+            ganeshScroll: '↓ Scroll closer to receive darshan',
+            ringBell: 'Ring Bell',
+            offerPushpa: 'Offer Pushpa',
+            lightDiya: 'Light Diya',
+            diyaLit: 'Diya Lit',
+            portalTag: 'Entering the Celebration',
+            portalTitle: 'The Shubh Vivah Invitation',
+            portalBtn: 'Enter Invitation',
+            nav: ['Kailash', 'Shiv–Parvati', 'Ganesh Ji', 'Invite'],
+          };
+
+  return (
+    <section
+      id="sacred-journey"
+      ref={wrapperRef}
+      className="relative z-10 h-[480vh] w-full bg-[#120206]"
+    >
+      <motion.div
+        ref={stageRef}
+        style={{ backgroundColor: bgTransition, touchAction: 'pan-y' }}
+        className="absolute inset-x-0 top-0 z-20 h-[100svh] w-full overflow-hidden [perspective:1600px]"
+      >
+        {/* Persistent Fluttering Petal & Gold Shower inside sticky stage */}
+        <canvas
+          ref={petalCanvasRef}
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-30 h-full w-full"
+        />
+
+        {/* Expanding Bell Shockwave Rings */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center overflow-hidden"
+        >
+          {bellRings.map((id) => (
+            <span
+              key={id}
+              className="animate-blessing-ripple absolute h-64 w-64 rounded-full border-2 border-[#f4d88a]/85"
+            />
+          ))}
+        </div>
+
+        {/* ==================== SCENE 1: ENTIRE KAILASH PARVAT ==================== */}
+        <motion.div
+          style={{
+            opacity: kailashOpacity,
+            scale: kailashScale,
+            y: kailashY,
+            willChange: 'transform, opacity',
+          }}
+          className="absolute inset-0 z-0"
+        >
+          <img
+            src="/assets/art/kailash-parvat-panorama.jpg"
+            alt="Mount Kailash and Lake Mansarovar"
+            className="h-full w-full object-cover object-center"
+          />
+          {/* Subtle royal maroon-gold twilight vignette harmonizing with site palette */}
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(50,6,15,0.12)_22%,rgba(28,4,10,0.72)_100%)]" />
+          <div className="absolute inset-x-0 bottom-0 h-56 bg-gradient-to-t from-[#120206] via-[#26040b]/55 to-transparent" />
+        </motion.div>
+
+        <motion.div
+          aria-hidden="true"
+          style={{ x: mistDriftX, opacity: kailashOpacity }}
+          className="pointer-events-none absolute inset-x-[-10%] bottom-0 z-[1] h-64 bg-[radial-gradient(ellipse_at_50%_100%,rgba(244,216,138,0.24),transparent_70%)] blur-2xl"
+        />
+
+        <motion.div
+          style={{ opacity: kailashTextOpacity, y: kailashTextY }}
+          className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center px-6 text-center"
+        >
+          <p className="font-sanskrit text-xs sm:text-sm tracking-[0.3em] text-[#f4d88a] drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)]">
+            {labels.kailashMantra}
+          </p>
+          <h1
+            className={`gold-foil-text-light mt-2 drop-shadow-[0_12px_36px_rgba(0,0,0,0.8)] ${
+              lang === 'en'
+                ? 'font-display text-4xl sm:text-6xl lg:text-7xl tracking-[0.06em] px-4 py-1'
+                : 'font-display text-4xl sm:text-6xl lg:text-7xl font-bold'
+            }`}
+          >
+            {labels.kailashTitle}
+          </h1>
+          <p className="font-serif-royal mt-2 max-w-lg text-lg italic text-[#faf2e2]/95 drop-shadow-[0_2px_16px_rgba(0,0,0,0.9)] sm:text-2xl">
+            {guestGreeting}
+          </p>
+          <p className="mt-5 inline-flex items-center gap-2 rounded-full border border-[#e8c97a]/55 bg-[#26040b]/75 px-4 py-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#f4d88a] backdrop-blur-md">
+            <ChevronDown className="h-3.5 w-3.5 animate-bounce" />
+            {labels.kailashSub}
+          </p>
+        </motion.div>
+
+        {/* ==================== SCENE 2: REAL PAINTED SHIV & PARVATI ==================== */}
+        <motion.div
+          style={{
+            opacity: shivaOpacity,
+            scale: shivaScale,
+            rotateX: shivaRotX,
+            rotateY: shivaRotY,
+            transformStyle: 'preserve-3d',
+            WebkitTransformStyle: 'preserve-3d',
+            backfaceVisibility: 'hidden',
+            WebkitBackfaceVisibility: 'hidden',
+            willChange: 'transform, opacity',
+          }}
+          className="pointer-events-none absolute inset-0 z-[5] flex items-center justify-center px-4 pb-16 pt-16 sm:px-6 sm:py-0 [@media(orientation:landscape)_and_(max-height:540px)]:pb-12 [@media(orientation:landscape)_and_(max-height:540px)]:pt-14"
+        >
+          {/* Rotating Golden-Maroon Celestial Ray Halo behind Shiv-Parvati */}
+          <motion.div
+            aria-hidden="true"
+            style={{ rotate: shivaRayRot, willChange: 'transform', transform: 'translateZ(0)' }}
+            className="absolute h-[380px] w-[380px] rounded-full bg-[conic-gradient(from_0deg,rgba(200,155,60,0.26),transparent_25deg,rgba(244,216,138,0.26)_50deg,transparent_78deg,rgba(122,22,42,0.28)_120deg,transparent_150deg,rgba(244,216,138,0.24)_200deg,transparent_240deg,rgba(200,155,60,0.24)_300deg,transparent_340deg)] blur-2xl sm:h-[620px] sm:w-[620px] lg:h-[760px] lg:w-[760px]"
+          />
+
+          <div className="relative flex max-w-6xl flex-col items-center justify-center gap-3 sm:gap-6 lg:flex-row lg:gap-12 [@media(orientation:landscape)_and_(max-height:540px)]:flex-row [@media(orientation:landscape)_and_(max-height:540px)]:gap-6">
+            <motion.div
+              animate={{ y: [0, -5, 0] }}
+              transition={{ repeat: Infinity, duration: 6.8, ease: 'easeInOut' }}
+              style={{ willChange: 'transform', transform: 'translateZ(0)' }}
+              className="relative w-[196px] min-[390px]:w-[225px] sm:w-[340px] lg:w-[465px] [@media(orientation:landscape)_and_(max-height:540px)]:w-[182px]"
+            >
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -inset-6 -z-10 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(244,216,138,0.24)_0%,rgba(122,22,42,0.18)_48%,transparent_76%)]"
+              />
+              {hasShivaVideo ? (
+                <div className="relative aspect-[2160/2648] w-full">
+                  <video
+                    ref={shivaVideoRef}
+                    src="/videos/shiv-parvati-blessing.mp4"
+                    muted
+                    playsInline
+                    preload="auto"
+                    poster="/assets/art/shiv-parvati-blessing-poster.jpg"
+                    onEnded={() => {
+                      shivaVideoEndedRef.current = true;
+                      setShivaVideoState('ended');
+                      setBlessedShiva(true);
+                      spawnPetals(46, 'gold');
+                    }}
+                    onError={() => setHasShivaVideo(false)}
+                    className="h-full w-full object-cover object-center"
+                    style={{
+                      maskImage: "url('/assets/art/shiv-parvati-video-mask.png')",
+                      WebkitMaskImage: "url('/assets/art/shiv-parvati-video-mask.png')",
+                      maskSize: '100% 100%',
+                      WebkitMaskSize: '100% 100%',
+                      maskRepeat: 'no-repeat',
+                      WebkitMaskRepeat: 'no-repeat',
+                      maskMode: 'alpha',
+                    }}
+                  />
+                </div>
+              ) : (
+                <img
+                  src="/assets/art/shiv-parvati-cutout.png"
+                  alt="Lord Shiva and Goddess Parvati seated serenely on Mount Kailash"
+                  className="mx-auto h-auto w-full object-contain drop-shadow-[0_0_50px_rgba(244,216,138,0.24)]"
+                />
+              )}
+
+              {/* Flickering Living Diya Warmth anchored precisely to the painted flame */}
+              <motion.div
+                aria-hidden="true"
+                animate={{ scale: [0.92, 1.16, 0.96, 1.1, 0.92], opacity: [0.35, 0.72, 0.45, 0.68, 0.35] }}
+                transition={{ repeat: Infinity, duration: 3.4, ease: 'easeInOut' }}
+                className={`pointer-events-none absolute ${
+                  hasShivaVideo ? 'left-[29.2%] top-[83%]' : 'left-[34%] top-[76%]'
+                } h-16 w-16 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(255,220,120,0.75)_0%,rgba(242,148,52,0.28)_42%,transparent_72%)] blur-md`}
+              />
+
+              {/* Subtle static flare ONLY on image fallback */}
+              {!hasShivaVideo && (
+                <motion.div
+                  aria-hidden="true"
+                  style={{ opacity: shivaFlareOpacity, scale: shivaFlareScale }}
+                  className="pointer-events-none absolute left-[50%] top-[56%] h-28 w-28 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(255,248,220,0.92)_0%,rgba(244,216,138,0.45)_30%,rgba(200,155,60,0.24)_56%,transparent_76%)] blur-md"
+                />
+              )}
+
+              {(shivaVideoState === 'ended' || (!hasShivaVideo && blessedShiva)) && (
+                <>
+                  <span
+                    className={`animate-blessing-ripple pointer-events-none absolute ${
+                      hasShivaVideo ? 'left-[42%] top-[47%]' : 'left-[50%] top-[56%]'
+                    } h-44 w-44 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#f4d88a]/75`}
+                  />
+                  <span
+                    className={`animate-blessing-ripple pointer-events-none absolute ${
+                      hasShivaVideo ? 'left-[42%] top-[47%]' : 'left-[50%] top-[56%]'
+                    } h-60 w-60 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#e8c97a]/55`}
+                    style={{ animationDelay: '0.45s' }}
+                  />
+                </>
+              )}
+            </motion.div>
+
+            <motion.div
+              style={{ opacity: shivaTextOpacity, y: shivaTextY }}
+              className="pointer-events-auto max-w-md text-center lg:text-left [@media(orientation:landscape)_and_(max-height:540px)]:max-w-sm [@media(orientation:landscape)_and_(max-height:540px)]:text-left"
+            >
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#e8c97a]/55 bg-[#2e060e]/80 px-3.5 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#f4d88a] backdrop-blur-md">
+                <Sparkles className="h-3 w-3" />
+                {labels.shivaBadge}
+              </span>
+              <h2
+                className={`gold-foil-text-light mt-2 ${
+                  lang === 'en'
+                    ? 'font-display text-2xl sm:text-5xl tracking-[0.04em] py-1'
+                    : 'font-display text-3xl sm:text-5xl font-bold'
+                }`}
+              >
+                {labels.shivaTitle}
+              </h2>
+              <p className="font-serif-royal mt-1.5 text-base italic leading-snug text-[#faf2e2]/92 sm:mt-3 sm:text-xl sm:leading-relaxed">
+                {labels.shivaSub}
+              </p>
+
+              <p className="mt-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#f4d88a] sm:mt-3 sm:text-[11px]">
+                {shivaVideoState === 'ended'
+                  ? labels.shivaBlessed
+                  : shivaVideoState === 'playing'
+                    ? labels.shivaPlaying
+                    : shivaVideoState === 'tap-needed'
+                      ? labels.shivaTap
+                      : shivaPhase === 'blessed'
+                        ? labels.shivaBlessed
+                        : labels.shivaScroll}
+              </p>
+
+              <div className="mt-3 flex flex-wrap items-center justify-center gap-2.5 sm:mt-5 lg:justify-start [@media(orientation:landscape)_and_(max-height:540px)]:justify-start">
+                <button
+                  type="button"
+                  onClick={() => {
+                    playShivaOnce();
+                    setBlessedShiva(true);
+                    triggerBell();
+                    spawnPetals(46, 'gold');
+                  }}
+                  className="cursor-pointer inline-flex items-center gap-2 rounded-full border border-[#e8c97a]/70 bg-gradient-to-r from-[#5c1020] via-[#7a162a] to-[#5c1020] px-5 py-2.5 text-[10.5px] font-semibold uppercase tracking-[0.18em] text-[#faf2e2] shadow-[0_10px_30px_rgba(200,155,60,0.3)] transition hover:scale-105 hover:brightness-110"
+                >
+                  <Sparkles className="h-3.5 w-3.5 text-[#f4d88a]" />
+                  {blessedShiva && shivaVideoState !== 'tap-needed'
+                    ? labels.shivaBlessed
+                    : labels.shivaBtn}
+                </button>
+              </div>
+            </motion.div>
+          </div>
+        </motion.div>
+
+        {/* ==================== SCENE 3: REAL PAINTED LORD GANESHA ==================== */}
+        <motion.div
+          style={{
+            opacity: ganeshOpacity,
+            scale: ganeshScale,
+            rotateY: ganeshRotY,
+            transformStyle: 'preserve-3d',
+            WebkitTransformStyle: 'preserve-3d',
+            backfaceVisibility: 'hidden',
+            WebkitBackfaceVisibility: 'hidden',
+            willChange: 'transform, opacity',
+          }}
+          className="pointer-events-none absolute inset-0 z-[6] flex items-center justify-center px-4 pb-16 pt-16 sm:px-6 sm:py-0 [@media(orientation:landscape)_and_(max-height:540px)]:pb-12 [@media(orientation:landscape)_and_(max-height:540px)]:pt-14"
+        >
+          {/* Warm Rotating Marigold-Gold-Crimson Sunbeam Halo behind Ganesh Ji */}
+          <motion.div
+            aria-hidden="true"
+            style={{ rotate: ganeshHaloRot, willChange: 'transform', transform: 'translateZ(0)' }}
+            className="absolute h-[380px] w-[380px] rounded-full bg-[conic-gradient(from_0deg,rgba(242,184,72,0.28),transparent_24deg,rgba(154,27,50,0.24)_52deg,transparent_80deg,rgba(242,184,72,0.24)_130deg,transparent_165deg,rgba(224,96,52,0.2)_220deg,transparent_255deg,rgba(242,184,72,0.28)_310deg)] blur-2xl sm:h-[620px] sm:w-[620px] lg:h-[780px] lg:w-[780px]"
+          />
+
+          <div className="relative flex max-w-6xl flex-col items-center justify-center gap-3 sm:gap-6 lg:flex-row-reverse lg:gap-12 [@media(orientation:landscape)_and_(max-height:540px)]:flex-row-reverse [@media(orientation:landscape)_and_(max-height:540px)]:gap-6">
+            <motion.div
+              style={
+                hasGaneshVideo
+                  ? { willChange: 'transform', transform: 'translateZ(0)' }
+                  : { rotateZ: ganeshGreetRock, transformOrigin: '50% 72%' }
+              }
+              animate={{ y: [0, -5, 0] }}
+              transition={{ repeat: Infinity, duration: 5.8, ease: 'easeInOut' }}
+              className="relative w-[154px] min-[390px]:w-[178px] sm:w-[270px] lg:w-[340px] [@media(orientation:landscape)_and_(max-height:540px)]:w-[138px]"
+            >
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -inset-6 -z-10 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(248,194,76,0.24)_0%,rgba(154,27,50,0.18)_50%,transparent_76%)]"
+              />
+
+              {/* Floating "Hi!" Greeting Pill */}
+              <motion.div
+                style={{ opacity: ganeshTextOpacity, y: ganeshTextY }}
+                className="absolute -top-3 left-1/2 z-30 -translate-x-1/2 whitespace-nowrap rounded-full border border-[#e8c97a]/75 bg-[#2e060e]/92 px-3 py-1 text-[9.5px] font-semibold tracking-[0.08em] text-[#f4d88a] shadow-[0_12px_32px_rgba(200,155,60,0.42)] backdrop-blur-md sm:-top-4 sm:px-4 sm:py-1.5 sm:text-[10.5px]"
+              >
+                {labels.ganeshHi}
+              </motion.div>
+
+              {hasGaneshVideo ? (
+                <div className="relative aspect-[1080/1920] w-full">
+                  <video
+                    ref={ganeshVideoRef}
+                    src="/videos/ganesh-greeting.mp4"
+                    muted
+                    playsInline
+                    preload="auto"
+                    poster="/assets/art/ganesh-greeting-poster.jpg"
+                    onEnded={() => {
+                      ganeshVideoEndedRef.current = true;
+                      setGaneshVideoState('ended');
+                      spawnPetals(46, 'marigold');
+                    }}
+                    onError={() => setHasGaneshVideo(false)}
+                    className="h-full w-full object-cover object-center"
+                    style={{
+                      maskImage: "url('/assets/art/ganesh-video-mask.png')",
+                      WebkitMaskImage: "url('/assets/art/ganesh-video-mask.png')",
+                      maskSize: '100% 100%',
+                      WebkitMaskSize: '100% 100%',
+                      maskRepeat: 'no-repeat',
+                      WebkitMaskRepeat: 'no-repeat',
+                      maskMode: 'alpha',
+                    }}
+                  />
+                </div>
+              ) : (
+                <img
+                  src="/assets/art/ganesh-cutout.png"
+                  alt="Lord Ganesha raising his hand in Abhaya Mudra blessing"
+                  className="mx-auto h-auto w-full object-contain drop-shadow-[0_0_54px_rgba(242,174,64,0.3)]"
+                />
+              )}
+
+              {/* Static palm flare/rings ONLY when falling back without video */}
+              {!hasGaneshVideo && (
+                <>
+                  <motion.div
+                    aria-hidden="true"
+                    style={{
+                      opacity: ganeshPalmFlareOpacity,
+                      scale: ganeshPalmFlareScale,
+                    }}
+                    className="pointer-events-none absolute left-[33.5%] top-[47.5%] h-24 w-24 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(255,248,214,0.92)_0%,rgba(248,194,76,0.48)_34%,rgba(224,96,52,0.18)_60%,transparent_76%)] blur-md"
+                  />
+                  <motion.span
+                    aria-hidden="true"
+                    animate={{ scale: [0.4, 2.2], opacity: [0.85, 0] }}
+                    transition={{ repeat: Infinity, duration: 2.2, ease: 'easeOut' }}
+                    className="pointer-events-none absolute left-[33.5%] top-[47.5%] h-20 w-20 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#ffe299]/85"
+                  />
+                  <motion.span
+                    aria-hidden="true"
+                    animate={{ scale: [0.4, 2.5], opacity: [0.75, 0] }}
+                    transition={{ repeat: Infinity, duration: 2.2, delay: 0.7, ease: 'easeOut' }}
+                    className="pointer-events-none absolute left-[33.5%] top-[47.5%] h-20 w-20 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#f2a644]/75"
+                  />
+                </>
+              )}
+
+              {/* Expanding golden blessing rings radiating subtly when the video completes */}
+              {hasGaneshVideo && ganeshVideoState === 'ended' && (
+                <>
+                  <span className="animate-blessing-ripple pointer-events-none absolute left-[28%] top-[46%] h-40 w-40 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#f4d88a]/75" />
+                  <span
+                    className="animate-blessing-ripple pointer-events-none absolute left-[28%] top-[46%] h-56 w-56 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#c89b3c]/55"
+                    style={{ animationDelay: '0.45s' }}
+                  />
+                </>
+              )}
+
+              {/* Extra Warm Diya Radiance glow across the bottom lamps when lit */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 bottom-[3%] h-24 transition-opacity duration-1000"
+                style={{
+                  opacity: diyaLit ? 0.92 : 0.35,
+                  background:
+                    'radial-gradient(ellipse 68% 72% at 50% 60%, rgba(255,198,84,0.42), transparent 75%)',
+                  mixBlendMode: 'screen',
+                }}
+              />
+            </motion.div>
+
+            <motion.div
+              style={{ opacity: ganeshTextOpacity, y: ganeshTextY }}
+              className="pointer-events-auto max-w-md text-center lg:text-left [@media(orientation:landscape)_and_(max-height:540px)]:max-w-sm [@media(orientation:landscape)_and_(max-height:540px)]:text-left"
+            >
+              <p className="font-sanskrit text-xs sm:text-sm text-[#f4d88a]">
+                {labels.ganeshMantra}
+              </p>
+              <h2
+                className={`gold-foil-text-light mt-1.5 sm:mt-2 ${
+                  lang === 'en'
+                    ? 'font-display text-2xl sm:text-5xl tracking-[0.04em] py-1'
+                    : 'font-display text-3xl sm:text-5xl font-bold'
+                }`}
+              >
+                {labels.ganeshTitle}
+              </h2>
+              <p className="font-serif-royal mt-1.5 text-base italic leading-snug text-[#faf2e2]/90 sm:mt-3 sm:text-xl sm:leading-relaxed">
+                {labels.ganeshSub}
+              </p>
+
+              <p className="mt-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#f4d88a] sm:mt-3 sm:text-[11px]">
+                {ganeshVideoState === 'ended'
+                  ? labels.ganeshEnded
+                  : ganeshVideoState === 'playing'
+                    ? labels.ganeshPlaying
+                    : ganeshVideoState === 'tap-needed'
+                      ? labels.ganeshTap
+                      : ganeshPhase === 'greeting'
+                        ? labels.ganeshEnded
+                        : labels.ganeshScroll}
+              </p>
+
+              <div className="mt-3 flex flex-wrap items-center justify-center gap-2 sm:mt-5 sm:gap-2.5 lg:justify-start [@media(orientation:landscape)_and_(max-height:540px)]:justify-start">
+                <button
+                  type="button"
+                  onClick={() => {
+                    playGaneshOnce();
+                    triggerBell();
+                  }}
+                  className="cursor-pointer inline-flex items-center gap-1.5 rounded-full border border-[#e8c97a]/55 bg-[#2a060d]/70 px-3 py-1.5 sm:px-4 sm:py-2 text-[9.5px] sm:text-[10px] font-semibold uppercase tracking-[0.14em] sm:tracking-[0.16em] text-[#f4d88a] backdrop-blur-md transition hover:scale-105 hover:bg-[#4a0d18]"
+                >
+                  <Bell className="h-3.5 w-3.5" />
+                  {labels.ringBell}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    playGaneshOnce();
+                    spawnPetals(42, 'marigold');
+                  }}
+                  className="cursor-pointer inline-flex items-center gap-1.5 rounded-full border border-[#e8c97a]/55 bg-[#2a060d]/70 px-3 py-1.5 sm:px-4 sm:py-2 text-[9.5px] sm:text-[10px] font-semibold uppercase tracking-[0.14em] sm:tracking-[0.16em] text-[#ffe4b5] backdrop-blur-md transition hover:scale-105 hover:bg-[#4a0d18]"
+                >
+                  <Flower2 className="h-3.5 w-3.5" />
+                  {labels.offerPushpa}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    playGaneshOnce();
+                    setDiyaLit(true);
+                    if (soundEnabled) playRevealSparkle();
+                    spawnPetals(28, 'marigold');
+                  }}
+                  className="cursor-pointer inline-flex items-center gap-1.5 rounded-full border border-[#f4d88a]/65 bg-[#3d0a12]/75 px-3 py-1.5 sm:px-4 sm:py-2 text-[9.5px] sm:text-[10px] font-semibold uppercase tracking-[0.14em] sm:tracking-[0.16em] text-[#fff0c2] backdrop-blur-md transition hover:scale-105 hover:bg-[#5c1020]"
+                >
+                  <Flame className="h-3.5 w-3.5" />
+                  {diyaLit ? labels.diyaLit : labels.lightDiya}
+                </button>
+              </div>
+            </motion.div>
+          </div>
+        </motion.div>
+
+        {/* ==================== SCENE 4: ENTER ROYAL INVITATION PORTAL ==================== */}
+        <motion.div
+          style={{ opacity: portalOpacity, scale: portalScale }}
+          className="pointer-events-none absolute inset-0 z-[7] flex flex-col items-center justify-center px-6 text-center"
+        >
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#e8c97a]/55 bg-[#26040b]/85 px-4 py-1 text-[10px] font-semibold uppercase tracking-[0.24em] text-[#f4d88a] backdrop-blur-md">
+            <Sparkles className="h-3 w-3" />
+            {labels.portalTag}
+          </span>
+          <h2
+            className={`gold-foil-text-light mt-4 ${
+              lang === 'en'
+                ? 'font-display text-4xl sm:text-6xl tracking-[0.05em] px-4 py-1'
+                : 'font-display text-4xl sm:text-6xl font-bold'
+            }`}
+          >
+            {t.gate.brideShort}{' '}
+            <span className="font-script mx-2 inline-block text-4xl font-normal text-[#f4d88a] sm:text-5xl">
+              {t.gate.joiner}
+            </span>{' '}
+            {t.gate.groomShort}
+          </h2>
+          <p className="font-serif-royal mt-2 text-xl sm:text-2xl italic text-[#faf2e2]/92">
+            {labels.portalTitle}
+          </p>
+          <button
+            type="button"
+            onClick={() => scrollToSection('hero', 20)}
+            className="cursor-pointer pointer-events-auto mt-7 inline-flex items-center gap-2 rounded-full border border-[#e8c97a]/80 bg-gradient-to-r from-[#5c1020] via-[#7a162a] to-[#5c1020] px-7 py-3.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#faf2e2] shadow-[0_14px_40px_rgba(200,155,60,0.28)] transition hover:-translate-y-0.5 hover:brightness-110"
+          >
+            {labels.portalBtn}
+            <ChevronDown className="h-4 w-4 text-[#f4d88a]" />
+          </button>
+        </motion.div>
+
+        {/* Bottom seamless blend edge toward the Royal Ivory Palace below */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-[8] h-16 bg-gradient-to-t from-[#32060f] to-transparent"
+        />
+
+        {/* Right-edge Desktop Scene Compass */}
+        <nav
+          aria-label="3D Journey progress"
+          className="absolute right-4 top-1/2 z-20 hidden -translate-y-1/2 flex-col items-end gap-3 sm:flex"
+        >
+          {[
+            { id: 'kailash', label: labels.nav[0], frac: 0.04 },
+            { id: 'shiva', label: labels.nav[1], frac: 0.39 },
+            { id: 'ganesh', label: labels.nav[2], frac: 0.7 },
+            { id: 'itinerary', label: labels.nav[3], frac: 0.96 },
+          ].map((step) => {
+            const active = activeScene === step.id;
+            return (
+              <button
+                key={step.id}
+                type="button"
+                onClick={() => jumpToProgress(step.frac)}
+                className="cursor-pointer group flex items-center gap-2.5 text-right outline-none"
+              >
+                <span
+                  className={`text-[9.5px] font-semibold uppercase tracking-[0.2em] transition ${
+                    active ? 'text-[#f4d88a] opacity-100' : 'text-[#faf2e2]/60 opacity-0 group-hover:opacity-100'
+                  }`}
+                >
+                  {step.label}
+                </span>
+                <span
+                  className={`block rounded-full transition-all duration-300 ${
+                    active
+                      ? 'h-3 w-3 bg-[#f4d88a] shadow-[0_0_16px_rgba(244,216,138,0.9)]'
+                      : 'h-2 w-2 bg-[#faf2e2]/40 group-hover:bg-[#e8c97a]'
+                  }`}
+                />
+              </button>
+            );
+          })}
+        </nav>
+
+        {/* Mobile Bottom-Center Compact Scene Stepper */}
+        <nav
+          aria-label="Mobile 3D journey stepper"
+          className="absolute bottom-[max(1rem,env(safe-area-inset-bottom))] left-1/2 z-20 flex -translate-x-1/2 items-center gap-1 rounded-full border border-[#c89b3c]/50 bg-[#26040b]/82 px-2 py-1 backdrop-blur-md sm:hidden"
+        >
+          {[
+            { id: 'kailash', label: labels.nav[0], frac: 0.04 },
+            { id: 'shiva', label: labels.nav[1], frac: 0.39 },
+            { id: 'ganesh', label: labels.nav[2], frac: 0.7 },
+            { id: 'itinerary', label: labels.nav[3], frac: 0.96 },
+          ].map((step) => {
+            const active = activeScene === step.id;
+            return (
+              <button
+                key={step.id}
+                type="button"
+                onClick={() => jumpToProgress(step.frac)}
+                aria-label={step.label}
+                className="cursor-pointer flex min-h-[30px] min-w-[26px] items-center justify-center px-1 outline-none"
+              >
+                <span
+                  className={`block rounded-full transition-all duration-300 ${
+                    active
+                      ? 'h-2 w-5 bg-[#f4d88a] shadow-[0_0_10px_rgba(244,216,138,0.9)]'
+                      : 'h-2 w-2 bg-[#faf2e2]/40'
+                  }`}
+                />
+              </button>
+            );
+          })}
+        </nav>
+      </motion.div>
+    </section>
+  );
+}

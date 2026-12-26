@@ -1,12 +1,15 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { AnimatePresence, MotionConfig } from 'motion/react';
+import { MotionConfig } from 'motion/react';
 import { lookupGuest, normalizeCode } from './data/guests';
 import GuestGate from './components/GuestGate';
-import CurtainWelcomeOverlay from './components/CurtainWelcomeOverlay';
+import NamasteIntroOverlay from './components/NamasteIntroOverlay';
+import SacredJourney3D from './components/SacredJourney3D';
 import SacredHeader from './components/SacredHeader';
 import HeroSection from './components/HeroSection';
+import ScratchCard from './components/ScratchCard';
 import ScheduleSection from './components/ScheduleSection';
 import BlessingsSection from './components/BlessingsSection';
+import RsvpSection from './components/RsvpSection';
 import FooterRsvp from './components/FooterRsvp';
 import HostBlessingsVault from './components/HostBlessingsVault';
 import { RoyalAtmosphere, ScrollJourneyConnector } from './components/MandalaDecor';
@@ -19,7 +22,6 @@ import bridePhoto from '../assets/images/bride.jpeg';
 import groomPhoto from '../assets/images/groom.jpeg';
 import couplePhotoDefault from '../assets/images/couple.jpeg';
 import mandalaGoldClean from '../assets/images/mandala-gold-clean.png';
-import coupleNamasteVideo from '../assets/videos/bride&groom_namaste.mp4';
 import ganeshaIdolImg from '../assets/icons/ganesha-idol.jpg';
 import shreenathjiIdolImg from '../assets/icons/shreenathji-idol.jpg';
 
@@ -87,6 +89,7 @@ function AppContent() {
   const [initial] = useState(resolveInitialState);
   const [guest, setGuest] = useState(initial.guest);
   const [phase, setPhase] = useState(initial.phase); // 'gate' | 'welcome' | 'main' | 'host'
+  const [showNamaste, setShowNamaste] = useState(initial.phase === 'welcome');
   const [mainSectionsReady, setMainSectionsReady] = useState(initial.phase === 'main');
   const [welcomeKey, setWelcomeKey] = useState(0);
   const [musicMuted, setMusicMuted] = useState(false);
@@ -139,14 +142,12 @@ function AppContent() {
         removeGestureListeners();
         return;
       }
-      if (e?.target?.closest?.('[data-testid="shehnai-audio-toggle"]')) {
+      if (e?.target?.closest?.('[data-testid="shehnai-audio-toggle"], [data-enter-silent="true"]')) {
         return;
       }
       tryStartAudio(true);
     }
 
-    // Attach gesture listeners immediately so even a tap right after load starts audio with zero delay,
-    // and remove them automatically if initial autoplay already succeeds.
     listenersAttached = true;
     window.addEventListener('touchstart', handleFirstInteraction, { capture: true, passive: true });
     window.addEventListener('pointerdown', handleFirstInteraction, { capture: true, passive: true });
@@ -163,7 +164,7 @@ function AppContent() {
     };
   }, [initial.isHostVault]);
 
-  // Pre-decode invitation images while guest is on the gate so curtain reveal opens smoothly
+  // Pre-decode invitation images, deity posters & Namaste welcome video while guest is on the gate
   useEffect(() => {
     if (phase !== 'gate' || typeof window === 'undefined') return;
     let cancelled = false;
@@ -176,13 +177,16 @@ function AppContent() {
         bridePhoto,
         groomPhoto,
         couplePhotoDefault,
+        '/assets/art/kailash-parvat-panorama.jpg',
+        '/assets/art/shiv-parvati-blessing-poster.jpg',
+        '/assets/art/ganesh-greeting-poster.jpg',
       ];
       urls.forEach((src) => {
         const img = new Image();
         img.decoding = 'async';
         img.src = src;
         if (typeof img.decode === 'function') {
-          img.decode().catch(() => { });
+          img.decode().catch(() => {});
         }
       });
 
@@ -190,7 +194,7 @@ function AppContent() {
       preloadVideo.preload = 'auto';
       preloadVideo.muted = true;
       preloadVideo.playsInline = true;
-      preloadVideo.src = coupleNamasteVideo;
+      preloadVideo.src = '/videos/bride-groom-namaste.mp4';
       preloadVideo.load();
     }, 250);
     return () => {
@@ -226,8 +230,9 @@ function AppContent() {
     });
   }, [phase]);
 
+  // Lock background scroll while GuestGate or NamasteIntroOverlay is active
   useEffect(() => {
-    if (phase === 'welcome') {
+    if (phase === 'gate' || showNamaste) {
       document.body.style.overflow = 'hidden';
     } else {
       document.body.style.overflow = '';
@@ -235,7 +240,7 @@ function AppContent() {
     return () => {
       document.body.style.overflow = '';
     };
-  }, [phase]);
+  }, [phase, showNamaste]);
 
   const prepareAudio = useCallback(() => {
     if (!userMutedRef.current && !actualPlayingRef.current) {
@@ -243,10 +248,27 @@ function AppContent() {
     }
   }, []);
 
-  const handleUnlock = useCallback(async (unlockedGuest) => {
+  // Mount NamasteIntroOverlay immediately underneath GuestGate as doors begin parting
+  const handlePrepareUnlock = useCallback((unlockedGuest) => {
     setGuest(unlockedGuest);
     setWelcomeKey((k) => k + 1);
+    setShowNamaste(true);
+    setMainSectionsReady(true);
+  }, []);
+
+  const handleUnlock = useCallback(async (unlockedGuest, withMusic = true) => {
+    setGuest(unlockedGuest);
+    setShowNamaste(true);
+    setMainSectionsReady(true);
     setPhase('welcome');
+    window.scrollTo(0, 0);
+    if (!withMusic) {
+      userMutedRef.current = true;
+      actualPlayingRef.current = false;
+      audioRef.current?.pause();
+      setMusicMuted(true);
+      return;
+    }
     if (audioRef.current && !userMutedRef.current && !actualPlayingRef.current) {
       const ok = await audioRef.current.play();
       if (ok) actualPlayingRef.current = true;
@@ -254,13 +276,16 @@ function AppContent() {
   }, []);
 
   const handleWelcomeComplete = useCallback(() => {
+    setShowNamaste(false);
     setMainSectionsReady(true);
     setPhase('main');
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
   }, []);
 
   const handleReplayWelcome = useCallback(() => {
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
     setWelcomeKey((k) => k + 1);
+    setShowNamaste(true);
     setPhase('welcome');
   }, []);
 
@@ -291,62 +316,70 @@ function AppContent() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <Petals active={phase !== 'welcome'} trackItinerary={phase === 'main'} />
-      {phase === 'gate' || !guest ? (
-        <GuestGate
-          initialCode={initial.initialCode}
-          initialError={initial.initialError}
-          onPrepareAudio={prepareAudio}
-          onUnlock={handleUnlock}
-        />
-      ) : (
-        <>
-          <div className="relative min-h-dvh bg-royal-palace overflow-x-clip">
-            {/* Main Wedding Invitation Content (full viewport blur handled on GPU by CurtainWelcomeOverlay) */}
-            <div
-              className="transition-transform duration-700 ease-out"
-              style={
-                phase === 'welcome'
-                  ? { transform: 'scale(0.99)', willChange: 'transform' }
-                  : undefined
-              }
-              aria-hidden={phase === 'welcome'}
-            >
-              <RoyalAtmosphere />
-              <SacredHeader />
-              <main>
-                <HeroSection
-                  guest={guest}
-                  onReplayWelcome={handleReplayWelcome}
-                />
-                {mainSectionsReady && (
-                  <>
-                    <ScheduleSection />
-                    <BlessingsSection
-                      guest={guest}
-                      onBeforeMediaRecord={handleBeforeMediaRecord}
-                      onAfterMediaRecord={handleAfterMediaRecord}
-                    />
-                    <ScrollJourneyConnector label={t.schedule.connectors.toRsvp} />
-                  </>
-                )}
-              </main>
-              {mainSectionsReady && <FooterRsvp guest={guest} />}
-            </div>
-          </div>
+      <Petals active={phase === 'main' && !showNamaste} trackItinerary={phase === 'main'} />
 
-          {/* Theatrical Curtain Reveal + Namaste Video Welcome Overlay (root viewport-pinned) */}
-          <AnimatePresence>
-            {phase === 'welcome' && (
-              <CurtainWelcomeOverlay
-                key={welcomeKey}
+      {/* STAGE 1: Private GuestGate with Carved Temple Doors & Live Canvas (z-110) */}
+      <GuestGate
+        initialCode={initial.initialCode}
+        initialError={initial.initialError}
+        isOpen={phase !== 'gate'}
+        onPrepareAudio={prepareAudio}
+        onPrepareUnlock={handlePrepareUnlock}
+        onUnlock={handleUnlock}
+      />
+
+      {/* STAGE 2: Full-Screen Bride & Groom Namaste Welcome Cinema (z-100) */}
+      <NamasteIntroOverlay
+        key={welcomeKey}
+        visible={showNamaste}
+        guest={guest}
+        onComplete={handleWelcomeComplete}
+      />
+
+      {/* STAGE 3: SacredJourney3D -> Royal Wedding Invitation */}
+      {guest && (
+        <div
+          className={`relative min-h-dvh bg-royal-palace ${
+            phase === 'gate' || showNamaste ? 'pointer-events-none opacity-0' : ''
+          }`}
+          aria-hidden={phase === 'gate' || showNamaste}
+        >
+          {/* Full-screen pinned 480vh 3D deity journey (unobstructed by SacredHeader) */}
+          <SacredJourney3D
+            guest={guest}
+            soundEnabled={!musicMuted}
+            active={phase === 'main' && !showNamaste}
+          />
+
+          {/* Existing Royal Ivory/Maroon/Gold Wedding Invitation Content */}
+          <div className="relative bg-royal-palace overflow-x-clip">
+            <RoyalAtmosphere />
+            <SacredHeader />
+            <main>
+              <HeroSection
                 guest={guest}
-                onComplete={handleWelcomeComplete}
+                onReplayWelcome={handleReplayWelcome}
               />
-            )}
-          </AnimatePresence>
-        </>
+              {mainSectionsReady && (
+                <>
+                  <ScratchCard guest={guest} />
+                  <ScrollJourneyConnector label={t.schedule.eyebrow} />
+                  <ScheduleSection />
+                  <BlessingsSection
+                    guest={guest}
+                    onBeforeMediaRecord={handleBeforeMediaRecord}
+                    onAfterMediaRecord={handleAfterMediaRecord}
+                  />
+                  <ScrollJourneyConnector label={t.schedule.connectors.toRsvp} />
+                  <RsvpSection guest={guest} />
+                </>
+              )}
+            </main>
+            {mainSectionsReady && <FooterRsvp />}
+          </div>
+        </div>
       )}
+
       <MusicToggle playing={!musicMuted} onToggle={toggleMusic} />
     </MotionConfig>
   );

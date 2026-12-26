@@ -18,6 +18,8 @@ import { WEDDING_DAYS } from '../data/events';
 import { buildGoogleCalendarUrl, downloadIcsFile } from '../utils/calendar';
 import { useLanguage } from '../context/LanguageContext';
 import { scrollToSection } from '../utils/scrollToSection';
+import GlowCard from './GlowCard';
+import ScrollStage3D from './ScrollStage3D';
 import { CornerOrnament, GoldDivider, MandalaSvg, ScrollJourneyConnector } from './MandalaDecor';
 import RitualIcon from './RitualIcon';
 
@@ -58,6 +60,11 @@ const DAY_THEMES = {
     videoFileHint: 'day1-mehendi.mp4',
     videoTitle: 'Mehendi & Vivah Khel Highlight Reel',
     videoBg: 'from-[#13382C] via-[#1E5643] to-[#0E2920]',
+    dayWord: 'Day One',
+    sanskritWhisper: 'शुभारम्भ · मंगल गीत',
+    glowColor: 'rgba(46, 133, 101, 0.72)',
+    glowSecondary: 'rgba(200, 155, 60, 0.45)',
+    borderTint: 'rgba(46, 133, 101, 0.22)',
   },
   'day-2': {
     headerBg: 'from-[#9A4209] via-[#C25B0C] to-[#8C3906]',
@@ -70,6 +77,11 @@ const DAY_THEMES = {
     videoFileHint: 'day2-rituals.mp4',
     videoTitle: 'Manglik Prasang & Sacred Rituals Highlight Reel',
     videoBg: 'from-[#8C3906] via-[#B45309] to-[#6D2B04]',
+    dayWord: 'Day Two · Part I · Sacred Rituals',
+    sanskritWhisper: 'वक्रतुण्ड महाकाय',
+    glowColor: 'rgba(217, 119, 6, 0.72)',
+    glowSecondary: 'rgba(244, 216, 138, 0.48)',
+    borderTint: 'rgba(217, 119, 6, 0.22)',
   },
   'day-2-haldi': {
     headerBg: 'from-[#784A04] via-[#9C6506] to-[#6B4003]',
@@ -82,6 +94,11 @@ const DAY_THEMES = {
     videoFileHint: 'day2-haldi.mp4',
     videoTitle: 'Haldi Carnival Highlight Reel',
     videoBg: 'from-[#6B4003] via-[#9C6506] to-[#4D2E02]',
+    dayWord: 'Day Two · Part II · Evening Glow',
+    sanskritWhisper: 'हरिद्रा मंगलम्',
+    glowColor: 'rgba(202, 138, 4, 0.78)',
+    glowSecondary: 'rgba(244, 216, 138, 0.52)',
+    borderTint: 'rgba(202, 138, 4, 0.24)',
   },
   'day-3': {
     headerBg: 'from-[#4A0D18] via-[#7A162A] to-[#3B0812]',
@@ -94,6 +111,11 @@ const DAY_THEMES = {
     videoFileHint: 'day3-wedding.mp4',
     videoTitle: 'Shubh Vivah & Hast Melap Highlight Reel',
     videoBg: 'from-[#3B0812] via-[#661224] to-[#26040B]',
+    dayWord: 'Day Three · The Sacred Union',
+    sanskritWhisper: 'शिवाय गौरीवदनाब्जवृन्द सूर्याय',
+    glowColor: 'rgba(200, 155, 60, 0.8)',
+    glowSecondary: 'rgba(122, 22, 42, 0.52)',
+    borderTint: 'rgba(200, 155, 60, 0.26)',
   },
   'day-4': {
     headerBg: 'from-[#0D1833] via-[#1F386E] to-[#0B142B]',
@@ -106,6 +128,11 @@ const DAY_THEMES = {
     videoFileHint: 'day4-reception.mp4',
     videoTitle: 'Wedding Reception Highlight Reel',
     videoBg: 'from-[#0D1833] via-[#1F386E] to-[#081024]',
+    dayWord: 'Day Four · Grand Finale',
+    sanskritWhisper: 'सदा सौभाग्यवती भव',
+    glowColor: 'rgba(200, 155, 60, 0.75)',
+    glowSecondary: 'rgba(31, 56, 110, 0.52)',
+    borderTint: 'rgba(31, 56, 110, 0.2)',
   },
 };
 
@@ -218,50 +245,49 @@ function ScrollDayCard({ day, index, openCalMenuId, setOpenCalMenuId, downloaded
   });
 
   const smoothProgress = useSpring(scrollYProgress, { stiffness: 120, damping: 22 });
-  const cardScale = useTransform(smoothProgress, [0, 0.25, 0.78, 1], [0.76, 1, 1, 0.88]);
-  const cardY = useTransform(smoothProgress, [0, 0.25, 0.82, 1], [110, 0, 0, -34]);
-  const cardRotateX = useTransform(smoothProgress, [0, 0.25, 0.82, 1], [18, 0, 0, -10]);
-  const cardOpacity = useTransform(smoothProgress, [0, 0.18, 0.88, 1], [0.18, 1, 1, 0.62]);
 
   // Split horizontal wing entrance transforms
   const leftWingX = useTransform(smoothProgress, [0, 0.26], [-48, 0]);
   const rightWingX = useTransform(smoothProgress, [0, 0.26], [48, 0]);
 
+  const swing = index % 2 === 0 ? 'left' : 'right';
+
   return (
-    <div id={day.id} ref={cardRef} className="perspective-stage scroll-mt-24">
-      <motion.article
-        style={{
-          scale: cardScale,
-          y: cardY,
-          rotateX: cardRotateX,
-          opacity: cardOpacity,
-          transformStyle: 'preserve-3d',
-          willChange: 'transform, opacity',
-          backfaceVisibility: 'hidden',
-        }}
-        className={`relative rounded-[30px] ${theme.cardSurface} royal-card-shadow overflow-hidden border border-[#C89B3C]/65`}
-      >
+    <ScrollStage3D id={day.id} depth="gentle" swing={swing} className="scroll-mt-24">
+      <div ref={cardRef}>
+        <GlowCard
+          tiltStrength={2.0}
+          glowColor={theme.glowColor}
+          glowSecondary={theme.glowSecondary}
+          borderTint={theme.borderTint}
+          ambientGlow={theme.glowColor}
+          className={`relative rounded-[30px] ${theme.cardSurface} royal-card-shadow overflow-hidden border border-[#C89B3C]/65`}
+        >
+        <article>
         {/* Top Royal Chapter Banner with Split Wing Motion */}
         <div
           className={`relative bg-gradient-to-r ${theme.headerBg} px-5 py-5 sm:px-8 sm:py-6 text-center border-b-2 border-[#E8C97A]/85 overflow-hidden`}
         >
           <motion.div
             style={{ x: leftWingX }}
-            className="flex flex-wrap items-center justify-center gap-2"
+            className="flex flex-wrap items-center justify-center gap-2.5"
           >
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-3.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#F4D88A] border border-[#E8C97A]/45">
-              <Sparkles className="w-3 h-3" aria-hidden="true" />
-              <span>{locDay?.chapterLabel || theme.chapterLabel}</span>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-black/28 px-3 sm:px-4 py-1 text-[9.5px] sm:text-[10.5px] font-semibold uppercase tracking-[0.14em] sm:tracking-[0.2em] text-[#F4D88A] border border-[#E8C97A]/55 backdrop-blur-sm">
+              <Sparkles className="w-3 h-3 shrink-0" aria-hidden="true" />
+              <span>{theme.dayWord}</span>
+            </span>
+            <span className="font-sanskrit text-xs sm:text-sm text-[#FAF4E8]/85">
+              {theme.sanskritWhisper}
             </span>
           </motion.div>
 
           <motion.h3
             style={{ x: rightWingX }}
-            className="mt-2 font-serif-royal text-3xl sm:text-4xl font-bold text-[#FAF4E8] tracking-wide"
+            className="mt-2 font-display text-2xl sm:text-4xl uppercase text-[#FAF4E8] tracking-[0.04em] leading-[1.2]"
           >
             {locDay?.dayLabel || day.dayLabel}: {locDay?.title || day.title}
           </motion.h3>
-          <p className="mt-0.5 text-xs sm:text-sm font-medium uppercase tracking-[0.18em] text-[#F4D88A]">
+          <p className="mt-1.5 font-editorial text-lg sm:text-xl font-semibold text-[#F4D88A]">
             {locDay?.fullDate || day.fullDate}
           </p>
         </div>
@@ -288,8 +314,8 @@ function ScrollDayCard({ day, index, openCalMenuId, setOpenCalMenuId, downloaded
               >
                 {locDay?.subtitle || day.subtitle}
               </span>
-              <p className="mt-3.5 mx-auto max-w-2xl font-serif-royal italic text-lg sm:text-xl font-medium text-[#321016] leading-relaxed">
-                “{locDay?.vibe || day.vibe}”
+              <p className="mt-3.5 mx-auto max-w-2xl font-sans-clean text-sm sm:text-base text-[#321016]/90 leading-relaxed">
+                {locDay?.vibe || day.vibe}
               </p>
             </motion.div>
 
@@ -440,8 +466,10 @@ function ScrollDayCard({ day, index, openCalMenuId, setOpenCalMenuId, downloaded
             </motion.div>
           </div>
         </div>
-      </motion.article>
-    </div>
+        </article>
+        </GlowCard>
+      </div>
+    </ScrollStage3D>
   );
 }
 
@@ -460,6 +488,26 @@ export default function ScheduleSection() {
   const [openCalMenuId, setOpenCalMenuId] = useState(null);
   const [downloadedId, setDownloadedId] = useState(null);
   const [activeStep, setActiveStep] = useState('hero');
+  const [showRail, setShowRail] = useState(false);
+
+  useEffect(() => {
+    const checkRailVisibility = () => {
+      const heroEl = document.getElementById('hero');
+      if (!heroEl) {
+        setShowRail(true);
+        return;
+      }
+      const rect = heroEl.getBoundingClientRect();
+      setShowRail(rect.top < window.innerHeight * 0.85);
+    };
+    checkRailVisibility();
+    window.addEventListener('scroll', checkRailVisibility, { passive: true });
+    window.addEventListener('resize', checkRailVisibility, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', checkRailVisibility);
+      window.removeEventListener('resize', checkRailVisibility);
+    };
+  }, []);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -492,7 +540,9 @@ export default function ScheduleSection() {
   const floatingChapterRail = (
     <nav
       aria-label="Wedding celebration chapters"
-      className="fixed bottom-4 left-2 right-[4.25rem] sm:right-auto sm:left-1/2 sm:-translate-x-1/2 z-40 sm:w-auto flex items-center justify-between sm:justify-center gap-0 sm:gap-1 rounded-full border border-[#C89B3C]/70 bg-[#32060F]/92 px-1 sm:px-2 py-1 sm:py-1.5 text-[clamp(7.5px,2.05vw,10.5px)] sm:text-[11px] font-semibold text-[#FAF4E8] shadow-[0_12px_32px_rgba(0,0,0,0.35)] backdrop-blur-md overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      className={`fixed bottom-4 left-2 right-[4.25rem] sm:right-auto sm:left-1/2 sm:-translate-x-1/2 z-40 sm:w-auto flex items-center justify-between sm:justify-center gap-0 sm:gap-1 rounded-full border border-[#C89B3C]/70 bg-[#32060F]/92 px-1 sm:px-2 py-1 sm:py-1.5 text-[clamp(7.5px,2.05vw,10.5px)] sm:text-[11px] font-semibold text-[#FAF4E8] shadow-[0_12px_32px_rgba(0,0,0,0.35)] backdrop-blur-md overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden transition-all duration-300 ${
+        showRail ? 'opacity-100 translate-y-0 pointer-events-auto' : 'opacity-0 translate-y-6 pointer-events-none'
+      }`}
     >
       {JOURNEY_STEPS.map((step) => {
         const isCurrent = activeStep === step.id;
@@ -537,10 +587,10 @@ export default function ScheduleSection() {
             {t.schedule.eyebrow}
           </p>
           <h2
-            className={`gold-shimmer-text mt-1 ${
+            className={`gold-shimmer-text mt-2 ${
               lang === 'en'
-                ? 'font-script text-4xl sm:text-6xl leading-[1.35] px-4 pt-3 pb-2.5 -mt-1 -mb-1'
-                : 'font-serif-royal text-3xl sm:text-5xl font-bold leading-snug py-1'
+                ? 'font-display text-3xl sm:text-5xl tracking-[0.06em] px-4 py-1'
+                : 'font-display text-3xl sm:text-5xl font-bold leading-snug py-1'
             }`}
           >
             {t.schedule.heading}

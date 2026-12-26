@@ -6,6 +6,8 @@ import groomPhoto from '../../assets/images/groom.jpeg';
 import couplePhotoDefault from '../../assets/images/couple.jpeg';
 import { useLanguage } from '../context/LanguageContext';
 import { scrollToSection } from '../utils/scrollToSection';
+import GlowCard from './GlowCard';
+import ScrollStage3D from './ScrollStage3D';
 import { CornerOrnament, FloralToran, GoldDivider, MandalaSvg } from './MandalaDecor';
 
 // Optional override if user adds assets/images/couple-photo.(jpg|jpeg|png|webp)
@@ -107,12 +109,54 @@ export default function HeroSection({ guest, onReplayWelcome }) {
   const cardY = useTransform(smoothScroll, [0, 1], [0, -40]);
   const cardOpacity = useTransform(smoothScroll, [0, 0.85, 1], [1, 0.85, 0.45]);
 
-  const brideX = useTransform(smoothScroll, [0, 1], [0, -56]);
-  const brideRotate = useTransform(smoothScroll, [0, 1], [0, -6]);
-  const groomX = useTransform(smoothScroll, [0, 1], [0, 56]);
-  const groomRotate = useTransform(smoothScroll, [0, 1], [0, 6]);
   const coupleZoom = useTransform(smoothScroll, [0, 1], [1, 1.08]);
   const heroMandalaRotate = useTransform(smoothScroll, [0, 1], [0, 180]);
+
+  const portraitCopy =
+    lang === 'gu'
+      ? {
+          brideTag: 'કન્યા પક્ષ · વડોદરા',
+          brideFirst: 'પૂજા',
+          brideFull: 'પૂજા સોમાની',
+          daughterOf: 'સૌ. કાં. સુપુત્રી',
+          brideParents: 'શ્રીમતી સ્વાતિબેન સોમાની અને શ્રી પુરુષોત્તમભાઈ સોમાની',
+          brideNote: 'સ્નેહાધીન ભાઈ ધ્રુમિલ સોમાણી (સોનુ) તથા સમસ્ત સોમાણી પરિવારના જય શ્રી કૃષ્ણ.',
+          groomTag: 'વર પક્ષ · ગાંધીનગર',
+          groomFirst: 'મયંક',
+          groomFull: 'મયંક ચોકસી',
+          sonOf: 'ચિરંજીવી સુપુત્ર',
+          groomParents: 'શ્રીમતી સ્વાતિબેન ચોકસી અને શ્રી પરિમલભાઈ ચોકસી',
+          groomNote: 'વડોદરાની ઉષ્મા અને ગાંધીનગરના આનંદમય ઉત્સવનો મંગલ સંગમ.',
+        }
+      : lang === 'hi'
+        ? {
+            brideTag: 'वधू पक्ष · वडोदरा',
+            brideFirst: 'पूजा',
+            brideFull: 'पूजा सोमानी',
+            daughterOf: 'सौ. कां. सुपुत्री',
+            brideParents: 'श्रीमती स्वाति सोमानी एवं श्री पुरुषोत्तम सोमानी',
+            brideNote: 'स्नेही भाई ध्रुमिल सोमानी (सोनू) एवं समस्त सोमानी परिवार का स्नेहपूर्ण अभिनंदन।',
+            groomTag: 'वर पक्ष · गांधीनगर',
+            groomFirst: 'मयंक',
+            groomFull: 'मयंक चोकसी',
+            sonOf: 'चिरंजीव सुपुत्र',
+            groomParents: 'श्रीमती स्वाति चोकसी एवं श्री परिमल चोकसी',
+            groomNote: 'वडोदरा की आत्मीयता और गांधीनगर के संध्या उत्सव का मधुर मिलन।',
+          }
+        : {
+            brideTag: 'The Bride · Vadodara',
+            brideFirst: 'Pooja',
+            brideFull: 'Pooja Somani',
+            daughterOf: 'Beloved Daughter of',
+            brideParents: 'Mrs. Swati Somani & Mr. Purshottam Somani',
+            brideNote: 'With love from brother Dhrumil Somani (Sonu) & the entire Somani family.',
+            groomTag: 'The Groom · Gandhinagar',
+            groomFirst: 'Mayank',
+            groomFull: 'Mayank Chokshi',
+            sonOf: 'Beloved Son of',
+            groomParents: 'Mrs. Swati Chokshi & Mr. Parimal Chokshi',
+            groomNote: 'Uniting the warmth of Vadodara with twilight celebrations in Gandhinagar.',
+          };
 
   // Real-time 1-second ticking countdown
   useEffect(() => {
@@ -211,8 +255,16 @@ export default function HeroSection({ guest, onReplayWelcome }) {
           initial={{ opacity: 0, y: 28, scale: 0.96 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
-          className="relative rounded-[30px] bg-[#FAF2E2] bg-card-silk royal-card-shadow overflow-hidden"
         >
+          <GlowCard
+            tiltStrength={1.2}
+            sheen
+            glowColor="rgba(244, 216, 138, 0.78)"
+            glowSecondary="rgba(122, 22, 42, 0.42)"
+            borderTint="rgba(200, 155, 60, 0.22)"
+            ambientGlow="rgba(200, 155, 60, 0.28)"
+            className="relative rounded-[30px] bg-[#FAF2E2] bg-card-silk royal-card-shadow overflow-hidden border border-[#C89B3C]/60"
+          >
           {/* Top Maroon Velvet Crest Strip + Swaying Toran */}
           <div className="relative bg-gradient-to-r from-[#3D0813] via-[#661224] to-[#3D0813] px-4 pt-3 pb-7 text-center border-b-2 border-[#C89B3C]">
             <p className="font-serif-royal text-[11px] sm:text-xs uppercase tracking-[0.32em] text-[#F4D88A] font-semibold">
@@ -247,92 +299,127 @@ export default function HeroSection({ guest, onReplayWelcome }) {
 
               <GoldDivider className="my-5" />
 
-              {/* Bride & Groom Real Portraits + Names with Scroll Parallax */}
-              <div className="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] items-center gap-6 md:gap-5 mt-3">
-                {/* Bride Column */}
-                <motion.div
-                  style={{ x: brideX, rotate: brideRotate }}
-                  initial={{ opacity: 0, x: -24 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ duration: 0.75, delay: 0.2 }}
-                  className="flex flex-col items-center"
-                >
-                  <div className="relative w-40 h-48 sm:w-44 sm:h-52 rounded-t-[90px] rounded-b-2xl p-1.5 bg-gradient-to-b from-[#F4D88A] via-[#C89B3C] to-[#8C6219] shadow-[0_14px_30px_rgba(58,8,18,0.22)]">
-                    <div className="w-full h-full rounded-t-[84px] rounded-b-xl overflow-hidden bg-[#4A0D18]">
-                      <img
-                        src={bridePhoto}
-                        alt={t.hero.brideName}
-                        style={{
-                          objectPosition: '50% 62%',
-                          transform: 'scale(1.38)',
-                          transformOrigin: '68% 52%',
-                        }}
-                        className="w-full h-full object-cover"
-                      />
+              {/* Individual Bride & Groom Arched Portrait Cards (f:\trial structure & Cinzel Decorative font style) */}
+              <div className="mt-4 grid grid-cols-1 gap-8 md:grid-cols-2 lg:gap-9">
+                {/* Bride Portrait Card */}
+                <ScrollStage3D depth="gentle" swing="left">
+                  <GlowCard
+                    tiltStrength={3}
+                    glowColor="rgba(244, 216, 138, 0.85)"
+                    glowSecondary="rgba(122, 22, 42, 0.45)"
+                    borderTint="rgba(200, 155, 60, 0.24)"
+                    ambientGlow="rgba(200, 155, 60, 0.26)"
+                    className="h-full overflow-hidden rounded-[32px] border border-[#C89B3C]/60 bg-[#FFFDF8] bg-card-silk p-5 text-center shadow-[0_20px_54px_rgba(58,8,18,0.16)] sm:p-7"
+                  >
+                    {/* Sculpted Arch Photo Frame fitted specifically for bride.jpeg */}
+                    <div className="relative mx-auto w-full max-w-[340px] overflow-hidden rounded-[220px_220px_26px_26px/150px_150px_26px_26px] border border-[#C89B3C]/65 bg-[#32060F] shadow-[0_20px_48px_rgba(58,8,18,0.22)]">
+                      <div className="pointer-events-none absolute inset-[6px] z-20 rounded-[212px_212px_20px_20px/144px_144px_20px_20px] border border-[#F4D88A]/40" />
+                      <div className="relative aspect-[4/5] w-full overflow-hidden">
+                        <img
+                          src={bridePhoto}
+                          alt={portraitCopy.brideFull}
+                          loading="lazy"
+                          className="h-full w-full object-cover object-[50%_72%] transition-transform duration-[1100ms] ease-out hover:scale-[1.04]"
+                        />
+                        <div
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#26040B]/88 via-[#26040B]/28 to-transparent"
+                        />
+                      </div>
+                      <div className="pointer-events-none absolute inset-x-0 bottom-3.5 z-20 flex justify-center px-2">
+                        <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[#E8C97A]/55 bg-[#32060F]/82 px-3 py-1 text-[8.5px] min-[390px]:text-[9.5px] font-semibold uppercase tracking-[0.14em] min-[390px]:tracking-[0.2em] text-[#F4D88A] backdrop-blur-md">
+                          <Sparkles className="h-3 w-3 shrink-0" />
+                          <span>{portraitCopy.brideTag}</span>
+                        </span>
+                      </div>
                     </div>
-                  </div>
-                  <h1
-                    className={`mt-2 gold-shimmer-text leading-[1.28] px-4 pt-1.5 pb-1 ${
-                      lang === 'en'
-                        ? 'font-script text-5xl sm:text-5xl'
-                        : 'font-serif-royal text-3xl sm:text-4xl font-bold'
-                    }`}
-                  >
-                    {t.hero.brideName}
-                  </h1>
-                  <p className="mt-1 font-serif-royal text-sm sm:text-base font-semibold text-[#4A1C24] bg-[#FFFDF8]/75 rounded-lg px-2.5 py-0.5">
-                    {t.hero.brideParents}
-                  </p>
-                </motion.div>
 
-                {/* Center "Weds" Crest */}
-                <div className="flex flex-col items-center justify-center">
-                  <motion.div
-                    animate={{ scale: [1, 1.09, 1], rotate: [0, 4, 0, -4, 0] }}
-                    transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
-                    className="flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center rounded-full border-2 border-[#E8C97A] bg-gradient-to-br from-[#5C1020] to-[#32060F] text-[#F4D88A] shadow-lg"
-                  >
-                    <span className="font-serif-royal italic text-lg sm:text-xl font-semibold">
-                      {t.hero.weds}
-                    </span>
-                  </motion.div>
-                </div>
-
-                {/* Groom Column */}
-                <motion.div
-                  style={{ x: groomX, rotate: groomRotate }}
-                  initial={{ opacity: 0, x: 24 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ duration: 0.75, delay: 0.25 }}
-                  className="flex flex-col items-center"
-                >
-                  <div className="relative w-40 h-48 sm:w-44 sm:h-52 rounded-t-[90px] rounded-b-2xl p-1.5 bg-gradient-to-b from-[#F4D88A] via-[#C89B3C] to-[#8C6219] shadow-[0_14px_30px_rgba(58,8,18,0.22)]">
-                    <div className="w-full h-full rounded-t-[84px] rounded-b-xl overflow-hidden bg-[#4A0D18]">
-                      <img
-                        src={groomPhoto}
-                        alt={t.hero.groomName}
-                        style={{
-                          objectPosition: '50% 78%',
-                          transform: 'scale(1.3)',
-                          transformOrigin: '30% 58%',
-                        }}
-                        className="w-full h-full object-cover"
-                      />
+                    <div className="mt-6">
+                      <h3
+                        className={`text-3xl sm:text-4xl text-[#4A0D18] ${
+                          lang === 'en'
+                            ? 'font-portrait-display uppercase tracking-[0.04em]'
+                            : 'font-serif-royal font-bold'
+                        }`}
+                      >
+                        {portraitCopy.brideFirst}
+                      </h3>
+                      <p className="font-serif-royal mt-1 text-base italic text-[#7A162A]">
+                        {portraitCopy.brideFull}
+                      </p>
+                      <div className="mx-auto my-4 h-px w-24 bg-gradient-to-r from-transparent via-[#C89B3C]/80 to-transparent" />
+                      <p className="text-[10.5px] font-semibold uppercase tracking-[0.18em] text-[#9E7322]">
+                        {portraitCopy.daughterOf}
+                      </p>
+                      <p className="font-serif-royal mt-1 text-lg sm:text-xl font-semibold text-[#3D0813]">
+                        {portraitCopy.brideParents}
+                      </p>
+                      <p className="mx-auto mt-3 max-w-sm text-xs leading-relaxed text-[#694348]">
+                        {portraitCopy.brideNote}
+                      </p>
                     </div>
-                  </div>
-                  <h2
-                    className={`mt-2 gold-shimmer-text leading-[1.28] px-4 pt-1.5 pb-1 ${
-                      lang === 'en'
-                        ? 'font-script text-5xl sm:text-5xl'
-                        : 'font-serif-royal text-3xl sm:text-4xl font-bold'
-                    }`}
+                  </GlowCard>
+                </ScrollStage3D>
+
+                {/* Groom Portrait Card */}
+                <ScrollStage3D depth="gentle" swing="right">
+                  <GlowCard
+                    tiltStrength={3}
+                    glowColor="rgba(244, 216, 138, 0.85)"
+                    glowSecondary="rgba(122, 22, 42, 0.45)"
+                    borderTint="rgba(200, 155, 60, 0.24)"
+                    ambientGlow="rgba(200, 155, 60, 0.26)"
+                    className="h-full overflow-hidden rounded-[32px] border border-[#C89B3C]/60 bg-[#FFFDF8] bg-card-silk p-5 text-center shadow-[0_20px_54px_rgba(58,8,18,0.16)] sm:p-7"
                   >
-                    {t.hero.groomName}
-                  </h2>
-                  <p className="mt-1 font-serif-royal text-sm sm:text-base font-semibold text-[#4A1C24] bg-[#FFFDF8]/75 rounded-lg px-2.5 py-0.5">
-                    {t.hero.groomParents}
-                  </p>
-                </motion.div>
+                    {/* Matching Sculpted Arch Photo Frame fitted specifically for groom.jpeg */}
+                    <div className="relative mx-auto w-full max-w-[340px] overflow-hidden rounded-[220px_220px_26px_26px/150px_150px_26px_26px] border border-[#C89B3C]/65 bg-[#32060F] shadow-[0_20px_48px_rgba(58,8,18,0.22)]">
+                      <div className="pointer-events-none absolute inset-[6px] z-20 rounded-[212px_212px_20px_20px/144px_144px_20px_20px] border border-[#F4D88A]/40" />
+                      <div className="relative aspect-[4/5] w-full overflow-hidden">
+                        <img
+                          src={groomPhoto}
+                          alt={portraitCopy.groomFull}
+                          loading="lazy"
+                          className="h-full w-full object-cover object-[50%_72%] transition-transform duration-[1100ms] ease-out hover:scale-[1.04]"
+                        />
+                        <div
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#26040B]/88 via-[#26040B]/28 to-transparent"
+                        />
+                      </div>
+                      <div className="pointer-events-none absolute inset-x-0 bottom-3.5 z-20 flex justify-center px-2">
+                        <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[#E8C97A]/55 bg-[#32060F]/82 px-3 py-1 text-[8.5px] min-[390px]:text-[9.5px] font-semibold uppercase tracking-[0.14em] min-[390px]:tracking-[0.2em] text-[#F4D88A] backdrop-blur-md">
+                          <Sparkles className="h-3 w-3 shrink-0" />
+                          <span>{portraitCopy.groomTag}</span>
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="mt-6">
+                      <h3
+                        className={`text-3xl sm:text-4xl text-[#4A0D18] ${
+                          lang === 'en'
+                            ? 'font-portrait-display uppercase tracking-[0.04em]'
+                            : 'font-serif-royal font-bold'
+                        }`}
+                      >
+                        {portraitCopy.groomFirst}
+                      </h3>
+                      <p className="font-serif-royal mt-1 text-base italic text-[#7A162A]">
+                        {portraitCopy.groomFull}
+                      </p>
+                      <div className="mx-auto my-4 h-px w-24 bg-gradient-to-r from-transparent via-[#C89B3C]/80 to-transparent" />
+                      <p className="text-[10.5px] font-semibold uppercase tracking-[0.18em] text-[#9E7322]">
+                        {portraitCopy.sonOf}
+                      </p>
+                      <p className="font-serif-royal mt-1 text-lg sm:text-xl font-semibold text-[#3D0813]">
+                        {portraitCopy.groomParents}
+                      </p>
+                      <p className="mx-auto mt-3 max-w-sm text-xs leading-relaxed text-[#694348]">
+                        {portraitCopy.groomNote}
+                      </p>
+                    </div>
+                  </GlowCard>
+                </ScrollStage3D>
               </div>
 
               <GoldDivider className="my-6" />
@@ -344,7 +431,14 @@ export default function HeroSection({ guest, onReplayWelcome }) {
                 transition={{ duration: 0.8, delay: 0.35 }}
                 className="mx-auto max-w-lg"
               >
-                <div className="relative rounded-3xl p-2 bg-gradient-to-br from-[#F4D88A] via-[#C89B3C] to-[#8C6219] shadow-[0_20px_48px_rgba(58,8,18,0.25)]">
+                <GlowCard
+                  tiltStrength={2.2}
+                  glowColor="rgba(244, 216, 138, 0.88)"
+                  glowSecondary="rgba(122, 22, 42, 0.5)"
+                  borderTint="rgba(244, 216, 138, 0.25)"
+                  ambientGlow="rgba(200, 155, 60, 0.34)"
+                  className="relative rounded-3xl p-2 bg-gradient-to-br from-[#F4D88A] via-[#C89B3C] to-[#8C6219] shadow-[0_20px_48px_rgba(58,8,18,0.25)]"
+                >
                   <div className="overflow-hidden rounded-[20px] bg-[#3D0813]">
                     <div
                       onDoubleClick={handlePhotoDoubleTap}
@@ -455,7 +549,7 @@ export default function HeroSection({ guest, onReplayWelcome }) {
                       </div>
                     </div>
                   </div>
-                </div>
+                </GlowCard>
               </motion.div>
 
               {/* Date & City Pills */}
@@ -527,6 +621,7 @@ export default function HeroSection({ guest, onReplayWelcome }) {
               </div>
             </div>
           </div>
+          </GlowCard>
         </motion.div>
       </div>
     </section>

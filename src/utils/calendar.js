@@ -55,3 +55,46 @@ export function downloadIcsFile(calendar, uidSuffix = 'wedding') {
   document.body.removeChild(link);
   URL.revokeObjectURL(url);
 }
+
+/**
+ * Triggers a browser download of a single RFC 5545 .ics file containing all wedding days.
+ */
+export function downloadAllEventsIcs(days = []) {
+  if (!days.length) return;
+  const nowStamp = new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+  const lines = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//Pooja & Mayank Shubh Vivah//Wedding Invitation//EN',
+    'CALSCALE:GREGORIAN',
+    'METHOD:PUBLISH',
+  ];
+
+  for (const day of days) {
+    const cal = day.calendar;
+    if (!cal) continue;
+    lines.push(
+      'BEGIN:VEVENT',
+      `UID:${day.id}-${cal.startUtc}@poojamayank2027`,
+      `DTSTAMP:${nowStamp}`,
+      `DTSTART:${cal.startUtc}`,
+      `DTEND:${cal.endUtc}`,
+      `SUMMARY:${escapeIcsText(cal.title)}`,
+      `DESCRIPTION:${escapeIcsText(cal.description)}`,
+      `LOCATION:${escapeIcsText(cal.location)}`,
+      'STATUS:CONFIRMED',
+      'END:VEVENT',
+    );
+  }
+
+  lines.push('END:VCALENDAR');
+  const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'Pooja-Mayank-Shubh-Vivah-All-Events.ics';
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+}

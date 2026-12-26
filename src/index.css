@@ -18,19 +18,60 @@
   html {
     scroll-behavior: smooth;
     -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
     overflow-x: clip;
+  }
+
+  /* Gujarati & Devanagari scripts read optically smaller than Latin — lift slightly */
+  html[lang="gu"] body {
+    font-family: 'Noto Sans Gujarati', 'DM Sans', system-ui, sans-serif;
+  }
+
+  html[lang="gu"] .font-display,
+  html[lang="gu"] .font-editorial,
+  html[lang="gu"] .font-serif-royal,
+  html[lang="gu"] .font-portrait-display {
+    font-family: 'Noto Serif Gujarati', 'Cormorant Garamond', Georgia, serif;
+    font-style: normal;
+  }
+
+  html[lang="hi"] body {
+    font-family: 'Noto Sans Devanagari', 'DM Sans', system-ui, sans-serif;
+  }
+
+  html[lang="hi"] .font-display,
+  html[lang="hi"] .font-editorial,
+  html[lang="hi"] .font-serif-royal,
+  html[lang="hi"] .font-portrait-display {
+    font-family: 'Tiro Devanagari Sanskrit', 'Noto Sans Devanagari', Georgia, serif;
+    font-style: normal;
   }
 
   body {
-    font-family: 'Plus Jakarta Sans', 'Noto Sans Gujarati', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
+    font-family: 'DM Sans', 'Noto Sans Gujarati', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
     background-color: #f8ecd7;
     color: var(--ink-primary);
     overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
   }
 }
 
+.font-display {
+  font-family: 'Cinzel Decorative', 'Cormorant Garamond', Georgia, serif;
+}
+
+.font-editorial {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+}
+
 .font-script {
-  font-family: 'Great Vibes', cursive;
+  font-family: 'Pinyon Script', 'Cormorant Garamond', cursive;
+}
+
+.font-sanskrit {
+  font-family: 'Tiro Devanagari Sanskrit', Georgia, serif;
 }
 
 .font-serif-royal {
@@ -38,7 +79,15 @@
 }
 
 .font-sans-clean {
-  font-family: 'Plus Jakarta Sans', 'Noto Sans Gujarati', 'Noto Sans Devanagari', system-ui, sans-serif;
+  font-family: 'DM Sans', 'Noto Sans Gujarati', 'Noto Sans Devanagari', system-ui, sans-serif;
+}
+
+.font-portrait-display {
+  font-family: 'Cinzel Decorative', 'Cormorant Garamond', 'Noto Sans Gujarati', 'Noto Sans Devanagari', Georgia, serif;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
 /* Rich Royal Indian Palace Damask + Jaali + Warm Radial Glows */
@@ -218,6 +267,170 @@
   will-change: transform, opacity;
 }
 
+/* Magnetic mouse-tracked glowing card border & aura (royal maroon & antique gold defaults) */
+@property --conic-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes aura-spin {
+  to {
+    --conic-angle: 360deg;
+  }
+}
+
+.glow-card {
+  position: relative;
+  --mx: 50%;
+  --my: 50%;
+  --card-glow: rgba(200, 155, 60, 0.72);
+  --card-glow-2: rgba(122, 22, 42, 0.34);
+  --card-border: rgba(244, 216, 138, 0.34);
+  --card-ambient: rgba(200, 155, 60, 0.22);
+  isolation: isolate;
+  contain: layout style;
+  transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  box-shadow:
+    0 24px 64px -18px rgba(58, 8, 18, 0.26),
+    0 0 36px -8px var(--card-ambient),
+    inset 0 1px 0 rgba(255, 248, 220, 0.35);
+  transition:
+    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.4s ease;
+}
+
+.glow-card:hover,
+.glow-card[data-touching="true"] {
+  box-shadow:
+    0 32px 84px -16px rgba(58, 8, 18, 0.36),
+    0 0 56px -6px var(--card-glow),
+    0 0 96px -18px var(--card-glow-2),
+    inset 0 1px 0 rgba(255, 248, 220, 0.5);
+}
+
+/* Continuous animated subtle conic rim aura tailored per card */
+.glow-card-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 2px;
+  background: conic-gradient(
+    from var(--conic-angle, 0deg),
+    transparent 0deg,
+    var(--card-glow) 55deg,
+    transparent 125deg,
+    transparent 185deg,
+    var(--card-glow-2) 245deg,
+    transparent 315deg,
+    transparent 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0.62;
+  transform: translateZ(0);
+  animation: aura-spin 14s linear infinite;
+  transition: opacity 0.4s ease;
+}
+
+.glow-card:hover .glow-card-ring,
+.glow-card[data-touching="true"] .glow-card-ring {
+  opacity: 0.98;
+  animation-duration: 7.5s;
+}
+
+/* Cursor-tracked high-specularity radial light rim */
+.glow-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 2px;
+  background: radial-gradient(
+    460px circle at var(--mx) var(--my),
+    var(--card-glow),
+    var(--card-glow-2) 38%,
+    transparent 70%
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 3;
+  opacity: 0.45;
+  transition: opacity 0.35s ease;
+}
+
+/* Soft inner radial bloom */
+.glow-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    520px circle at var(--mx) var(--my),
+    var(--card-border),
+    transparent 58%
+  );
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1;
+  transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.glow-card:hover::before,
+.glow-card[data-touching="true"]::before {
+  opacity: 1;
+}
+
+.glow-card:hover::after,
+.glow-card[data-touching="true"]::after {
+  opacity: 0.44;
+}
+
+/* Expanding golden bell / blessing shockwave ripple */
+@keyframes blessing-ripple {
+  0% {
+    transform: scale(0.5);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(2.15);
+    opacity: 0;
+  }
+}
+
+.animate-blessing-ripple {
+  animation: blessing-ripple 1.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Subtle glass shimmer sweep across cards */
+@keyframes royal-sheen-sweep {
+  0% {
+    transform: translateX(-140%) skewX(-16deg);
+  }
+  28%,
+  100% {
+    transform: translateX(240%) skewX(-16deg);
+  }
+}
+
+.royal-sheen {
+  animation: royal-sheen-sweep 7.5s ease-in-out infinite;
+  will-change: transform;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -228,7 +441,10 @@
   .toran-sway,
   .blessing-mote,
   .gold-shimmer-text,
-  .gold-foil-text-light {
+  .gold-foil-text-light,
+  .glow-card-ring,
+  .royal-sheen,
+  .animate-blessing-ripple {
     animation: none !important;
   }
   .petal-fall-item {

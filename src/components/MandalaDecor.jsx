@@ -121,55 +121,92 @@ export function FloralToran({ className = '' }) {
   );
 }
 
-/* Scroll-drawn golden vine connector between Day 1 -> Day 2 -> Day 3 -> RSVP */
+/* Scroll-drawn golden vine + sacred lotus diamond divider between chapters */
 export function ScrollJourneyConnector({ label = 'Next Celebration' }) {
   const ref = useRef(null);
   const { scrollYProgress } = useScroll({
     target: ref,
-    offset: ['start 88%', 'end 45%'],
+    offset: ['start 90%', 'center 50%'],
   });
-  const smoothProgress = useSpring(scrollYProgress, { stiffness: 120, damping: 24 });
-  const scale = useTransform(smoothProgress, [0, 0.5, 1], [0.7, 1.08, 1]);
-  const opacity = useTransform(smoothProgress, [0, 0.35, 1], [0.35, 1, 1]);
+  const smoothProgress = useSpring(scrollYProgress, { stiffness: 150, damping: 26 });
+  const pathLength = useTransform(smoothProgress, [0, 1], [0, 1]);
+  const scale = useTransform(smoothProgress, [0, 0.5, 1], [0.76, 1.06, 1]);
+  const opacity = useTransform(smoothProgress, [0, 0.35, 1], [0.25, 0.9, 1]);
 
   return (
-    <div ref={ref} className="relative flex flex-col items-center justify-center py-5 sm:py-7" aria-hidden="true">
-      <svg viewBox="0 0 60 110" className="w-12 h-22 sm:h-26 overflow-visible">
-        {/* Track */}
-        <path
-          d="M30 0 C18 28, 42 54, 30 82 L30 110"
-          stroke="#C89B3C"
-          strokeOpacity="0.22"
-          strokeWidth="2"
-          strokeDasharray="4 4"
-          fill="none"
-        />
-        {/* Scroll-animated golden line */}
-        <motion.path
-          d="M30 0 C18 28, 42 54, 30 82 L30 110"
-          stroke="url(#connectorGrad)"
-          strokeWidth="2.8"
-          strokeLinecap="round"
-          fill="none"
-          style={{ pathLength: smoothProgress }}
-        />
-        <defs>
-          <linearGradient id="connectorGrad" x1="0" y1="0" x2="0" y2="110" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#9E7322" />
-            <stop offset="50%" stopColor="#F4D88A" />
-            <stop offset="100%" stopColor="#7A162A" />
-          </linearGradient>
-        </defs>
-      </svg>
+    <div
+      ref={ref}
+      className="relative mx-auto flex max-w-2xl flex-col items-center justify-center px-6 py-6 sm:py-9"
+      aria-hidden="true"
+    >
+      <div className="flex w-full items-center gap-4">
+        <svg viewBox="0 0 220 12" className="h-3 flex-1 overflow-visible" fill="none">
+          <motion.path
+            d="M0 6 H220"
+            stroke="#C89B3C"
+            strokeOpacity={0.5}
+            strokeWidth={1}
+            style={{ pathLength }}
+          />
+          <motion.path
+            d="M170 6 L208 6"
+            stroke="#7A162A"
+            strokeWidth={1.6}
+            style={{ pathLength, opacity }}
+          />
+        </svg>
 
-      <motion.div
-        style={{ scale, opacity }}
-        className="absolute top-1/2 -translate-y-1/2 inline-flex items-center gap-1.5 rounded-full border border-[#C89B3C]/65 bg-[#FFFDF8] px-3.5 py-1 text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.18em] text-[#7A162A] shadow-md"
-      >
-        <span className="h-1.5 w-1.5 rounded-full bg-[#C89B3C]" />
-        <span>{label}</span>
-        <span className="h-1.5 w-1.5 rounded-full bg-[#C89B3C]" />
-      </motion.div>
+        <motion.svg
+          viewBox="0 0 48 48"
+          className="h-10 w-10 shrink-0"
+          fill="none"
+          style={{ scale, opacity }}
+        >
+          <motion.path
+            d="M24 3 L31 17 L45 24 L31 31 L24 45 L17 31 L3 24 L17 17 Z"
+            stroke="#C89B3C"
+            strokeWidth={1.25}
+            style={{ pathLength }}
+          />
+          <motion.circle
+            cx="24"
+            cy="24"
+            r="6.5"
+            stroke="#7A162A"
+            strokeWidth={1}
+            strokeOpacity={0.8}
+            style={{ pathLength }}
+          />
+          <circle cx="24" cy="24" r="2.4" fill="#C89B3C" />
+        </motion.svg>
+
+        <svg viewBox="0 0 220 12" className="h-3 flex-1 overflow-visible" fill="none">
+          <motion.path
+            d="M220 6 H0"
+            stroke="#C89B3C"
+            strokeOpacity={0.5}
+            strokeWidth={1}
+            style={{ pathLength }}
+          />
+          <motion.path
+            d="M50 6 L12 6"
+            stroke="#7A162A"
+            strokeWidth={1.6}
+            style={{ pathLength, opacity }}
+          />
+        </svg>
+      </div>
+
+      {label && (
+        <motion.div
+          style={{ scale, opacity }}
+          className="mt-2.5 inline-flex items-center gap-1.5 rounded-full border border-[#C89B3C]/65 bg-[#FFFDF8] px-3.5 py-1 text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.18em] text-[#7A162A] shadow-sm"
+        >
+          <span className="h-1.5 w-1.5 rounded-full bg-[#C89B3C]" />
+          <span>{label}</span>
+          <span className="h-1.5 w-1.5 rounded-full bg-[#C89B3C]" />
+        </motion.div>
+      )}
     </div>
   );
 }
