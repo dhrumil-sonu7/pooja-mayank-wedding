@@ -76,37 +76,52 @@ function GoldenHeartIcon({ filled = false, className = 'w-5 h-5' }) {
   );
 }
 
+const WeddingCountdown = React.memo(function WeddingCountdown({ tHero }) {
+  const [countdown, setCountdown] = useState(getTimeRemaining);
+
+  useEffect(() => {
+    const id = setInterval(() => {
+      setCountdown(getTimeRemaining());
+    }, 1000);
+    return () => clearInterval(id);
+  }, []);
+
+  return (
+    <div className="mt-6">
+      <div className="inline-flex items-center gap-2 mb-2.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#7A162A]">
+        <span className="h-2 w-2 rounded-full bg-emerald-600 animate-pulse" />
+        <span>
+          {countdown.isPast ? tHero.countdownStarted : tHero.countdownLive}
+        </span>
+      </div>
+
+      {!countdown.isPast && (
+        <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
+          <LiveCountdownUnit value={countdown.days} label={tHero.days} pad={0} />
+          <span className="font-serif-royal text-xl font-bold text-[#9E7322]" aria-hidden="true">:</span>
+          <LiveCountdownUnit value={countdown.hours} label={tHero.hours} />
+          <span className="font-serif-royal text-xl font-bold text-[#9E7322]" aria-hidden="true">:</span>
+          <LiveCountdownUnit value={countdown.minutes} label={tHero.mins} />
+          <span className="font-serif-royal text-xl font-bold text-[#9E7322]" aria-hidden="true">:</span>
+          <LiveCountdownUnit value={countdown.seconds} label={tHero.secs} />
+        </div>
+      )}
+    </div>
+  );
+});
+
 export default function HeroSection({ guest, onReplayWelcome }) {
   const { lang, t } = useLanguage();
-  const [countdown, setCountdown] = useState(getTimeRemaining);
   const [liked, setLiked] = useState(false);
   const [heartPulseKey, setHeartPulseKey] = useState(0);
   const [heartBursts, setHeartBursts] = useState([]);
   const [photoHeartKey, setPhotoHeartKey] = useState(0);
-  const [isDesktop, setIsDesktop] = useState(() =>
-    typeof window !== 'undefined' ? window.innerWidth >= 768 : true,
-  );
   const heroRef = useRef(null);
-
-  useEffect(() => {
-    if (typeof window === 'undefined' || !window.matchMedia) return;
-    const mq = window.matchMedia('(min-width: 768px)');
-    const sync = () => setIsDesktop(mq.matches);
-    sync();
-    mq.addEventListener?.('change', sync);
-    return () => mq.removeEventListener?.('change', sync);
-  }, []);
 
   const { scrollYProgress } = useScroll({
     target: heroRef,
     offset: ['start start', 'end start'],
   });
-  // Bound directly to scrollYProgress (Lenis smooths wheel; mobile uses native 120Hz inertia)
-  const cardScale = useTransform(scrollYProgress, [0, 1], [1, 0.88]);
-  const cardRotateX = useTransform(scrollYProgress, [0, 1], [0, -9]);
-  const cardY = useTransform(scrollYProgress, [0, 1], [0, -40]);
-  const cardOpacity = useTransform(scrollYProgress, [0, 0.85, 1], [1, 0.85, 0.45]);
-
   const coupleZoom = useTransform(scrollYProgress, [0, 1], [1, 1.08]);
   const heroMandalaRotate = useTransform(scrollYProgress, [0, 1], [0, 180]);
 
@@ -156,14 +171,6 @@ export default function HeroSection({ guest, onReplayWelcome }) {
             groomNote: 'Known for his easy smile, steady heart, and quiet warmth, surrounded by the love of Mehul Chokshi and the entire Chokshi family.',
           };
 
-  // Real-time 1-second ticking countdown
-  useEffect(() => {
-    const id = setInterval(() => {
-      setCountdown(getTimeRemaining());
-    }, 1000);
-    return () => clearInterval(id);
-  }, []);
-
   const spawnGoldenHearts = () => {
     const batchId = Date.now() + Math.random();
     const particles = Array.from({ length: 12 }, (_, i) => ({
@@ -198,9 +205,7 @@ export default function HeroSection({ guest, onReplayWelcome }) {
     <section
       id="hero"
       ref={heroRef}
-      className={`relative overflow-hidden pt-5 pb-4 sm:pt-8 sm:pb-6 px-4 ${
-        isDesktop ? 'perspective-stage' : ''
-      }`}
+      className="relative overflow-clip pt-5 pb-4 sm:pt-8 sm:pb-6 px-4"
     >
       {/* Scroll-Driven Circular Mandala Behind Hero */}
       <motion.div
@@ -241,18 +246,8 @@ export default function HeroSection({ guest, onReplayWelcome }) {
           </button>
         </motion.div>
 
-        {/* Royal Palace Arch Invitation Card (skip group opacity/scale flattening on mobile to prevent 60MB VRAM lag) */}
+        {/* Royal Palace Arch Invitation Card (no nested 3D/opacity flattening on parent card -> silky 60/120fps) */}
         <motion.div
-          style={
-            isDesktop
-              ? {
-                  scale: cardScale,
-                  rotateX: cardRotateX,
-                  y: cardY,
-                  opacity: cardOpacity,
-                }
-              : undefined
-          }
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
@@ -581,27 +576,8 @@ export default function HeroSection({ guest, onReplayWelcome }) {
                 </span>
               </div>
 
-              {/* LIVE 1-Second Ticking Countdown */}
-              <div className="mt-6">
-                <div className="inline-flex items-center gap-2 mb-2.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#7A162A]">
-                  <span className="h-2 w-2 rounded-full bg-emerald-600 animate-pulse" />
-                  <span>
-                    {countdown.isPast ? t.hero.countdownStarted : t.hero.countdownLive}
-                  </span>
-                </div>
-
-                {!countdown.isPast && (
-                  <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
-                    <LiveCountdownUnit value={countdown.days} label={t.hero.days} pad={0} />
-                    <span className="font-serif-royal text-xl font-bold text-[#9E7322]" aria-hidden="true">:</span>
-                    <LiveCountdownUnit value={countdown.hours} label={t.hero.hours} />
-                    <span className="font-serif-royal text-xl font-bold text-[#9E7322]" aria-hidden="true">:</span>
-                    <LiveCountdownUnit value={countdown.minutes} label={t.hero.mins} />
-                    <span className="font-serif-royal text-xl font-bold text-[#9E7322]" aria-hidden="true">:</span>
-                    <LiveCountdownUnit value={countdown.seconds} label={t.hero.secs} />
-                  </div>
-                )}
-              </div>
+              {/* LIVE 1-Second Ticking Countdown (isolated component so ticks never re-render HeroSection) */}
+              <WeddingCountdown tHero={t.hero} />
 
               {/* Subtle, Tasteful Blessings Callout + Scroll Prompt CTA */}
               <div className="mt-8 relative z-30 flex flex-col items-center gap-4">

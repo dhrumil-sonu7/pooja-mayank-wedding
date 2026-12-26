@@ -326,7 +326,7 @@
   z-index: 2;
   opacity: 0.62;
   transform: translateZ(0);
-  contain: layout style paint;
+  contain: strict;
   transition: opacity 0.4s ease;
 }
 
@@ -406,8 +406,8 @@
 }
 
 @media (hover: hover) {
-  .glow-card::before {
-    opacity: 0.45;
+  .glow-card:not(:hover)::before {
+    opacity: 0;
   }
 }
 

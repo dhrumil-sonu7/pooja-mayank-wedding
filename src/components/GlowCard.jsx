@@ -178,6 +178,7 @@ export default function GlowCard({
         <span
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 z-[4] overflow-hidden rounded-[inherit]"
+          style={{ contain: 'strict', transform: 'translateZ(0)' }}
         >
           <span className="royal-sheen absolute inset-y-0 left-0 w-1/3 bg-[linear-gradient(90deg,transparent,rgba(255,244,207,0.22),transparent)]" />
         </span>
