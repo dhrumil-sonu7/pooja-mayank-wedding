@@ -22,9 +22,10 @@ export default function ScrollStage3D({
   });
 
   const smooth = useSpring(scrollYProgress, {
-    stiffness: 135,
+    stiffness: 150,
     damping: 26,
     restDelta: 0.001,
+    restSpeed: 0.01,
   });
 
   const rotXStart = depth === 'dramatic' ? 14 : 6;

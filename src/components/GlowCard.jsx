@@ -1,12 +1,28 @@
-import React, { useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
+
+// Shared single IntersectionObserver pauses off-screen glow-ring & sheen compositor layers
+let sharedObserver = null;
+function getGlowObserver() {
+  if (typeof IntersectionObserver === 'undefined') return null;
+  if (!sharedObserver) {
+    sharedObserver = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          entry.target.dataset.offscreen = entry.isIntersecting ? 'false' : 'true';
+        }
+      },
+      { rootMargin: '120px 0px 120px 0px', threshold: 0.01 },
+    );
+  }
+  return sharedObserver;
+}
 
 /**
  * 3D magnetic tilt + multi-layer bespoke glowing card.
- * Features:
- * 1. Continuous subtle animated conic halo ring tailored to the card's dual palette
- * 2. Cursor-tracked high-specularity radial light rim
- * 3. Soft ambient outer halo beneath the card
- * 4. Smooth GPU 3D perspective tilt with zero React re-renders per pointer move
+ * Optimizations (zero visual loss):
+ * - Caches bounding rect on enter/touchstart (zero forced layout thrashing on move)
+ * - Coalesces pointer/touch tilt updates into a single rAF per frame
+ * - Pauses off-screen ring & sheen animations via a shared IntersectionObserver
  */
 export default function GlowCard({
   children,
@@ -22,55 +38,93 @@ export default function GlowCard({
   sheen = false,
 }) {
   const cardRef = useRef(null);
+  const rectRef = useRef(null);
+  const rafRef = useRef(0);
+  const lastPosRef = useRef({ x: 0, y: 0 });
 
-  const applyTilt = (clientX, clientY) => {
-    if (!cardRef.current) return;
-    const rect = cardRef.current.getBoundingClientRect();
+  useEffect(() => {
+    const el = cardRef.current;
+    const obs = getGlowObserver();
+    if (!el || !obs) return undefined;
+    obs.observe(el);
+    return () => {
+      obs.unobserve(el);
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    };
+  }, []);
+
+  const flushTilt = () => {
+    rafRef.current = 0;
+    const el = cardRef.current;
+    if (!el) return;
+    const rect = rectRef.current || el.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
-    const x = clientX - rect.left;
-    const y = clientY - rect.top;
+    const x = lastPosRef.current.x - rect.left;
+    const y = lastPosRef.current.y - rect.top;
     const px = Math.min(1, Math.max(0, x / rect.width));
     const py = Math.min(1, Math.max(0, y / rect.height));
 
     const rotY = (px - 0.5) * tiltStrength * 2;
     const rotX = (0.5 - py) * tiltStrength * 2;
 
-    cardRef.current.style.setProperty('--mx', `${x}px`);
-    cardRef.current.style.setProperty('--my', `${y}px`);
+    el.style.setProperty('--mx', `${x.toFixed(1)}px`);
+    el.style.setProperty('--my', `${y.toFixed(1)}px`);
     if (tiltStrength > 0) {
-      cardRef.current.style.transform = `perspective(1150px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) translateZ(8px)`;
+      el.style.transform = `perspective(1150px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) translateZ(8px)`;
+    }
+  };
+
+  const scheduleTilt = (clientX, clientY) => {
+    lastPosRef.current = { x: clientX, y: clientY };
+    if (!rafRef.current) {
+      rafRef.current = requestAnimationFrame(flushTilt);
     }
   };
 
   const resetTilt = () => {
+    rectRef.current = null;
+    if (rafRef.current) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = 0;
+    }
     if (!cardRef.current) return;
     delete cardRef.current.dataset.touching;
     cardRef.current.style.transform =
       'perspective(1150px) rotateX(0deg) rotateY(0deg) translateZ(0px)';
   };
 
+  const handlePointerEnter = (e) => {
+    if (e.pointerType !== 'mouse' || !cardRef.current) return;
+    rectRef.current = cardRef.current.getBoundingClientRect();
+  };
+
   const handlePointerMove = (e) => {
     if (e.pointerType !== 'mouse') return;
-    applyTilt(e.clientX, e.clientY);
+    if (!rectRef.current && cardRef.current) {
+      rectRef.current = cardRef.current.getBoundingClientRect();
+    }
+    scheduleTilt(e.clientX, e.clientY);
   };
 
   const handleTouchStart = (e) => {
     const touch = e.touches[0];
     if (!touch || !cardRef.current) return;
+    rectRef.current = cardRef.current.getBoundingClientRect();
     cardRef.current.dataset.touching = 'true';
-    applyTilt(touch.clientX, touch.clientY);
+    scheduleTilt(touch.clientX, touch.clientY);
   };
 
   const handleTouchMove = (e) => {
     const touch = e.touches[0];
     if (!touch) return;
-    applyTilt(touch.clientX, touch.clientY);
+    scheduleTilt(touch.clientX, touch.clientY);
   };
 
   return (
     <div
       id={id}
       ref={cardRef}
+      onPointerEnter={handlePointerEnter}
       onPointerMove={handlePointerMove}
       onPointerLeave={resetTilt}
       onTouchStart={handleTouchStart}
@@ -87,7 +141,7 @@ export default function GlowCard({
       }}
       className={`glow-card ${className}`}
     >
-      {/* Animated subtle conic halo ring tailored to card's theme */}
+      {/* Pure GPU-rotated conic halo ring tailored to card's theme */}
       <span aria-hidden="true" className="glow-card-ring" />
       {sheen && (
         <span

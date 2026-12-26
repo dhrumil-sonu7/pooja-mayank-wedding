@@ -182,18 +182,19 @@ export default function NamasteIntroOverlay({ visible, guest, onComplete }) {
         }
         if (p.x > canvas.width + 24) p.x = -18;
 
-        ctx.save();
+        const c = Math.cos(p.rot);
+        const sn = Math.sin(p.rot);
         ctx.globalAlpha = p.alpha;
-        ctx.translate(p.x, p.y);
-        ctx.rotate(p.rot);
+        ctx.setTransform(c, sn, -sn, c, p.x, p.y);
         ctx.fillStyle = p.color;
         ctx.beginPath();
         ctx.moveTo(0, -p.size);
         ctx.bezierCurveTo(p.size * 0.72, -p.size * 0.35, p.size * 0.6, p.size * 0.7, 0, p.size);
         ctx.bezierCurveTo(-p.size * 0.6, p.size * 0.7, -p.size * 0.72, -p.size * 0.35, 0, -p.size);
         ctx.fill();
-        ctx.restore();
       }
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.globalAlpha = 1;
     };
     tick();
 
@@ -234,6 +235,16 @@ export default function NamasteIntroOverlay({ visible, guest, onComplete }) {
 
   useEffect(() => {
     if (!visible) {
+      const v = videoElRef.current;
+      if (v) {
+        try {
+          v.pause();
+          v.removeAttribute('src');
+          v.load();
+        } catch {
+          // ignore
+        }
+      }
       finishedRef.current = false;
       setProgress(0);
       setIsReady(false);
@@ -347,12 +358,13 @@ export default function NamasteIntroOverlay({ visible, guest, onComplete }) {
             ))}
           </div>
 
-          {/* Soft Breathing Champagne-Gold Halo behind the Namaste portrait */}
+          {/* Soft Breathing Champagne-Gold Halo behind the Namaste portrait (pre-feathered, zero blur pass!) */}
           <motion.div
             aria-hidden="true"
             animate={{ scale: [0.95, 1.07, 0.95], opacity: [0.55, 0.85, 0.55] }}
             transition={{ repeat: Infinity, duration: 7.5, ease: 'easeInOut' }}
-            className="pointer-events-none absolute z-[2] h-[380px] w-[380px] rounded-full bg-[radial-gradient(circle,rgba(244,216,138,0.42)_0%,rgba(200,155,60,0.16)_48%,transparent_76%)] blur-2xl sm:h-[560px] sm:w-[560px]"
+            style={{ willChange: 'transform, opacity', transform: 'translateZ(0)' }}
+            className="pointer-events-none absolute z-[2] h-[420px] w-[420px] rounded-full bg-[radial-gradient(circle,rgba(244,216,138,0.42)_0%,rgba(200,155,60,0.16)_42%,transparent_72%)] sm:h-[600px] sm:w-[600px]"
           />
 
           <div className="pointer-events-none fixed inset-3 z-[3] rounded-[26px] border border-[#7a162a]/22 sm:inset-5" />

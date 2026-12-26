@@ -267,7 +267,9 @@ export default function GuestGate({
     let time = 0;
     const tick = () => {
       raf = requestAnimationFrame(tick);
+      if (document.hidden) return;
       time += 0.014;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
       if (ribbonGrads.length === 3) {
@@ -309,14 +311,15 @@ export default function GuestGate({
         }
 
         const twinkle = 0.76 + 0.24 * Math.sin(s.phase * 1.9);
-        ctx.save();
         ctx.globalAlpha = s.alpha * twinkle;
-        ctx.translate(s.x, s.y);
         if (s.kind === 'diya') {
           const sz = s.r * 7.6;
+          ctx.setTransform(1, 0, 0, 1, s.x, s.y);
           ctx.drawImage(diyaSprite, -sz / 2, -sz / 2, sz, sz);
         } else if (s.kind === 'petal') {
-          ctx.rotate(s.rot);
+          const c = Math.cos(s.rot);
+          const sn = Math.sin(s.rot);
+          ctx.setTransform(c, sn, -sn, c, s.x, s.y);
           ctx.fillStyle = s.color;
           ctx.beginPath();
           ctx.ellipse(0, 0, s.r * 0.58, s.r, 0, 0, Math.PI * 2);
@@ -324,10 +327,12 @@ export default function GuestGate({
         } else {
           const sprite = emberSprites.get(s.color);
           const sz = s.r * 6.4;
+          ctx.setTransform(1, 0, 0, 1, s.x, s.y);
           if (sprite) ctx.drawImage(sprite, -sz / 2, -sz / 2, sz, sz);
         }
-        ctx.restore();
       }
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.globalAlpha = 1;
     };
     tick();
 
@@ -672,7 +677,8 @@ export default function GuestGate({
             <motion.div
               animate={{ x: ['-6%', '6%', '-6%'] }}
               transition={{ repeat: Infinity, duration: 18, ease: 'easeInOut' }}
-              className="pointer-events-none absolute inset-x-[-10%] bottom-10 h-28 bg-[radial-gradient(ellipse_55%_60%_at_50%_60%,rgba(244,216,138,0.16),rgba(122,22,42,0.12)_50%,transparent_76%)] blur-2xl"
+              style={{ willChange: 'transform', transform: 'translateZ(0)' }}
+              className="pointer-events-none absolute inset-x-[-10%] bottom-10 h-32 bg-[radial-gradient(ellipse_55%_60%_at_50%_60%,rgba(244,216,138,0.16),rgba(122,22,42,0.1)_48%,transparent_74%)]"
             />
           </motion.div>
 
@@ -765,34 +771,36 @@ export default function GuestGate({
                 <CornerOrnament className="pointer-events-none absolute bottom-2.5 left-2.5 sm:bottom-3.5 sm:left-3.5 w-6 h-6 sm:w-7 sm:h-7 text-[#C89B3C]" flipY />
                 <CornerOrnament className="pointer-events-none absolute bottom-2.5 right-2.5 sm:bottom-3.5 sm:right-3.5 w-6 h-6 sm:w-7 sm:h-7 text-[#C89B3C]" flipX flipY />
 
-                {/* 1. Language Switcher inside top of card */}
+                {/* 1. Language Switcher inside top of card — generous bottom clearance from rotating dashed crests */}
                 <motion.div
                   initial={{ opacity: 0, y: -10 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.12, duration: 0.6 }}
-                  className="relative z-10 mb-2 sm:mb-3 [@media(max-height:700px)]:mb-1.5 flex justify-center scale-[0.94] sm:scale-100 origin-center"
+                  className="relative z-20 mb-5 sm:mb-7 [@media(max-height:700px)]:mb-5 [@media(max-height:580px)]:mb-4 flex justify-center scale-[0.94] sm:scale-100 origin-center"
                 >
                   <LanguageSwitcher variant="light" layoutKey="langPillGate" />
                 </motion.div>
 
-                {/* 2. Dual Deity Crests — Ganesha & Shreenathji (50/50 centered grid) */}
+                {/* 2. Dual Deity Crests — Ganesha & Shreenathji (50/50 centered grid, cleared of rotating dashed corner!) */}
                 <motion.div
                   initial={{ opacity: 0, scale: 0.9 }}
                   animate={{ opacity: 1, scale: 1 }}
                   transition={{ delay: 0.2, duration: 0.7 }}
-                  className="relative z-10 mx-auto mb-1.5 sm:mb-2 [@media(max-height:700px)]:mb-1 grid w-full max-w-[320px] sm:max-w-[356px] grid-cols-[1fr_auto_1fr] items-start gap-2 sm:gap-5"
+                  className="relative z-10 mx-auto mt-1 mb-1.5 sm:mb-2 [@media(max-height:700px)]:mb-1 grid w-full max-w-[320px] sm:max-w-[356px] grid-cols-[1fr_auto_1fr] items-start gap-2 sm:gap-5"
                 >
                   <motion.div
                     animate={{ y: [0, -3, 0] }}
                     transition={{ repeat: Infinity, duration: 4.6, ease: 'easeInOut' }}
-                    className="flex flex-col items-center justify-self-center gap-1 text-center"
+                    style={{ willChange: 'transform' }}
+                    className="flex flex-col items-center justify-self-center gap-1.5 text-center"
                   >
-                    <div className="relative flex h-[44px] w-[44px] min-[390px]:h-[50px] min-[390px]:w-[50px] sm:h-[62px] sm:w-[62px] [@media(max-height:600px)]:h-[38px] [@media(max-height:600px)]:w-[38px] items-center justify-center rounded-xl sm:rounded-2xl border border-[#C89B3C]/65 bg-[#FFFDF8] p-1 sm:p-1.5 shadow-[0_6px_18px_rgba(92,16,32,0.16)]">
+                    <div className="relative flex h-[44px] w-[44px] min-[390px]:h-[50px] min-[390px]:w-[50px] sm:h-[60px] sm:w-[60px] [@media(max-height:600px)]:h-[38px] [@media(max-height:600px)]:w-[38px] items-center justify-center rounded-xl sm:rounded-2xl border border-[#C89B3C]/65 bg-[#FFFDF8] p-1 sm:p-1.5 shadow-[0_6px_18px_rgba(92,16,32,0.16)]">
                       <motion.span
                         aria-hidden="true"
                         animate={{ rotate: 360 }}
                         transition={{ repeat: Infinity, duration: 22, ease: 'linear' }}
-                        className="pointer-events-none absolute -inset-1 sm:-inset-1.5 rounded-xl sm:rounded-2xl border border-dashed border-[#C89B3C]/55"
+                        style={{ willChange: 'transform' }}
+                        className="pointer-events-none absolute -inset-1 rounded-xl sm:rounded-2xl border border-dashed border-[#C89B3C]/55"
                       />
                       <img
                         src={ganeshaIdolImg}
@@ -810,14 +818,16 @@ export default function GuestGate({
                   <motion.div
                     animate={{ y: [0, -3, 0] }}
                     transition={{ repeat: Infinity, duration: 4.6, delay: 0.6, ease: 'easeInOut' }}
-                    className="flex flex-col items-center justify-self-center gap-1 text-center"
+                    style={{ willChange: 'transform' }}
+                    className="flex flex-col items-center justify-self-center gap-1.5 text-center"
                   >
-                    <div className="relative flex h-[44px] w-[44px] min-[390px]:h-[50px] min-[390px]:w-[50px] sm:h-[62px] sm:w-[62px] [@media(max-height:600px)]:h-[38px] [@media(max-height:600px)]:w-[38px] items-center justify-center rounded-xl sm:rounded-2xl border border-[#C89B3C]/65 bg-[#FFFDF8] p-1 sm:p-1.5 shadow-[0_6px_18px_rgba(92,16,32,0.16)]">
+                    <div className="relative flex h-[44px] w-[44px] min-[390px]:h-[50px] min-[390px]:w-[50px] sm:h-[60px] sm:w-[60px] [@media(max-height:600px)]:h-[38px] [@media(max-height:600px)]:w-[38px] items-center justify-center rounded-xl sm:rounded-2xl border border-[#C89B3C]/65 bg-[#FFFDF8] p-1 sm:p-1.5 shadow-[0_6px_18px_rgba(92,16,32,0.16)]">
                       <motion.span
                         aria-hidden="true"
                         animate={{ rotate: -360 }}
                         transition={{ repeat: Infinity, duration: 22, ease: 'linear' }}
-                        className="pointer-events-none absolute -inset-1 sm:-inset-1.5 rounded-xl sm:rounded-2xl border border-dashed border-[#7A162A]/35"
+                        style={{ willChange: 'transform' }}
+                        className="pointer-events-none absolute -inset-1 rounded-xl sm:rounded-2xl border border-dashed border-[#7A162A]/35"
                       />
                       <img
                         src={shreenathjiIdolImg}

@@ -168,6 +168,7 @@ function AppContent() {
   useEffect(() => {
     if (phase !== 'gate' || typeof window === 'undefined') return;
     let cancelled = false;
+    let preloadVideo = null;
     const warmTimer = setTimeout(() => {
       if (cancelled) return;
       const urls = [
@@ -190,8 +191,8 @@ function AppContent() {
         }
       });
 
-      const preloadVideo = document.createElement('video');
-      preloadVideo.preload = 'auto';
+      preloadVideo = document.createElement('video');
+      preloadVideo.preload = 'metadata';
       preloadVideo.muted = true;
       preloadVideo.playsInline = true;
       preloadVideo.src = '/videos/bride-groom-namaste.mp4';
@@ -200,6 +201,16 @@ function AppContent() {
     return () => {
       cancelled = true;
       clearTimeout(warmTimer);
+      if (preloadVideo) {
+        try {
+          preloadVideo.pause();
+          preloadVideo.removeAttribute('src');
+          preloadVideo.load();
+        } catch {
+          // ignore
+        }
+        preloadVideo = null;
+      }
     };
   }, [phase]);
 
@@ -352,8 +363,8 @@ function AppContent() {
           />
 
           {/* Existing Royal Ivory/Maroon/Gold Wedding Invitation Content */}
-          <div className="relative bg-royal-palace overflow-x-clip">
-            <RoyalAtmosphere />
+          {phase === 'main' && !showNamaste && <RoyalAtmosphere />}
+          <div className="relative z-10 overflow-x-clip">
             <SacredHeader />
             <main>
               <HeroSection

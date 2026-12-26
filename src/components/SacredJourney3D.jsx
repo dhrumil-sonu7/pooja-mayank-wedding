@@ -40,21 +40,39 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
 
   const [hasShivaVideo, setHasShivaVideo] = useState(true);
   const [hasGaneshVideo, setHasGaneshVideo] = useState(true);
+  const [videosAttached, setVideosAttached] = useState(active);
   const shivaVideoRef = useRef(null);
   const ganeshVideoRef = useRef(null);
 
+  // Release ~70MB of iOS WebKit GPU video surfaces when inactive or scrolled past Ganesh Ji into #hero
   useEffect(() => {
-    if (shivaVideoRef.current) {
-      shivaVideoRef.current.setAttribute('webkit-playsinline', 'true');
-      shivaVideoRef.current.setAttribute('x-webkit-airplay', 'deny');
+    const release = (el) => {
+      if (!el) return;
+      try {
+        el.pause();
+        el.removeAttribute('src');
+        el.load();
+      } catch {
+        // ignore
+      }
+    };
+    if (!videosAttached) {
+      release(shivaVideoRef.current);
+      release(ganeshVideoRef.current);
+    } else {
+      if (shivaVideoRef.current) {
+        shivaVideoRef.current.setAttribute('webkit-playsinline', 'true');
+        shivaVideoRef.current.setAttribute('x-webkit-airplay', 'deny');
+      }
+      if (ganeshVideoRef.current) {
+        ganeshVideoRef.current.setAttribute('webkit-playsinline', 'true');
+        ganeshVideoRef.current.setAttribute('x-webkit-airplay', 'deny');
+      }
     }
-    if (ganeshVideoRef.current) {
-      ganeshVideoRef.current.setAttribute('webkit-playsinline', 'true');
-      ganeshVideoRef.current.setAttribute('x-webkit-airplay', 'deny');
-    }
-  }, []);
+  }, [videosAttached]);
 
-  // Bulletproof 3-state viewport pin controller (prevents mobile URL-bar / overflow-x-clip sticky drift!)
+  // Bulletproof 3-state viewport pin controller with state caching (zero wasted style writes!)
+  const pinStateRef = useRef({ mode: 'init', vh: 0 });
   useEffect(() => {
     const syncPin = () => {
       const wrap = wrapperRef.current;
@@ -62,42 +80,56 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
       if (!wrap || !stage) return;
 
       if (!active) {
-        stage.style.position = 'absolute';
-        stage.style.top = '0px';
-        stage.style.bottom = 'auto';
-        stage.style.left = '0px';
-        stage.style.right = '0px';
-        stage.style.height = '100svh';
+        if (pinStateRef.current.mode !== 'inactive') {
+          pinStateRef.current = { mode: 'inactive', vh: 0 };
+          stage.style.position = 'absolute';
+          stage.style.top = '0px';
+          stage.style.bottom = 'auto';
+          stage.style.left = '0px';
+          stage.style.right = '0px';
+          stage.style.height = '100svh';
+          setVideosAttached(false);
+        }
         return;
       }
 
       const rect = wrap.getBoundingClientRect();
       const vh = window.innerHeight || document.documentElement.clientHeight;
+      const nextMode = rect.top > 0 ? 'before' : rect.bottom > vh ? 'fixed' : 'after';
 
-      if (rect.top > 0) {
-        // Before entering the 3D scroll journey
+      if (
+        pinStateRef.current.mode === nextMode &&
+        (nextMode === 'fixed' || pinStateRef.current.vh === vh)
+      ) {
+        return;
+      }
+      pinStateRef.current = { mode: nextMode, vh };
+      setVideosAttached(nextMode !== 'after');
+
+      if (nextMode === 'before') {
         stage.style.position = 'absolute';
         stage.style.top = '0px';
         stage.style.bottom = 'auto';
         stage.style.left = '0px';
         stage.style.right = '0px';
         stage.style.height = `${vh}px`;
-      } else if (rect.bottom > vh) {
-        // Active scroll animation: LOCKED static to live mobile/desktop viewport (top: 0, bottom: 0)
+        stage.style.pointerEvents = 'auto';
+      } else if (nextMode === 'fixed') {
         stage.style.position = 'fixed';
         stage.style.top = '0px';
         stage.style.bottom = '0px';
         stage.style.left = '0px';
         stage.style.right = '0px';
         stage.style.height = 'auto';
+        stage.style.pointerEvents = 'auto';
       } else {
-        // All scroll animations finished: release cleanly at bottom so lower page scrolls into view
         stage.style.position = 'absolute';
         stage.style.top = 'auto';
         stage.style.bottom = '0px';
         stage.style.left = '0px';
         stage.style.right = '0px';
         stage.style.height = `${vh}px`;
+        stage.style.pointerEvents = 'none';
       }
     };
 
@@ -107,13 +139,11 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
     window.addEventListener('resize', syncPin, { passive: true });
     window.addEventListener('orientationchange', syncPin, { passive: true });
     vv?.addEventListener('resize', syncPin, { passive: true });
-    vv?.addEventListener('scroll', syncPin, { passive: true });
     return () => {
       window.removeEventListener('scroll', syncPin);
       window.removeEventListener('resize', syncPin);
       window.removeEventListener('orientationchange', syncPin);
       vv?.removeEventListener('resize', syncPin);
-      vv?.removeEventListener('scroll', syncPin);
     };
   }, [active]);
 
@@ -121,7 +151,12 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
     target: wrapperRef,
     offset: ['start start', 'end end'],
   });
-  const smooth = useSpring(scrollYProgress, { stiffness: 190, damping: 30, restDelta: 0.0005 });
+  const smooth = useSpring(scrollYProgress, {
+    stiffness: 190,
+    damping: 30,
+    restDelta: 0.0005,
+    restSpeed: 0.01,
+  });
 
   // ----- Scene 1: Whole Kailash Parvat -----
   const kailashOpacity = useTransform(smooth, [0, 0.2, 0.31], [1, 0.92, 0]);
@@ -161,12 +196,14 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
   const portalOpacity = useTransform(smooth, [0.83, 0.91, 1], [0, 1, 1]);
   const portalScale = useTransform(smooth, [0.83, 0.96, 1], [0.84, 1.0, 1.02]);
 
-  // Keep dark seamless backing directly behind alpha-masked videos and transition gracefully
-  const bgTransition = useTransform(
-    smooth,
-    [0, 0.25, 0.55, 0.84, 0.97],
-    ['#120206', '#0e0205', '#0a0204', '#1d0309', '#32060f'],
-  );
+  // GPU visibility culling: prevents invisible buttons from blocking taps & frees iOS WebKit video layers!
+  const kailashVisibility = useTransform(smooth, (v) => (v > 0.32 ? 'hidden' : 'visible'));
+  const shivaVisibility = useTransform(smooth, (v) => (v < 0.17 || v > 0.61 ? 'hidden' : 'visible'));
+  const ganeshVisibility = useTransform(smooth, (v) => (v < 0.51 || v > 0.92 ? 'hidden' : 'visible'));
+  const portalVisibility = useTransform(smooth, (v) => (v < 0.82 ? 'hidden' : 'visible'));
+
+  // Pure GPU opacity tint overlay instead of animating backgroundColor (eliminates full-screen repaints!)
+  const royalTintOpacity = useTransform(smooth, [0.76, 0.96], [0, 1]);
 
   const spawnPetals = (amount = 42, mode = 'marigold') => {
     const c = petalCanvasRef.current;
@@ -214,6 +251,7 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
         canvas.width = nextW;
         canvas.height = nextH;
       }
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       const alive = [];
       for (const p of petalsRef.current) {
@@ -223,18 +261,19 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
         p.rot += p.vrot;
         if (p.y > canvas.height * 0.85) p.alpha -= 0.02;
         if (p.alpha > 0 && p.y < canvas.height + 30) {
-          ctx.save();
+          const c = Math.cos(p.rot);
+          const sn = Math.sin(p.rot);
           ctx.globalAlpha = p.alpha;
-          ctx.translate(p.x, p.y);
-          ctx.rotate(p.rot);
+          ctx.setTransform(c, sn, -sn, c, p.x, p.y);
           ctx.fillStyle = p.color;
           ctx.beginPath();
           ctx.ellipse(0, 0, p.size * 0.55, p.size, 0, 0, Math.PI * 2);
           ctx.fill();
-          ctx.restore();
           alive.push(p);
         }
       }
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.globalAlpha = 1;
       petalsRef.current = alive;
     };
     tick();
@@ -372,7 +411,8 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
   const jumpToProgress = (frac) => {
     const wrap = wrapperRef.current;
     if (!wrap) return;
-    const top = wrap.offsetTop + (wrap.offsetHeight - window.innerHeight) * frac;
+    const wrapTop = wrap.getBoundingClientRect().top + window.scrollY;
+    const top = wrapTop + (wrap.offsetHeight - window.innerHeight) * frac;
     window.scrollTo({ top, behavior: 'smooth' });
   };
 
@@ -475,13 +515,19 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
     <section
       id="sacred-journey"
       ref={wrapperRef}
-      className="relative z-10 h-[480vh] w-full bg-[#120206]"
+      className="relative z-10 h-[480svh] w-full bg-[#120206]"
     >
-      <motion.div
+      <div
         ref={stageRef}
-        style={{ backgroundColor: bgTransition, touchAction: 'pan-y' }}
-        className="absolute inset-x-0 top-0 z-20 h-[100svh] w-full overflow-hidden [perspective:1600px]"
+        style={{ backgroundColor: '#0e0205', touchAction: 'pan-y' }}
+        className="absolute inset-x-0 top-0 z-0 h-[100svh] w-full overflow-hidden [perspective:1600px]"
       >
+        {/* GPU-composited royal maroon portal background fade (replaces repaint-heavy backgroundColor tween!) */}
+        <motion.div
+          aria-hidden="true"
+          style={{ opacity: royalTintOpacity, willChange: 'opacity', transform: 'translateZ(0)' }}
+          className="pointer-events-none absolute inset-0 z-0 bg-[radial-gradient(ellipse_at_center,#4a0d18_0%,#26040b_68%,#180207_100%)]"
+        />
         {/* Persistent Fluttering Petal & Gold Shower inside sticky stage */}
         <canvas
           ref={petalCanvasRef}
@@ -506,6 +552,7 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
         <motion.div
           style={{
             opacity: kailashOpacity,
+            visibility: kailashVisibility,
             scale: kailashScale,
             y: kailashY,
             willChange: 'transform, opacity',
@@ -524,8 +571,8 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
 
         <motion.div
           aria-hidden="true"
-          style={{ x: mistDriftX, opacity: kailashOpacity }}
-          className="pointer-events-none absolute inset-x-[-10%] bottom-0 z-[1] h-64 bg-[radial-gradient(ellipse_at_50%_100%,rgba(244,216,138,0.24),transparent_70%)] blur-2xl"
+          style={{ x: mistDriftX, opacity: kailashOpacity, willChange: 'transform, opacity' }}
+          className="pointer-events-none absolute inset-x-[-10%] bottom-0 z-[1] h-72 bg-[radial-gradient(ellipse_at_50%_100%,rgba(244,216,138,0.22)_0%,rgba(244,216,138,0.08)_40%,transparent_72%)]"
         />
 
         <motion.div
@@ -557,22 +604,27 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
         <motion.div
           style={{
             opacity: shivaOpacity,
+            visibility: shivaVisibility,
             scale: shivaScale,
             rotateX: shivaRotX,
             rotateY: shivaRotY,
-            transformStyle: 'preserve-3d',
-            WebkitTransformStyle: 'preserve-3d',
             backfaceVisibility: 'hidden',
             WebkitBackfaceVisibility: 'hidden',
             willChange: 'transform, opacity',
           }}
           className="pointer-events-none absolute inset-0 z-[5] flex items-center justify-center px-4 pb-16 pt-16 sm:px-6 sm:py-0 [@media(orientation:landscape)_and_(max-height:540px)]:pb-12 [@media(orientation:landscape)_and_(max-height:540px)]:pt-14"
         >
-          {/* Rotating Golden-Maroon Celestial Ray Halo behind Shiv-Parvati */}
+          {/* Rotating Golden-Maroon Celestial Ray Halo behind Shiv-Parvati (radial-masked, zero blur-2xl pass!) */}
           <motion.div
             aria-hidden="true"
-            style={{ rotate: shivaRayRot, willChange: 'transform', transform: 'translateZ(0)' }}
-            className="absolute h-[380px] w-[380px] rounded-full bg-[conic-gradient(from_0deg,rgba(200,155,60,0.26),transparent_25deg,rgba(244,216,138,0.26)_50deg,transparent_78deg,rgba(122,22,42,0.28)_120deg,transparent_150deg,rgba(244,216,138,0.24)_200deg,transparent_240deg,rgba(200,155,60,0.24)_300deg,transparent_340deg)] blur-2xl sm:h-[620px] sm:w-[620px] lg:h-[760px] lg:w-[760px]"
+            style={{
+              rotate: shivaRayRot,
+              willChange: 'transform',
+              transform: 'translateZ(0)',
+              maskImage: 'radial-gradient(circle, #000 0%, rgba(0,0,0,0.68) 38%, rgba(0,0,0,0.2) 58%, transparent 72%)',
+              WebkitMaskImage: 'radial-gradient(circle, #000 0%, rgba(0,0,0,0.68) 38%, rgba(0,0,0,0.2) 58%, transparent 72%)',
+            }}
+            className="absolute h-[400px] w-[400px] rounded-full bg-[conic-gradient(from_0deg,rgba(200,155,60,0.28),transparent_25deg,rgba(244,216,138,0.28)_50deg,transparent_78deg,rgba(122,22,42,0.3)_120deg,transparent_150deg,rgba(244,216,138,0.26)_200deg,transparent_240deg,rgba(200,155,60,0.26)_300deg,transparent_340deg)] sm:h-[640px] sm:w-[640px] lg:h-[780px] lg:w-[780px]"
           />
 
           <div className="relative flex max-w-6xl flex-col items-center justify-center gap-3 sm:gap-6 lg:flex-row lg:gap-12 [@media(orientation:landscape)_and_(max-height:540px)]:flex-row [@media(orientation:landscape)_and_(max-height:540px)]:gap-6">
@@ -590,10 +642,10 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
                 <div className="relative aspect-[2160/2648] w-full">
                   <video
                     ref={shivaVideoRef}
-                    src="/videos/shiv-parvati-blessing.mp4"
+                    src={videosAttached ? '/videos/shiv-parvati-blessing.mp4' : undefined}
                     muted
                     playsInline
-                    preload="auto"
+                    preload={videosAttached ? 'metadata' : 'none'}
                     poster="/assets/art/shiv-parvati-blessing-poster.jpg"
                     onEnded={() => {
                       shivaVideoEndedRef.current = true;
@@ -601,7 +653,9 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
                       setBlessedShiva(true);
                       spawnPetals(46, 'gold');
                     }}
-                    onError={() => setHasShivaVideo(false)}
+                    onError={() => {
+                      if (videosAttached) setHasShivaVideo(false);
+                    }}
                     className="h-full w-full object-cover object-center"
                     style={{
                       maskImage: "url('/assets/art/shiv-parvati-video-mask.png')",
@@ -629,7 +683,7 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
                 transition={{ repeat: Infinity, duration: 3.4, ease: 'easeInOut' }}
                 className={`pointer-events-none absolute ${
                   hasShivaVideo ? 'left-[29.2%] top-[83%]' : 'left-[34%] top-[76%]'
-                } h-16 w-16 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(255,220,120,0.75)_0%,rgba(242,148,52,0.28)_42%,transparent_72%)] blur-md`}
+                } h-16 w-16 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(255,220,120,0.75)_0%,rgba(242,148,52,0.28)_42%,transparent_72%)]`}
               />
 
               {/* Subtle static flare ONLY on image fallback */}
@@ -716,21 +770,26 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
         <motion.div
           style={{
             opacity: ganeshOpacity,
+            visibility: ganeshVisibility,
             scale: ganeshScale,
             rotateY: ganeshRotY,
-            transformStyle: 'preserve-3d',
-            WebkitTransformStyle: 'preserve-3d',
             backfaceVisibility: 'hidden',
             WebkitBackfaceVisibility: 'hidden',
             willChange: 'transform, opacity',
           }}
           className="pointer-events-none absolute inset-0 z-[6] flex items-center justify-center px-4 pb-16 pt-16 sm:px-6 sm:py-0 [@media(orientation:landscape)_and_(max-height:540px)]:pb-12 [@media(orientation:landscape)_and_(max-height:540px)]:pt-14"
         >
-          {/* Warm Rotating Marigold-Gold-Crimson Sunbeam Halo behind Ganesh Ji */}
+          {/* Warm Rotating Marigold-Gold-Crimson Sunbeam Halo behind Ganesh Ji (radial-masked, zero blur-2xl pass!) */}
           <motion.div
             aria-hidden="true"
-            style={{ rotate: ganeshHaloRot, willChange: 'transform', transform: 'translateZ(0)' }}
-            className="absolute h-[380px] w-[380px] rounded-full bg-[conic-gradient(from_0deg,rgba(242,184,72,0.28),transparent_24deg,rgba(154,27,50,0.24)_52deg,transparent_80deg,rgba(242,184,72,0.24)_130deg,transparent_165deg,rgba(224,96,52,0.2)_220deg,transparent_255deg,rgba(242,184,72,0.28)_310deg)] blur-2xl sm:h-[620px] sm:w-[620px] lg:h-[780px] lg:w-[780px]"
+            style={{
+              rotate: ganeshHaloRot,
+              willChange: 'transform',
+              transform: 'translateZ(0)',
+              maskImage: 'radial-gradient(circle, #000 0%, rgba(0,0,0,0.68) 38%, rgba(0,0,0,0.2) 58%, transparent 72%)',
+              WebkitMaskImage: 'radial-gradient(circle, #000 0%, rgba(0,0,0,0.68) 38%, rgba(0,0,0,0.2) 58%, transparent 72%)',
+            }}
+            className="absolute h-[400px] w-[400px] rounded-full bg-[conic-gradient(from_0deg,rgba(242,184,72,0.3),transparent_24deg,rgba(154,27,50,0.26)_52deg,transparent_80deg,rgba(242,184,72,0.26)_130deg,transparent_165deg,rgba(224,96,52,0.22)_220deg,transparent_255deg,rgba(242,184,72,0.3)_310deg)] sm:h-[640px] sm:w-[640px] lg:h-[780px] lg:w-[780px]"
           />
 
           <div className="relative flex max-w-6xl flex-col items-center justify-center gap-3 sm:gap-6 lg:flex-row-reverse lg:gap-12 [@media(orientation:landscape)_and_(max-height:540px)]:flex-row-reverse [@media(orientation:landscape)_and_(max-height:540px)]:gap-6">
@@ -761,17 +820,19 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
                 <div className="relative aspect-[1080/1920] w-full">
                   <video
                     ref={ganeshVideoRef}
-                    src="/videos/ganesh-greeting.mp4"
+                    src={videosAttached ? '/videos/ganesh-greeting.mp4' : undefined}
                     muted
                     playsInline
-                    preload="auto"
+                    preload={videosAttached ? 'metadata' : 'none'}
                     poster="/assets/art/ganesh-greeting-poster.jpg"
                     onEnded={() => {
                       ganeshVideoEndedRef.current = true;
                       setGaneshVideoState('ended');
                       spawnPetals(46, 'marigold');
                     }}
-                    onError={() => setHasGaneshVideo(false)}
+                    onError={() => {
+                      if (videosAttached) setHasGaneshVideo(false);
+                    }}
                     className="h-full w-full object-cover object-center"
                     style={{
                       maskImage: "url('/assets/art/ganesh-video-mask.png')",
@@ -917,7 +978,7 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
 
         {/* ==================== SCENE 4: ENTER ROYAL INVITATION PORTAL ==================== */}
         <motion.div
-          style={{ opacity: portalOpacity, scale: portalScale }}
+          style={{ opacity: portalOpacity, visibility: portalVisibility, scale: portalScale }}
           className="pointer-events-none absolute inset-0 z-[7] flex flex-col items-center justify-center px-6 text-center"
         >
           <span className="inline-flex items-center gap-1.5 rounded-full border border-[#e8c97a]/55 bg-[#26040b]/85 px-4 py-1 text-[10px] font-semibold uppercase tracking-[0.24em] text-[#f4d88a] backdrop-blur-md">
@@ -1025,7 +1086,7 @@ export default function SacredJourney3D({ guest, soundEnabled = true, active = t
             );
           })}
         </nav>
-      </motion.div>
+      </div>
     </section>
   );
 }

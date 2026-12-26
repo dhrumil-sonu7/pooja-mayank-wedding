@@ -138,16 +138,61 @@ const DAY_THEMES = {
 
 function DayVideoSlot({ dayId, theme, locDay, tSchedule }) {
   const videoUrl = resolveDayVideo(dayId);
+  const slotRef = useRef(null);
   const videoRef = useRef(null);
+  const [nearViewport, setNearViewport] = useState(false);
   const [playing, setPlaying] = useState(true);
+  const [userPaused, setUserPaused] = useState(false);
   const [videoAspect, setVideoAspect] = useState('4 / 3');
+
+  // Gate HD video decoding to nearby cards so iPhone WebKit (Safari & Chrome) stays well under decoder/GPU RAM limits
+  useEffect(() => {
+    const el = slotRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setNearViewport(true);
+      return undefined;
+    }
+    const obs = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        const visible = entry.isIntersecting;
+        setNearViewport((prev) => prev || visible);
+        const v = videoRef.current;
+        if (!v) return;
+        if (visible && !userPaused) {
+          v.play().catch(() => {});
+          setPlaying(true);
+        } else if (!visible && !v.paused) {
+          v.pause();
+          setPlaying(false);
+        }
+      },
+      { rootMargin: '240px 0px 240px 0px', threshold: 0.01 },
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, [userPaused]);
+
+  useEffect(() => {
+    const v = videoRef.current;
+    if (!v || !nearViewport) return;
+    v.setAttribute('webkit-playsinline', 'true');
+    v.setAttribute('x-webkit-airplay', 'deny');
+    if (!userPaused) {
+      v.play().catch(() => {});
+      setPlaying(true);
+    }
+  }, [nearViewport]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const togglePlay = () => {
     if (!videoRef.current) return;
     if (videoRef.current.paused) {
-      videoRef.current.play();
+      setUserPaused(false);
+      videoRef.current.play().catch(() => {});
       setPlaying(true);
     } else {
+      setUserPaused(true);
       videoRef.current.pause();
       setPlaying(false);
     }
@@ -162,6 +207,7 @@ function DayVideoSlot({ dayId, theme, locDay, tSchedule }) {
 
   return (
     <motion.div
+      ref={slotRef}
       initial={{ opacity: 0, y: 20, scale: 0.96 }}
       whileInView={{ opacity: 1, y: 0, scale: 1 }}
       viewport={{ once: true, amount: 0.35 }}
@@ -175,12 +221,11 @@ function DayVideoSlot({ dayId, theme, locDay, tSchedule }) {
         >
           <video
             ref={videoRef}
-            src={videoUrl}
-            autoPlay
+            src={nearViewport ? videoUrl : undefined}
             muted
             loop
             playsInline
-            preload="metadata"
+            preload={nearViewport ? 'metadata' : 'none'}
             onLoadedMetadata={handleVideoMetadata}
             className="block w-full h-full object-contain"
           />

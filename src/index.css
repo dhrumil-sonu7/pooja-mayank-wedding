@@ -267,16 +267,13 @@
   will-change: transform, opacity;
 }
 
-/* Magnetic mouse-tracked glowing card border & aura (royal maroon & antique gold defaults) */
-@property --conic-angle {
-  syntax: "<angle>";
-  initial-value: 0deg;
-  inherits: false;
-}
-
-@keyframes aura-spin {
+/* Magnetic mouse-tracked glowing card border & aura (100% GPU compositor rotation!) */
+@keyframes aura-rotate {
+  from {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
   to {
-    --conic-angle: 360deg;
+    transform: translate(-50%, -50%) rotate(360deg);
   }
 }
 
@@ -299,7 +296,6 @@
     0 0 36px -8px var(--card-ambient),
     inset 0 1px 0 rgba(255, 248, 220, 0.35);
   transition:
-    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1),
     border-color 0.4s ease;
 }
@@ -313,22 +309,13 @@
     inset 0 1px 0 rgba(255, 248, 220, 0.5);
 }
 
-/* Continuous animated subtle conic rim aura tailored per card */
+/* Continuous animated conic rim halo — rotates an inner GPU layer (zero per-frame gradient repaint!) */
 .glow-card-ring {
   position: absolute;
   inset: 0;
   border-radius: inherit;
   padding: 2px;
-  background: conic-gradient(
-    from var(--conic-angle, 0deg),
-    transparent 0deg,
-    var(--card-glow) 55deg,
-    transparent 125deg,
-    transparent 185deg,
-    var(--card-glow-2) 245deg,
-    transparent 315deg,
-    transparent 360deg
-  );
+  overflow: hidden;
   -webkit-mask:
     linear-gradient(#fff 0 0) content-box,
     linear-gradient(#fff 0 0);
@@ -338,14 +325,45 @@
   z-index: 2;
   opacity: 0.62;
   transform: translateZ(0);
-  animation: aura-spin 14s linear infinite;
+  contain: layout style paint;
   transition: opacity 0.4s ease;
+}
+
+.glow-card-ring::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 150%;
+  aspect-ratio: 1;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    var(--card-glow) 55deg,
+    transparent 125deg,
+    transparent 185deg,
+    var(--card-glow-2) 245deg,
+    transparent 315deg,
+    transparent 360deg
+  );
+  transform: translate(-50%, -50%) rotate(0deg);
+  will-change: transform;
+  animation: aura-rotate 14s linear infinite;
 }
 
 .glow-card:hover .glow-card-ring,
 .glow-card[data-touching="true"] .glow-card-ring {
   opacity: 0.98;
+}
+
+.glow-card:hover .glow-card-ring::before,
+.glow-card[data-touching="true"] .glow-card-ring::before {
   animation-duration: 7.5s;
+}
+
+.glow-card[data-offscreen="true"] .glow-card-ring::before,
+.glow-card[data-offscreen="true"] .royal-sheen {
+  animation-play-state: paused !important;
 }
 
 /* Cursor-tracked high-specularity radial light rim */
@@ -442,7 +460,7 @@
   .blessing-mote,
   .gold-shimmer-text,
   .gold-foil-text-light,
-  .glow-card-ring,
+  .glow-card-ring::before,
   .royal-sheen,
   .animate-blessing-ripple {
     animation: none !important;
