@@ -1,164 +1,1973 @@
 {
   "veena": {
-    "names": "Veena Foi and Family",
-    "greeting": "Warmest welcome, Veena Foi and Family!"
+    "names": "Veena Foi & Family",
+    "greeting": "Warmest welcome, Veena Foi & Family!",
+    "allowedDates": [
+      13,
+      14,
+      15,
+      17
+    ]
   },
   "kaushal": {
-    "names": "Kaushal and Family",
-    "greeting": "Warmest welcome, Kaushal and Family!"
+    "names": "Kaushal & Family",
+    "greeting": "Warmest welcome, Kaushal & Family!",
+    "allowedDates": [
+      13,
+      14,
+      15,
+      17
+    ]
   },
   "pamita": {
-    "names": "Pamita and Family",
-    "greeting": "Warmest welcome, Pamita and Family!"
+    "names": "Pamita & Family",
+    "greeting": "Warmest welcome, Pamita & Family!",
+    "allowedDates": [
+      13,
+      14,
+      15,
+      17
+    ]
   },
   "aarti": {
-    "names": "Aarti and Family",
-    "greeting": "Warmest welcome, Aarti and Family!"
+    "names": "Aarti & Family",
+    "greeting": "Warmest welcome, Aarti & Family!",
+    "allowedDates": [
+      13,
+      14,
+      15,
+      17
+    ]
   },
   "peena": {
-    "names": "Peena Foi and Family",
-    "greeting": "Warmest welcome, Peena Foi and Family!"
+    "names": "Peena Foi & Family",
+    "greeting": "Warmest welcome, Peena Foi & Family!",
+    "allowedDates": [
+      13,
+      14,
+      15,
+      17
+    ]
   },
   "shefali": {
-    "names": "Shefali and Family",
-    "greeting": "Warmest welcome, Shefali and Family!"
+    "names": "Shefali & Family",
+    "greeting": "Warmest welcome, Shefali & Family!",
+    "allowedDates": [
+      13,
+      14,
+      15,
+      17
+    ]
   },
   "deepak": {
-    "names": "Deepak Fua and Family",
-    "greeting": "Warmest welcome, Deepak Fua and Family!"
+    "names": "Deepak Fua & Family",
+    "greeting": "Warmest welcome, Deepak Fua & Family!",
+    "allowedDates": [
+      13,
+      14,
+      15,
+      17
+    ]
   },
   "nupur": {
-    "names": "Nupur and Family",
-    "greeting": "Warmest welcome, Nupur and Family!"
+    "names": "Nupur & Family",
+    "greeting": "Warmest welcome, Nupur & Family!",
+    "allowedDates": [
+      13,
+      14,
+      15,
+      17
+    ]
   },
   "piyush": {
     "names": "Piyush Fua",
-    "greeting": "Warmest welcome, Piyush Fua!"
+    "greeting": "Warmest welcome, Piyush Fua!",
+    "allowedDates": [
+      13,
+      14,
+      15,
+      17
+    ]
   },
   "samir": {
-    "names": "Samir Kaka and Family",
-    "greeting": "Warmest welcome, Samir Kaka and Family!"
+    "names": "Samir Kaka & Family",
+    "greeting": "Warmest welcome, Samir Kaka & Family!",
+    "allowedDates": [
+      13,
+      14,
+      15,
+      17
+    ]
   },
-  "ketan": {
-    "names": "Ketan Kaka and Family",
-    "greeting": "Warmest welcome, Ketan Kaka and Family!"
+  "ketankaka": {
+    "names": "Ketan Kaka & Family",
+    "greeting": "Warmest welcome, Ketan Kaka & Family!",
+    "allowedDates": [
+      13,
+      14,
+      15,
+      17
+    ]
   },
   "manda": {
     "names": "Manda Foi",
-    "greeting": "Warmest welcome, Manda Foi!"
+    "greeting": "Warmest welcome, Manda Foi!",
+    "allowedDates": [
+      13,
+      14,
+      15,
+      17
+    ]
   },
   "gala": {
-    "names": "Gala Foi and Family",
-    "greeting": "Warmest welcome, Gala Foi and Family!"
+    "names": "Gala Foi & Family",
+    "greeting": "Warmest welcome, Gala Foi & Family!",
+    "allowedDates": [
+      13,
+      14,
+      15,
+      17
+    ]
   },
   "ami": {
-    "names": "Ami Foi and Family",
-    "greeting": "Warmest welcome, Ami Foi and Family!"
+    "names": "Ami Foi & Family",
+    "greeting": "Warmest welcome, Ami Foi & Family!",
+    "allowedDates": [
+      13,
+      14,
+      15,
+      17
+    ]
   },
   "bhuri": {
-    "names": "Bhuri Foi and Family",
-    "greeting": "Warmest welcome, Bhuri Foi and Family!"
+    "names": "Bhuri Foi & Family",
+    "greeting": "Warmest welcome, Bhuri Foi & Family!",
+    "allowedDates": [
+      13,
+      14,
+      15,
+      17
+    ]
   },
   "nutan": {
-    "names": "Nutan Foi and Family",
-    "greeting": "Warmest welcome, Nutan Foi and Family!"
+    "names": "Nutan Foi & Family",
+    "greeting": "Warmest welcome, Nutan Foi & Family!",
+    "allowedDates": [
+      13,
+      14,
+      15,
+      17
+    ]
   },
   "prabhakar": {
-    "names": "Prabhakar Fua and Family",
-    "greeting": "Warmest welcome, Prabhakar Fua and Family!"
+    "names": "Prabhakar Fua & Family",
+    "greeting": "Warmest welcome, Prabhakar Fua & Family!",
+    "allowedDates": [
+      13,
+      14,
+      15,
+      17
+    ]
   },
   "saroj": {
-    "names": "Saroj Mami and Family",
-    "greeting": "Warmest welcome, Saroj Mami and Family!"
+    "names": "Saroj Mami & Family",
+    "greeting": "Warmest welcome, Saroj Mami & Family!",
+    "allowedDates": [
+      13,
+      14,
+      15,
+      17
+    ]
   },
   "vishal": {
-    "names": "Vishal and Family",
-    "greeting": "Warmest welcome, Vishal and Family!"
+    "names": "Vishal & Family",
+    "greeting": "Warmest welcome, Vishal & Family!",
+    "allowedDates": [
+      13,
+      14,
+      15,
+      17
+    ]
   },
-  "manisha": {
-    "names": "Manisha and Family",
-    "greeting": "Warmest welcome, Manisha and Family!"
+  "manishadesai": {
+    "names": "Manisha & Family",
+    "greeting": "Warmest welcome, Manisha & Family!",
+    "allowedDates": [
+      13,
+      14,
+      15,
+      17
+    ]
   },
   "naina": {
-    "names": "Naina Masi and Family",
-    "greeting": "Warmest welcome, Naina Masi and Family!"
+    "names": "Naina Masi & Family",
+    "greeting": "Warmest welcome, Naina Masi & Family!",
+    "allowedDates": [
+      13,
+      14,
+      15,
+      17
+    ]
+  },
+  "bharatmasa": {
+    "names": "Bharat Masa & Family",
+    "greeting": "Warmest welcome, Bharat Masa & Family!",
+    "allowedDates": [
+      13,
+      14,
+      15,
+      17
+    ]
   },
   "vinod": {
-    "names": "Vinod Masi and Family",
-    "greeting": "Warmest welcome, Vinod Masi and Family!"
+    "names": "Vinod Masi & Family",
+    "greeting": "Warmest welcome, Vinod Masi & Family!",
+    "allowedDates": [
+      13,
+      14,
+      15,
+      17
+    ]
   },
-  "mayur": {
-    "names": "Mayur and Family",
-    "greeting": "Warmest welcome, Mayur and Family!"
+  "mayurbhai": {
+    "names": "Mayur Bhai & Family",
+    "greeting": "Warmest welcome, Mayur Bhai & Family!",
+    "allowedDates": [
+      13,
+      14,
+      15,
+      17
+    ]
   },
   "monal": {
-    "names": "Monal and Family",
-    "greeting": "Warmest welcome, Monal and Family!"
+    "names": "Monal Bhabhi & Family",
+    "greeting": "Warmest welcome, Monal Bhabhi & Family!",
+    "allowedDates": [
+      13,
+      14,
+      15,
+      17
+    ]
   },
   "himanshu": {
-    "names": "Himanshu and Family",
-    "greeting": "Warmest welcome, Himanshu and Family!"
+    "names": "Himanshu Bhai & Family",
+    "greeting": "Warmest welcome, Himanshu Bhai & Family!",
+    "allowedDates": [
+      13,
+      14,
+      15,
+      17
+    ]
   },
   "rita": {
-    "names": "Rita and Family",
-    "greeting": "Warmest welcome, Rita and Family!"
+    "names": "Rita Bhabhi & Family",
+    "greeting": "Warmest welcome, Rita Bhabhi & Family!",
+    "allowedDates": [
+      13,
+      14,
+      15,
+      17
+    ]
   },
   "jayesh": {
-    "names": "Jayesh and Family",
-    "greeting": "Warmest welcome, Jayesh and Family!"
+    "names": "Jayesh & Family",
+    "greeting": "Warmest welcome, Jayesh & Family!",
+    "allowedDates": [
+      13,
+      14,
+      15,
+      17
+    ]
   },
   "sarika": {
-    "names": "Sarika and Family",
-    "greeting": "Warmest welcome, Sarika and Family!"
+    "names": "Sarika & Family",
+    "greeting": "Warmest welcome, Sarika & Family!",
+    "allowedDates": [
+      13,
+      14,
+      15,
+      17
+    ]
   },
   "nipa": {
-    "names": "Nipa and Family",
-    "greeting": "Warmest welcome, Nipa and Family!"
+    "names": "Nipa & Family",
+    "greeting": "Warmest welcome, Nipa & Family!",
+    "allowedDates": [
+      13,
+      14,
+      15,
+      17
+    ]
+  },
+  "vishalshah": {
+    "names": "Vishal Kumar & Family",
+    "greeting": "Warmest welcome, Vishal Kumar & Family!",
+    "allowedDates": [
+      13,
+      14,
+      15,
+      17
+    ]
   },
   "parinda": {
-    "names": "Parinda and Family",
-    "greeting": "Warmest welcome, Parinda and Family!"
+    "names": "Parinda & Family",
+    "greeting": "Warmest welcome, Parinda & Family!",
+    "allowedDates": [
+      13,
+      14,
+      15,
+      17
+    ]
   },
   "ketul": {
-    "names": "Ketul and Family",
-    "greeting": "Warmest welcome, Ketul and Family!"
+    "names": "Ketul Kumar & Family",
+    "greeting": "Warmest welcome, Ketul Kumar & Family!",
+    "allowedDates": [
+      13,
+      14,
+      15,
+      17
+    ]
   },
   "bharatkaka": {
-    "names": "Bharat Kaka and Family",
-    "greeting": "Warmest welcome, Bharat Kaka and Family!"
+    "names": "Bharat Kaka & Family",
+    "greeting": "Warmest welcome, Bharat Kaka & Family!",
+    "allowedDates": [
+      13,
+      14,
+      15,
+      17
+    ]
   },
   "parag": {
-    "names": "Parag and Family",
-    "greeting": "Warmest welcome, Parag and Family!"
+    "names": "Parag & Family",
+    "greeting": "Warmest welcome, Parag & Family!",
+    "allowedDates": [
+      13,
+      14,
+      15,
+      17
+    ]
   },
   "kinjal": {
-    "names": "Kinjal and Family",
-    "greeting": "Warmest welcome, Kinjal and Family!"
+    "names": "Kinjal & Family",
+    "greeting": "Warmest welcome, Kinjal & Family!",
+    "allowedDates": [
+      13,
+      14,
+      15,
+      17
+    ]
   },
   "nancy": {
-    "names": "Nancy and Family",
-    "greeting": "Warmest welcome, Nancy and Family!"
+    "names": "Nancy & Family",
+    "greeting": "Warmest welcome, Nancy & Family!",
+    "allowedDates": [
+      13,
+      14,
+      15,
+      17
+    ]
   },
   "hiral": {
-    "names": "Vishal and Family",
-    "greeting": "Warmest welcome, Vishal and Family!"
+    "names": "Hiral & Family",
+    "greeting": "Warmest welcome, Hiral & Family!",
+    "allowedDates": [
+      13,
+      14,
+      15,
+      17
+    ]
+  },
+  "vishalmathane": {
+    "names": "Vishal & Family",
+    "greeting": "Warmest welcome, Vishal & Family!",
+    "allowedDates": [
+      13,
+      14,
+      15,
+      17
+    ]
   },
   "shaily": {
     "names": "Shaily & Shivam",
-    "greeting": "Warmest welcome, Shaily & Shivam!"
+    "greeting": "Warmest welcome, Shaily & Shivam!",
+    "allowedDates": [
+      13,
+      14,
+      15,
+      17
+    ]
   },
   "shivam": {
-    "names": "Shaily & Shivam",
-    "greeting": "Warmest welcome, Shaily & Shivam!"
+    "names": "Shivam & Shaily",
+    "greeting": "Warmest welcome, Shivam & Shaily!",
+    "allowedDates": [
+      13,
+      14,
+      15,
+      17
+    ]
   },
-  "dhrumil": {
-    "names": "",
-    "greeting": "Warmest welcome to you!",
-    "isGeneral": true
+  "vikesh": {
+    "names": "Vikesh Bhai & Family",
+    "greeting": "Warmest welcome, Vikesh Bhai & Family!",
+    "allowedDates": [
+      13,
+      14,
+      15,
+      17
+    ]
+  },
+  "jayendra": {
+    "names": "Jayendra Bhai & Family",
+    "greeting": "Warmest welcome, Jayendra Bhai & Family!",
+    "allowedDates": [
+      13,
+      14,
+      15,
+      17
+    ]
+  },
+  "dimple": {
+    "names": "Dimple Bhabhi & Family",
+    "greeting": "Warmest welcome, Dimple Bhabhi & Family!",
+    "allowedDates": [
+      13,
+      14,
+      15,
+      17
+    ]
+  },
+  "udaybhai": {
+    "names": "Uday Bhai & Family",
+    "greeting": "Warmest welcome, Uday Bhai & Family!",
+    "allowedDates": [
+      13,
+      14,
+      15,
+      17
+    ]
+  },
+  "anita": {
+    "names": "Anita Bhabhi & Family",
+    "greeting": "Warmest welcome, Anita Bhabhi & Family!",
+    "allowedDates": [
+      13,
+      14,
+      15,
+      17
+    ]
+  },
+  "kishan": {
+    "names": "Kishan & Family",
+    "greeting": "Warmest welcome, Kishan & Family!",
+    "allowedDates": [
+      13,
+      14,
+      15,
+      17
+    ]
+  },
+  "niema": {
+    "names": "Niema & Kartik Kumar",
+    "greeting": "Warmest welcome, Niema & Kartik Kumar!",
+    "allowedDates": [
+      13,
+      14,
+      15,
+      17
+    ]
+  },
+  "kartikkumar": {
+    "names": "Kartik Kumar & Family",
+    "greeting": "Warmest welcome, Kartik Kumar & Family!",
+    "allowedDates": [
+      13,
+      14,
+      15,
+      17
+    ]
+  },
+  "nirupama": {
+    "names": "Nirupama Aunty & Family",
+    "greeting": "Warmest welcome, Nirupama Aunty & Family!",
+    "allowedDates": [
+      13,
+      14,
+      15,
+      17
+    ]
+  },
+  "anil": {
+    "names": "Anil Uncle & Family",
+    "greeting": "Warmest welcome, Anil Uncle & Family!",
+    "allowedDates": [
+      13,
+      14,
+      15,
+      17
+    ]
+  },
+  "kanak": {
+    "names": "Kanak Aunty & Family",
+    "greeting": "Warmest welcome, Kanak Aunty & Family!",
+    "allowedDates": [
+      13,
+      14,
+      15,
+      17
+    ]
+  },
+  "dilip": {
+    "names": "Dilip Bhai & Family",
+    "greeting": "Warmest welcome, Dilip Bhai & Family!",
+    "allowedDates": [
+      13,
+      14,
+      15,
+      17
+    ]
+  },
+  "mrugeshchokshi": {
+    "names": "Mrugesh Bhai & Family",
+    "greeting": "Warmest welcome, Mrugesh Bhai & Family!",
+    "allowedDates": [
+      13,
+      14,
+      15,
+      17
+    ]
+  },
+  "jyotichokshi": {
+    "names": "Jyoti Bhabhi & Family",
+    "greeting": "Warmest welcome, Jyoti Bhabhi & Family!",
+    "allowedDates": [
+      13,
+      14,
+      15,
+      17
+    ]
+  },
+  "vraj": {
+    "names": "Vraj (Vrajuu)",
+    "greeting": "Warmest welcome, Vraj (Vrajuu)!",
+    "allowedDates": [
+      13,
+      14,
+      15,
+      17
+    ]
+  },
+  "vihar": {
+    "names": "Vihar (Vihuu)",
+    "greeting": "Warmest welcome, Vihar (Vihuu)!",
+    "allowedDates": [
+      13,
+      14,
+      15,
+      17
+    ]
+  },
+  "tisa": {
+    "names": "Tisa",
+    "greeting": "Warmest welcome, Tisa!",
+    "allowedDates": [
+      13,
+      14,
+      15,
+      17
+    ]
+  },
+  "adityaraj": {
+    "names": "Aditya (Lalu)",
+    "greeting": "Warmest welcome, Aditya (Lalu)!",
+    "allowedDates": [
+      13,
+      14,
+      15,
+      17
+    ]
+  },
+  "swayam": {
+    "names": "Swayam",
+    "greeting": "Warmest welcome, Swayam!",
+    "allowedDates": [
+      13,
+      14,
+      15,
+      17
+    ]
+  },
+  "harsh": {
+    "names": "Harshu",
+    "greeting": "Warmest welcome, Harshu!",
+    "allowedDates": [
+      13,
+      14,
+      15,
+      17
+    ]
+  },
+  "dhrumilpatel": {
+    "names": "Dhrumil & Family",
+    "greeting": "Warmest welcome, Dhrumil & Family!",
+    "allowedDates": [
+      13,
+      14,
+      15,
+      17
+    ]
+  },
+  "devansh": {
+    "names": "Devansh",
+    "greeting": "Warmest welcome, Devansh!",
+    "allowedDates": [
+      13,
+      14,
+      15
+    ]
+  },
+  "kunj": {
+    "names": "Kunj",
+    "greeting": "Warmest welcome, Kunj!",
+    "allowedDates": [
+      13,
+      14,
+      15
+    ]
+  },
+  "iuc": {
+    "names": "Aayushi",
+    "greeting": "Warmest welcome, Aayushi!",
+    "allowedDates": [
+      13,
+      14,
+      15
+    ]
+  },
+  "jay": {
+    "names": "Jay (Chotli)",
+    "greeting": "Warmest welcome, Jay (Chotli)!",
+    "allowedDates": [
+      13,
+      14,
+      15
+    ]
+  },
+  "aanchal": {
+    "names": "Aanchal",
+    "greeting": "Warmest welcome, Aanchal!",
+    "allowedDates": [
+      13,
+      14,
+      15
+    ]
+  },
+  "anukrati": {
+    "names": "Anukrati (Annu)",
+    "greeting": "Warmest welcome, Anukrati (Annu)!",
+    "allowedDates": [
+      13,
+      14,
+      15
+    ]
+  },
+  "kartik": {
+    "names": "Kartik",
+    "greeting": "Warmest welcome, Kartik!",
+    "allowedDates": [
+      13,
+      14,
+      15
+    ]
+  },
+  "ranjan": {
+    "names": "Priyansh",
+    "greeting": "Warmest welcome, Priyansh!",
+    "allowedDates": [
+      13,
+      14,
+      15
+    ]
+  },
+  "akshita": {
+    "names": "Honey & Akshita, Shivi",
+    "greeting": "Warmest welcome, Honey & Akshita, Shivi!",
+    "allowedDates": [
+      13,
+      14,
+      15
+    ]
+  },
+  "mahimasuri": {
+    "names": "Mahima",
+    "greeting": "Warmest welcome, Mahima!",
+    "allowedDates": [
+      13,
+      14,
+      15
+    ]
+  },
+  "preet": {
+    "names": "Preet",
+    "greeting": "Warmest welcome, Preet!",
+    "allowedDates": [
+      13,
+      14,
+      15
+    ]
+  },
+  "mishank": {
+    "names": "Mishank (Mumu)",
+    "greeting": "Warmest welcome, Mishank (Mumu)!",
+    "allowedDates": [
+      13,
+      14,
+      15
+    ]
+  },
+  "prakshal": {
+    "names": "Prakshal",
+    "greeting": "Warmest welcome, Prakshal!",
+    "allowedDates": [
+      13,
+      14,
+      15
+    ]
+  },
+  "devika": {
+    "names": "Devika",
+    "greeting": "Warmest welcome, Devika!",
+    "allowedDates": [
+      13,
+      14,
+      15
+    ]
+  },
+  "komal": {
+    "names": "Komal",
+    "greeting": "Warmest welcome, Komal!",
+    "allowedDates": [
+      13,
+      14,
+      15
+    ]
+  },
+  "falguni": {
+    "names": "Falguni Ben & Family",
+    "greeting": "Warmest welcome, Falguni Ben & Family!",
+    "allowedDates": [
+      13,
+      14,
+      15
+    ]
+  },
+  "niyati": {
+    "names": "Niyati & Family",
+    "greeting": "Warmest welcome, Niyati & Family!",
+    "allowedDates": [
+      13,
+      14,
+      15
+    ]
+  },
+  "swati": {
+    "names": "Swati & Family",
+    "greeting": "Warmest welcome, Swati & Family!",
+    "allowedDates": [
+      13,
+      14,
+      15
+    ]
+  },
+  "tejal": {
+    "names": "Tejal & Family",
+    "greeting": "Warmest welcome, Tejal & Family!",
+    "allowedDates": [
+      13,
+      14,
+      15
+    ]
+  },
+  "darshana": {
+    "names": "Darshana & Family",
+    "greeting": "Warmest welcome, Darshana & Family!",
+    "allowedDates": [
+      13,
+      14,
+      15
+    ]
+  },
+  "purvi": {
+    "names": "Purvi & Family",
+    "greeting": "Warmest welcome, Purvi & Family!",
+    "allowedDates": [
+      13,
+      14,
+      15
+    ]
+  },
+  "rinku": {
+    "names": "Rinku & Family",
+    "greeting": "Warmest welcome, Rinku & Family!",
+    "allowedDates": [
+      13,
+      14,
+      15
+    ]
+  },
+  "amisha": {
+    "names": "Amisha & Family",
+    "greeting": "Warmest welcome, Amisha & Family!",
+    "allowedDates": [
+      13,
+      14,
+      15
+    ]
+  },
+  "pankti": {
+    "names": "Pankti & Family",
+    "greeting": "Warmest welcome, Pankti & Family!",
+    "allowedDates": [
+      13,
+      14,
+      15
+    ]
+  },
+  "paresh": {
+    "names": "Paresh Bhai & Family",
+    "greeting": "Warmest welcome, Paresh Bhai & Family!",
+    "allowedDates": [
+      13,
+      14,
+      15
+    ]
+  },
+  "sejal": {
+    "names": "Sejal Ben & Family",
+    "greeting": "Warmest welcome, Sejal Ben & Family!",
+    "allowedDates": [
+      13,
+      14,
+      15
+    ]
+  },
+  "prashant": {
+    "names": "Prashant Bhai & Family",
+    "greeting": "Warmest welcome, Prashant Bhai & Family!",
+    "allowedDates": [
+      13,
+      14,
+      15
+    ]
+  },
+  "tejalben": {
+    "names": "Tejal Ben & Family",
+    "greeting": "Warmest welcome, Tejal Ben & Family!",
+    "allowedDates": [
+      13,
+      14,
+      15
+    ]
+  },
+  "rajendra": {
+    "names": "Rajendra (Munna Bhai) & Family",
+    "greeting": "Warmest welcome, Rajendra (Munna Bhai) & Family!",
+    "allowedDates": [
+      13,
+      14,
+      15
+    ]
+  },
+  "aesha": {
+    "names": "Aesha & Family",
+    "greeting": "Warmest welcome, Aesha & Family!",
+    "allowedDates": [
+      13,
+      14,
+      15
+    ]
+  },
+  "nisha": {
+    "names": "Nisha & Family",
+    "greeting": "Warmest welcome, Nisha & Family!",
+    "allowedDates": [
+      13,
+      14,
+      15
+    ]
+  },
+  "nirav": {
+    "names": "Nirav & Family",
+    "greeting": "Warmest welcome, Nirav & Family!",
+    "allowedDates": [
+      13,
+      14,
+      15
+    ]
+  },
+  "ajaydesai": {
+    "names": "Ajay Bhai & Family",
+    "greeting": "Warmest welcome, Ajay Bhai & Family!",
+    "allowedDates": [
+      13,
+      14,
+      15
+    ]
+  },
+  "sandhya": {
+    "names": "Sandhya Bhabhi & Family",
+    "greeting": "Warmest welcome, Sandhya Bhabhi & Family!",
+    "allowedDates": [
+      13,
+      14,
+      15
+    ]
+  },
+  "shrey": {
+    "names": "Shrey & Family",
+    "greeting": "Warmest welcome, Shrey & Family!",
+    "allowedDates": [
+      13,
+      14,
+      15
+    ]
+  },
+  "rashmi": {
+    "names": "Rashmi Bhai & Family",
+    "greeting": "Warmest welcome, Rashmi Bhai & Family!",
+    "allowedDates": [
+      13,
+      14,
+      15
+    ]
+  },
+  "varsha": {
+    "names": "Varsha Bhabhi & Family",
+    "greeting": "Warmest welcome, Varsha Bhabhi & Family!",
+    "allowedDates": [
+      13,
+      14,
+      15
+    ]
+  },
+  "niti": {
+    "names": "Smit Kumar & Niti, Ayan",
+    "greeting": "Warmest welcome, Smit Kumar & Niti, Ayan!",
+    "allowedDates": [
+      13,
+      14,
+      15
+    ]
+  },
+  "ashish": {
+    "names": "Ashish Sir & Family",
+    "greeting": "Warmest welcome, Ashish Sir & Family!",
+    "allowedDates": [
+      13,
+      14,
+      15
+    ]
+  },
+  "shilpa": {
+    "names": "Shilpa Mam & Family",
+    "greeting": "Warmest welcome, Shilpa Mam & Family!",
+    "allowedDates": [
+      13,
+      14,
+      15
+    ]
+  },
+  "unnati": {
+    "names": "Unnu, Krunal & Divit",
+    "greeting": "Warmest welcome, Unnu, Krunal & Divit!",
+    "allowedDates": [
+      13,
+      14,
+      15
+    ]
+  },
+  "heta": {
+    "names": "Heta & Jainish",
+    "greeting": "Warmest welcome, Heta & Jainish!",
+    "allowedDates": [
+      13,
+      14,
+      15
+    ]
+  },
+  "riddhi": {
+    "names": "Riddhi & Yash",
+    "greeting": "Warmest welcome, Riddhi & Yash!",
+    "allowedDates": [
+      13,
+      14,
+      15
+    ]
+  },
+  "tejan": {
+    "names": "Tejan & Mahima",
+    "greeting": "Warmest welcome, Tejan & Mahima!",
+    "allowedDates": [
+      13,
+      14,
+      15
+    ]
+  },
+  "samarth": {
+    "names": "Samarth & Prachi",
+    "greeting": "Warmest welcome, Samarth & Prachi!",
+    "allowedDates": [
+      13,
+      14,
+      15
+    ]
+  },
+  "priyansh": {
+    "names": "Priyansh & Priyanka",
+    "greeting": "Warmest welcome, Priyansh & Priyanka!",
+    "allowedDates": [
+      13,
+      14,
+      15
+    ]
+  },
+  "aayushi": {
+    "names": "Aayushi & Japan",
+    "greeting": "Warmest welcome, Aayushi & Japan!",
+    "allowedDates": [
+      13,
+      14,
+      15
+    ]
+  },
+  "palav": {
+    "names": "Palav & Rushi",
+    "greeting": "Warmest welcome, Palav & Rushi!",
+    "allowedDates": [
+      13,
+      14,
+      15
+    ]
+  },
+  "anindita": {
+    "names": "Anindita",
+    "greeting": "Warmest welcome, Anindita!",
+    "allowedDates": [
+      13,
+      14,
+      15
+    ]
+  },
+  "mahima": {
+    "names": "Mahima",
+    "greeting": "Warmest welcome, Mahima!",
+    "allowedDates": [
+      13,
+      14,
+      15
+    ]
+  },
+  "mrudang": {
+    "names": "Mrudang & Bhavya",
+    "greeting": "Warmest welcome, Mrudang & Bhavya!",
+    "allowedDates": [
+      13,
+      14,
+      15
+    ]
+  },
+  "abhijit": {
+    "names": "Abhijit",
+    "greeting": "Warmest welcome, Abhijit!",
+    "allowedDates": [
+      13,
+      14,
+      15
+    ]
+  },
+  "bhaktesha": {
+    "names": "Baku",
+    "greeting": "Warmest welcome, Baku!",
+    "allowedDates": [
+      13,
+      14,
+      15
+    ]
+  },
+  "prem": {
+    "names": "Prem",
+    "greeting": "Warmest welcome, Prem!",
+    "allowedDates": [
+      13,
+      14,
+      15
+    ]
+  },
+  "meet": {
+    "names": "Meet Shukla",
+    "greeting": "Warmest welcome, Meet Shukla!",
+    "allowedDates": [
+      13,
+      14,
+      15
+    ]
+  },
+  "yashi": {
+    "names": "Yashi & Jay",
+    "greeting": "Warmest welcome, Yashi & Jay!",
+    "allowedDates": [
+      13,
+      14,
+      15
+    ]
+  },
+  "foram": {
+    "names": "Foram & Jigu Bhai",
+    "greeting": "Warmest welcome, Foram & Jigu Bhai!",
+    "allowedDates": [
+      13,
+      14,
+      15
+    ]
+  },
+  "jigubhai": {
+    "names": "Jigu Bhai & Foram",
+    "greeting": "Warmest welcome, Jigu Bhai & Foram!",
+    "allowedDates": [
+      13,
+      14,
+      15
+    ]
+  },
+  "yesha": {
+    "names": "Yesha & Rushabh",
+    "greeting": "Warmest welcome, Yesha & Rushabh!",
+    "allowedDates": [
+      13,
+      14,
+      15
+    ]
+  },
+  "aditya": {
+    "names": "Aditya & Vidhi",
+    "greeting": "Warmest welcome, Aditya & Vidhi!",
+    "allowedDates": [
+      13,
+      14,
+      15
+    ]
+  },
+  "uday": {
+    "names": "Uday",
+    "greeting": "Warmest welcome, Uday!",
+    "allowedDates": [
+      13,
+      14,
+      15
+    ]
+  },
+  "aneri": {
+    "names": "Aneri",
+    "greeting": "Warmest welcome, Aneri!",
+    "allowedDates": [
+      13,
+      14,
+      15
+    ]
+  },
+  "arth": {
+    "names": "Arth & Mansi",
+    "greeting": "Warmest welcome, Arth & Mansi!",
+    "allowedDates": [
+      13,
+      14,
+      15
+    ]
+  },
+  "delvin": {
+    "names": "Delvin & Pearl",
+    "greeting": "Warmest welcome, Delvin & Pearl!",
+    "allowedDates": [
+      13,
+      14,
+      15
+    ]
+  },
+  "hardik": {
+    "names": "Hardik",
+    "greeting": "Warmest welcome, Hardik!",
+    "allowedDates": [
+      13,
+      14,
+      15
+    ]
+  },
+  "shivanshi": {
+    "names": "Shivanshi",
+    "greeting": "Warmest welcome, Shivanshi!",
+    "allowedDates": [
+      13,
+      14,
+      15
+    ]
+  },
+  "mayur": {
+    "names": "Mayur",
+    "greeting": "Warmest welcome, Mayur!",
+    "allowedDates": [
+      13,
+      14,
+      15
+    ]
+  },
+  "romaldo": {
+    "names": "Romaldo",
+    "greeting": "Warmest welcome, Romaldo!",
+    "allowedDates": [
+      13,
+      14,
+      15
+    ]
+  },
+  "rohan": {
+    "names": "Rohan & Family",
+    "greeting": "Warmest welcome, Rohan & Family!",
+    "allowedDates": [
+      13,
+      14,
+      15
+    ]
+  },
+  "yash": {
+    "names": "Yash & Dharvi",
+    "greeting": "Warmest welcome, Yash & Dharvi!",
+    "allowedDates": [
+      13,
+      14,
+      15
+    ]
+  },
+  "tanmay": {
+    "names": "Tanmay & Krupali",
+    "greeting": "Warmest welcome, Tanmay & Krupali!",
+    "allowedDates": [
+      13,
+      14,
+      15
+    ]
+  },
+  "deep": {
+    "names": "Deep & Family",
+    "greeting": "Warmest welcome, Deep & Family!",
+    "allowedDates": [
+      13,
+      14,
+      15
+    ]
+  },
+  "sweta": {
+    "names": "Sweta & Urvil",
+    "greeting": "Warmest welcome, Sweta & Urvil!",
+    "allowedDates": [
+      13,
+      14,
+      15
+    ]
+  },
+  "daljeet": {
+    "names": "Daljeet",
+    "greeting": "Warmest welcome, Daljeet!",
+    "allowedDates": [
+      13,
+      14,
+      15
+    ]
+  },
+  "gurnoor": {
+    "names": "Gurnoor",
+    "greeting": "Warmest welcome, Gurnoor!",
+    "allowedDates": [
+      13,
+      14,
+      15
+    ]
+  },
+  "nesrine": {
+    "names": "Nesrine",
+    "greeting": "Warmest welcome, Nesrine!",
+    "allowedDates": [
+      13,
+      14,
+      15
+    ]
+  },
+  "melissa": {
+    "names": "Melissa",
+    "greeting": "Warmest welcome, Melissa!",
+    "allowedDates": [
+      13,
+      14,
+      15
+    ]
+  },
+  "preyash": {
+    "names": "Preyash",
+    "greeting": "Warmest welcome, Preyash!",
+    "allowedDates": [
+      13,
+      14,
+      15
+    ]
+  },
+  "pathik": {
+    "names": "Pathik",
+    "greeting": "Warmest welcome, Pathik!",
+    "allowedDates": [
+      13,
+      14,
+      15
+    ]
+  },
+  "preksha": {
+    "names": "Preksha",
+    "greeting": "Warmest welcome, Preksha!",
+    "allowedDates": [
+      13,
+      14,
+      15
+    ]
+  },
+  "shubh": {
+    "names": "Shubh",
+    "greeting": "Warmest welcome, Shubh!",
+    "allowedDates": [
+      13,
+      14,
+      15
+    ]
+  },
+  "parth": {
+    "names": "Parth",
+    "greeting": "Warmest welcome, Parth!",
+    "allowedDates": [
+      13,
+      14,
+      15
+    ]
+  },
+  "jiten": {
+    "names": "Jiten",
+    "greeting": "Warmest welcome, Jiten!",
+    "allowedDates": [
+      13,
+      14,
+      15
+    ]
+  },
+  "utsavi": {
+    "names": "Parth Kumar & Utsavi (Binny)",
+    "greeting": "Warmest welcome, Parth Kumar & Utsavi (Binny)!",
+    "allowedDates": [
+      13,
+      14,
+      15
+    ]
+  },
+  "prachi": {
+    "names": "Prachi & Family",
+    "greeting": "Warmest welcome, Prachi & Family!",
+    "allowedDates": [
+      13,
+      14,
+      15
+    ]
+  },
+  "tina": {
+    "names": "Tina Masi & Family",
+    "greeting": "Warmest welcome, Tina Masi & Family!",
+    "allowedDates": [
+      13,
+      14,
+      15
+    ]
+  },
+  "kiran": {
+    "names": "Kiran Masi & Family",
+    "greeting": "Warmest welcome, Kiran Masi & Family!",
+    "allowedDates": [
+      13,
+      14,
+      15
+    ]
+  },
+  "nita": {
+    "names": "Nita Foi & Family",
+    "greeting": "Warmest welcome, Nita Foi & Family!",
+    "allowedDates": [
+      13,
+      14,
+      15
+    ]
+  },
+  "rajeshree": {
+    "names": "Rajeshree (Nani Foi)",
+    "greeting": "Warmest welcome, Rajeshree (Nani Foi)!",
+    "allowedDates": [
+      13,
+      14,
+      15
+    ]
+  },
+  "bina": {
+    "names": "Bina & Family",
+    "greeting": "Warmest welcome, Bina & Family!",
+    "allowedDates": [
+      14,
+      15
+    ]
+  },
+  "vishruti": {
+    "names": "Vishruti & Family",
+    "greeting": "Warmest welcome, Vishruti & Family!",
+    "allowedDates": [
+      14,
+      15
+    ]
+  },
+  "hemu": {
+    "names": "Hemu & Family",
+    "greeting": "Warmest welcome, Hemu & Family!",
+    "allowedDates": [
+      14,
+      15
+    ]
+  },
+  "neha": {
+    "names": "Neha & Family",
+    "greeting": "Warmest welcome, Neha & Family!",
+    "allowedDates": [
+      14,
+      15
+    ]
+  },
+  "alpa": {
+    "names": "Alpa & Family",
+    "greeting": "Warmest welcome, Alpa & Family!",
+    "allowedDates": [
+      14,
+      15
+    ]
+  },
+  "dixika": {
+    "names": "Dixika & Family",
+    "greeting": "Warmest welcome, Dixika & Family!",
+    "allowedDates": [
+      14,
+      15
+    ]
+  },
+  "vaishali": {
+    "names": "Vaishali & Family",
+    "greeting": "Warmest welcome, Vaishali & Family!",
+    "allowedDates": [
+      14,
+      15
+    ]
+  },
+  "jyoti": {
+    "names": "Jyoti & Family",
+    "greeting": "Warmest welcome, Jyoti & Family!",
+    "allowedDates": [
+      14,
+      15
+    ]
+  },
+  "mrunali": {
+    "names": "Mrunali & Family",
+    "greeting": "Warmest welcome, Mrunali & Family!",
+    "allowedDates": [
+      14,
+      15
+    ]
+  },
+  "leenatrivedi": {
+    "names": "Leena & Family",
+    "greeting": "Warmest welcome, Leena & Family!",
+    "allowedDates": [
+      14,
+      15
+    ]
+  },
+  "chiman": {
+    "names": "Chiman Bhai & Family",
+    "greeting": "Warmest welcome, Chiman Bhai & Family!",
+    "allowedDates": [
+      14,
+      15
+    ]
+  },
+  "jigar": {
+    "names": "Jigar & Family",
+    "greeting": "Warmest welcome, Jigar & Family!",
+    "allowedDates": [
+      14,
+      15
+    ]
+  },
+  "jagdish": {
+    "names": "Jagdish Bhai & Family",
+    "greeting": "Warmest welcome, Jagdish Bhai & Family!",
+    "allowedDates": [
+      14,
+      15
+    ]
+  },
+  "rishabh": {
+    "names": "Rishabh & Family",
+    "greeting": "Warmest welcome, Rishabh & Family!",
+    "allowedDates": [
+      14,
+      15
+    ]
+  },
+  "bhadresh": {
+    "names": "Bhadresh Bhai & Family",
+    "greeting": "Warmest welcome, Bhadresh Bhai & Family!",
+    "allowedDates": [
+      14,
+      15
+    ]
+  },
+  "manisha": {
+    "names": "Manisha & Family",
+    "greeting": "Warmest welcome, Manisha & Family!",
+    "allowedDates": [
+      14,
+      15
+    ]
+  },
+  "ketan": {
+    "names": "Ketan Bhai & Family",
+    "greeting": "Warmest welcome, Ketan Bhai & Family!",
+    "allowedDates": [
+      14,
+      15
+    ]
+  },
+  "trupti": {
+    "names": "Trupti & Family",
+    "greeting": "Warmest welcome, Trupti & Family!",
+    "allowedDates": [
+      14,
+      15
+    ]
+  },
+  "suhas": {
+    "names": "Suhas Bhai & Family",
+    "greeting": "Warmest welcome, Suhas Bhai & Family!",
+    "allowedDates": [
+      14,
+      15
+    ]
+  },
+  "vishaldesai": {
+    "names": "Vishal & Purvi",
+    "greeting": "Warmest welcome, Vishal & Purvi!",
+    "allowedDates": [
+      14,
+      15
+    ]
+  },
+  "purvidesai": {
+    "names": "Purvi & Vishal",
+    "greeting": "Warmest welcome, Purvi & Vishal!",
+    "allowedDates": [
+      14,
+      15
+    ]
+  },
+  "jitu": {
+    "names": "Jitu Bhai & Family",
+    "greeting": "Warmest welcome, Jitu Bhai & Family!",
+    "allowedDates": [
+      14,
+      15
+    ]
+  },
+  "bhavna": {
+    "names": "Bhavna Bhabhi & Family",
+    "greeting": "Warmest welcome, Bhavna Bhabhi & Family!",
+    "allowedDates": [
+      14,
+      15
+    ]
+  },
+  "dhruvi": {
+    "names": "Dhruvi & Family",
+    "greeting": "Warmest welcome, Dhruvi & Family!",
+    "allowedDates": [
+      14,
+      15
+    ]
+  },
+  "kalpesh": {
+    "names": "Kalpesh Rohit",
+    "greeting": "Warmest welcome, Kalpesh Rohit!",
+    "allowedDates": [
+      14,
+      15
+    ]
+  },
+  "kirtan": {
+    "names": "Kirtan Sukhadia",
+    "greeting": "Warmest welcome, Kirtan Sukhadia!",
+    "allowedDates": [
+      14,
+      15
+    ]
+  },
+  "vimal": {
+    "names": "Vimal",
+    "greeting": "Warmest welcome, Vimal!",
+    "allowedDates": [
+      14,
+      15
+    ]
+  },
+  "montu": {
+    "names": "Montu",
+    "greeting": "Warmest welcome, Montu!",
+    "allowedDates": [
+      14,
+      15
+    ]
+  },
+  "gabal": {
+    "names": "Gabal",
+    "greeting": "Warmest welcome, Gabal!",
+    "allowedDates": [
+      14,
+      15
+    ]
+  },
+  "hetal": {
+    "names": "Hetal",
+    "greeting": "Warmest welcome, Hetal!",
+    "allowedDates": [
+      14,
+      15
+    ]
+  },
+  "devo": {
+    "names": "Devo",
+    "greeting": "Warmest welcome, Devo!",
+    "allowedDates": [
+      14,
+      15
+    ]
+  },
+  "hemant": {
+    "names": "Hemant",
+    "greeting": "Warmest welcome, Hemant!",
+    "allowedDates": [
+      14,
+      15
+    ]
+  },
+  "vakil": {
+    "names": "Vakil",
+    "greeting": "Warmest welcome, Vakil!",
+    "allowedDates": [
+      14,
+      15
+    ]
+  },
+  "lati": {
+    "names": "Lati",
+    "greeting": "Warmest welcome, Lati!",
+    "allowedDates": [
+      14,
+      15
+    ]
+  },
+  "lalo": {
+    "names": "Lalo",
+    "greeting": "Warmest welcome, Lalo!",
+    "allowedDates": [
+      14,
+      15
+    ]
+  },
+  "vijay": {
+    "names": "Vijay Bhai",
+    "greeting": "Warmest welcome, Vijay Bhai!",
+    "allowedDates": [
+      14,
+      15
+    ]
+  },
+  "ravindra": {
+    "names": "Ravindra Bhai",
+    "greeting": "Warmest welcome, Ravindra Bhai!",
+    "allowedDates": [
+      14,
+      15
+    ]
+  },
+  "rima": {
+    "names": "Rima & Family",
+    "greeting": "Warmest welcome, Rima & Family!",
+    "allowedDates": [
+      14,
+      15
+    ]
+  },
+  "rushang": {
+    "names": "Rushang",
+    "greeting": "Warmest welcome, Rushang!",
+    "allowedDates": [
+      15
+    ]
+  },
+  "vidhi": {
+    "names": "Vidhi",
+    "greeting": "Warmest welcome, Vidhi!",
+    "allowedDates": [
+      15
+    ]
+  },
+  "sunil": {
+    "names": "Sunil Bhai & Family",
+    "greeting": "Warmest welcome, Sunil Bhai & Family!",
+    "allowedDates": [
+      15
+    ]
+  },
+  "sapna": {
+    "names": "Sapna & Family",
+    "greeting": "Warmest welcome, Sapna & Family!",
+    "allowedDates": [
+      15
+    ]
+  },
+  "archana": {
+    "names": "Archana & Family",
+    "greeting": "Warmest welcome, Archana & Family!",
+    "allowedDates": [
+      15
+    ]
+  },
+  "muni": {
+    "names": "Muni & Family",
+    "greeting": "Warmest welcome, Muni & Family!",
+    "allowedDates": [
+      15
+    ]
+  },
+  "jigi": {
+    "names": "Jigi & Family",
+    "greeting": "Warmest welcome, Jigi & Family!",
+    "allowedDates": [
+      15
+    ]
+  },
+  "leena": {
+    "names": "Leena & Family",
+    "greeting": "Warmest welcome, Leena & Family!",
+    "allowedDates": [
+      15
+    ]
+  },
+  "vidisha": {
+    "names": "Vidisha & Family",
+    "greeting": "Warmest welcome, Vidisha & Family!",
+    "allowedDates": [
+      15
+    ]
+  },
+  "hanumanji": {
+    "names": "Hanumanji & Family",
+    "greeting": "Warmest welcome, Hanumanji & Family!",
+    "allowedDates": [
+      15
+    ]
+  },
+  "niraj": {
+    "names": "Niraj & Family",
+    "greeting": "Warmest welcome, Niraj & Family!",
+    "allowedDates": [
+      15
+    ]
+  },
+  "manak": {
+    "names": "Manak & Family",
+    "greeting": "Warmest welcome, Manak & Family!",
+    "allowedDates": [
+      15
+    ]
+  },
+  "jasvir": {
+    "names": "Jasvir & Family",
+    "greeting": "Warmest welcome, Jasvir & Family!",
+    "allowedDates": [
+      15
+    ]
+  },
+  "jitesh": {
+    "names": "Jitesh & Family",
+    "greeting": "Warmest welcome, Jitesh & Family!",
+    "allowedDates": [
+      15
+    ]
+  },
+  "paras": {
+    "names": "Paras & Family",
+    "greeting": "Warmest welcome, Paras & Family!",
+    "allowedDates": [
+      15
+    ]
+  },
+  "pravin": {
+    "names": "Pravin Bhai & Family",
+    "greeting": "Warmest welcome, Pravin Bhai & Family!",
+    "allowedDates": [
+      15
+    ]
+  },
+  "ajaysheth": {
+    "names": "Ajay Sheth & Family",
+    "greeting": "Warmest welcome, Ajay Sheth & Family!",
+    "allowedDates": [
+      15
+    ]
+  },
+  "vaibhav": {
+    "names": "Vaibhav & Family",
+    "greeting": "Warmest welcome, Vaibhav & Family!",
+    "allowedDates": [
+      15
+    ]
+  },
+  "ashok": {
+    "names": "Ashok Mama & Family",
+    "greeting": "Warmest welcome, Ashok Mama & Family!",
+    "allowedDates": [
+      15
+    ]
+  },
+  "dushyant": {
+    "names": "Dushyant Bhai & Family",
+    "greeting": "Warmest welcome, Dushyant Bhai & Family!",
+    "allowedDates": [
+      15
+    ]
+  },
+  "chirag": {
+    "names": "Chirag & Family",
+    "greeting": "Warmest welcome, Chirag & Family!",
+    "allowedDates": [
+      15
+    ]
+  },
+  "ajay": {
+    "names": "Ajay Bhai & Family",
+    "greeting": "Warmest welcome, Ajay Bhai & Family!",
+    "allowedDates": [
+      15
+    ]
+  },
+  "usha": {
+    "names": "Usha Bhabhi & Family",
+    "greeting": "Warmest welcome, Usha Bhabhi & Family!",
+    "allowedDates": [
+      15
+    ]
+  },
+  "jalpa": {
+    "names": "Jalpa & Family",
+    "greeting": "Warmest welcome, Jalpa & Family!",
+    "allowedDates": [
+      15
+    ]
+  },
+  "keyuri": {
+    "names": "Keyuri & Family",
+    "greeting": "Warmest welcome, Keyuri & Family!",
+    "allowedDates": [
+      15
+    ]
+  },
+  "girish": {
+    "names": "Girish Bhai & Family",
+    "greeting": "Warmest welcome, Girish Bhai & Family!",
+    "allowedDates": [
+      15
+    ]
+  },
+  "vanita": {
+    "names": "Vanita Bhabhi & Family",
+    "greeting": "Warmest welcome, Vanita Bhabhi & Family!",
+    "allowedDates": [
+      15
+    ]
+  },
+  "meghna": {
+    "names": "Dr. Meghna & Family",
+    "greeting": "Warmest welcome, Dr. Meghna & Family!",
+    "allowedDates": [
+      15
+    ]
+  },
+  "sunita": {
+    "names": "Sunita & Family",
+    "greeting": "Warmest welcome, Sunita & Family!",
+    "allowedDates": [
+      15
+    ]
+  },
+  "hetalben": {
+    "names": "Hetal & Family",
+    "greeting": "Warmest welcome, Hetal & Family!",
+    "allowedDates": [
+      15
+    ]
+  },
+  "bhupesh": {
+    "names": "Bhupesh Bhai & Family",
+    "greeting": "Warmest welcome, Bhupesh Bhai & Family!",
+    "allowedDates": [
+      15
+    ]
+  },
+  "nazz": {
+    "names": "Nazz & Family",
+    "greeting": "Warmest welcome, Nazz & Family!",
+    "allowedDates": [
+      15
+    ]
   },
   "pooja": {
     "names": "",
     "greeting": "Warmest welcome to you!",
-    "isGeneral": true
+    "isGeneral": true,
+    "allowedDates": [
+      13,
+      14,
+      15,
+      17
+    ]
+  },
+  "sonu": {
+    "names": "",
+    "greeting": "Warmest welcome to you!",
+    "isGeneral": true,
+    "allowedDates": [
+      13,
+      14,
+      15,
+      17
+    ]
   }
 }

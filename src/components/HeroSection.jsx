@@ -4,6 +4,12 @@ import { CalendarHeart, ChevronDown, HeartHandshake, MapPin, RotateCcw, Sparkles
 import bridePhoto from '../../assets/images/bride.jpeg';
 import groomPhoto from '../../assets/images/groom.jpeg';
 import couplePhotoDefault from '../../assets/images/couple.jpeg';
+import {
+  formatInvitedCities,
+  formatInvitedDates,
+  getAllowedDates,
+  getFilteredWeddingDays,
+} from '../data/events';
 import { useLanguage } from '../context/LanguageContext';
 import { scrollToSection } from '../utils/scrollToSection';
 import GlowCard from './GlowCard';
@@ -112,6 +118,17 @@ const WeddingCountdown = React.memo(function WeddingCountdown({ tHero }) {
 
 export default function HeroSection({ guest, onReplayWelcome }) {
   const { lang, t } = useLanguage();
+  const allowedDates = React.useMemo(() => getAllowedDates(guest), [guest]);
+  const visibleDays = React.useMemo(() => getFilteredWeddingDays(guest), [guest]);
+  const firstDayId = visibleDays[0]?.id || 'day-3';
+  const heroDatesBadge = React.useMemo(
+    () => formatInvitedDates(allowedDates, lang),
+    [allowedDates, lang],
+  );
+  const heroCityBadge = React.useMemo(
+    () => formatInvitedCities(allowedDates, lang, true),
+    [allowedDates, lang],
+  );
   const [liked, setLiked] = useState(false);
   const [heartPulseKey, setHeartPulseKey] = useState(0);
   const [heartBursts, setHeartBursts] = useState([]);
@@ -588,11 +605,11 @@ export default function HeroSection({ guest, onReplayWelcome }) {
               <div className="mt-6 flex flex-wrap items-center justify-center gap-3 text-xs sm:text-sm font-medium text-[#5C1020]">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FFFDF8] border border-[#C89B3C]/65 px-4 py-1.5 shadow-xs">
                   <CalendarHeart className="w-4 h-4 text-[#9E7322]" aria-hidden="true" />
-                  <span>{t.hero.datesBadge}</span>
+                  <span>{heroDatesBadge}</span>
                 </span>
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FFFDF8] border border-[#C89B3C]/65 px-4 py-1.5 shadow-xs">
                   <MapPin className="w-4 h-4 text-[#9E7322]" aria-hidden="true" />
-                  <span>{t.hero.cityBadge}</span>
+                  <span>{heroCityBadge}</span>
                 </span>
               </div>
 
@@ -620,7 +637,7 @@ export default function HeroSection({ guest, onReplayWelcome }) {
 
                 <button
                   type="button"
-                  onClick={() => scrollToSection('day-1', 64)}
+                  onClick={() => scrollToSection(firstDayId, 64)}
                   className="cursor-pointer touch-manipulation inline-flex flex-col items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#7A162A] hover:text-[#4A0D18] transition-colors"
                 >
                   <span>{t.hero.scrollPrompt}</span>

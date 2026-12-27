@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { motion } from 'motion/react';
 import { Check, MessageCircle, Minus, Phone, Plus, RotateCcw } from 'lucide-react';
+import { getAllowedDates, getRelativeDayLabel } from '../data/events';
 import { useLanguage } from '../context/LanguageContext';
 import GlowCard from './GlowCard';
 import ScrollStage3D from './ScrollStage3D';
@@ -28,6 +29,9 @@ function buildRsvpWhatsAppUrl(record) {
 
 export default function RsvpSection({ guest }) {
   const { lang, t } = useLanguage();
+  const allowedDates = useMemo(() => getAllowedDates(guest), [guest]);
+  const allowedDateSet = useMemo(() => new Set(allowedDates), [allowedDates]);
+  const isSingleDay = allowedDates.length === 1;
 
   const copy = useMemo(
     () =>
@@ -35,18 +39,20 @@ export default function RsvpSection({ guest }) {
         ? {
             eyebrow: '॥ સ્નેહભરી સંમતિ ॥',
             title: 'આપની ઉપસ્થિતિ જણાવો (RSVP)',
-            subtitle: 'કૃપા કરીને અમને જણાવો કે આપ કયા પ્રસંગોમાં પધારી શકશો.',
+            subtitle: isSingleDay
+              ? 'કૃપા કરીને આપની ઉપસ્થિતિની પુષ્ટિ કરો.'
+              : 'કૃપા કરીને અમને જણાવો કે આપ કયા પ્રસંગોમાં પધારી શકશો.',
             attending: 'સહર્ષ ઉપસ્થિત રહીશું',
             declining: 'આશીર્વાદ પાઠવીએ છીએ',
             nameLabel: 'આપનું નામ / પરિવાર',
             namePlaceholder: 'દા.ત., શ્રી રાજેશભાઈ પટેલ પરિવાર',
             phoneLabel: 'ફોન નંબર (વૈકલ્પિક)',
-            selectEvents: 'આપ કયા પ્રસંગોમાં પધારશો?',
-            dayLabels: [
-              'દિવસ ૧ · ૧૩ ફેબ્રુ (મહેંદી અને વિવાહ ખેલ)',
-              'દિવસ ૨ · ૧૪ ફેબ્રુ (મંગળ પ્રસંગ અને હલ્દી)',
-              'દિવસ ૩ · ૧૫ ફેબ્રુ (શુભ વિવાહ · હસ્તમેળાપ)',
-              'દિવસ ૪ · ૧૭ ફેબ્રુ (રિસેપ્શન · ગાંધીનગર)',
+            selectEvents: isSingleDay ? 'શુભ પ્રસંગ' : 'આપ કયા પ્રસંગોમાં પધારશો?',
+            dayOptions: [
+              { date: 13, suffix: '૧૩ ફેબ્રુ (મહેંદી અને વિવાહ ખેલ)' },
+              { date: 14, suffix: '૧૪ ફેબ્રુ (મંગળ પ્રસંગ અને હલ્દી)' },
+              { date: 15, suffix: '૧૫ ફેબ્રુ (શુભ વિવાહ · હસ્તમેળાપ)' },
+              { date: 17, suffix: '૧૭ ફેબ્રુ (રિસેપ્શન · ગાંધીનગર)' },
             ],
             guestsCount: 'મહેમાનોની સંખ્યા',
             dietaryLabel: 'ભોજન પસંદગી',
@@ -67,18 +73,20 @@ export default function RsvpSection({ guest }) {
           ? {
               eyebrow: '॥ सादर उत्तर ॥',
               title: 'अपनी उपस्थिति की पुष्टि करें (RSVP)',
-              subtitle: 'कृपया बताएँ कि आप व आपका परिवार किन समारोहों में पधार रहे हैं।',
+              subtitle: isSingleDay
+                ? 'कृपया अपनी उपस्थिति की पुष्टि करें।'
+                : 'कृपया बताएँ कि आप व आपका परिवार किन समारोहों में पधार रहे हैं।',
               attending: 'सहर्ष उपस्थित रहेंगे',
               declining: 'आशीर्वाद भेज रहे हैं',
               nameLabel: 'आपका नाम / परिवार',
               namePlaceholder: 'जैसे, श्री राजेश पटेल परिवार',
               phoneLabel: 'फ़ोन नंबर (वैकल्पिक)',
-              selectEvents: 'आप किन समारोहों में शामिल होंगे?',
-              dayLabels: [
-                'दिन १ · १३ फ़रवरी (मेहंदी व विवाह खेल)',
-                'दिन २ · १४ फ़रवरी (मांगलिक प्रसंग व हल्दी)',
-                'दिन ३ · १५ फ़रवरी (शुभ विवाह · हस्त मिलाप)',
-                'दिन ४ · १७ फ़रवरी (रिसेप्शन · गांधीनगर)',
+              selectEvents: isSingleDay ? 'शुभ समारोह' : 'आप किन समारोहों में शामिल होंगे?',
+              dayOptions: [
+                { date: 13, suffix: '१३ फ़रवरी (मेहंदी व विवाह खेल)' },
+                { date: 14, suffix: '१४ फ़रवरी (मांगलिक प्रसंग व हल्दी)' },
+                { date: 15, suffix: '१५ फ़रवरी (शुभ विवाह · हस्त मिलाप)' },
+                { date: 17, suffix: '१७ फ़रवरी (रिसेप्शन · गांधीनगर)' },
               ],
               guestsCount: 'मेहमानों की संख्या',
               dietaryLabel: 'भोजन प्राथमिकता',
@@ -98,18 +106,20 @@ export default function RsvpSection({ guest }) {
           : {
               eyebrow: 'Kindly Respond',
               title: 'RSVP Your Presence',
-              subtitle: 'Please confirm which celebrations you and your family will be gracing.',
+              subtitle: isSingleDay
+                ? 'Please confirm your presence for the celebration.'
+                : 'Please confirm which celebrations you and your family will be gracing.',
               attending: 'Joyfully Attending',
               declining: 'Sending Blessings',
               nameLabel: 'Your Name / Family',
               namePlaceholder: 'e.g., The Sharma Family',
               phoneLabel: 'Phone Number (Optional)',
-              selectEvents: 'Which celebrations will you attend?',
-              dayLabels: [
-                'Day 1 · 13 Feb (Mehendi & Vivah Khel)',
-                'Day 2 · 14 Feb (Sacred Rituals & Haldi)',
-                'Day 3 · 15 Feb (Shubh Vivah · Hast Melap)',
-                'Day 4 · 17 Feb (Reception · Gandhinagar)',
+              selectEvents: isSingleDay ? 'Celebration' : 'Which celebrations will you attend?',
+              dayOptions: [
+                { date: 13, suffix: '13 Feb (Mehendi & Vivah Khel)' },
+                { date: 14, suffix: '14 Feb (Sacred Rituals & Haldi)' },
+                { date: 15, suffix: '15 Feb (Shubh Vivah · Hast Melap)' },
+                { date: 17, suffix: '17 Feb (Reception · Gandhinagar)' },
               ],
               guestsCount: 'Number of Guests',
               dietaryLabel: 'Dining Preference',
@@ -129,14 +139,38 @@ export default function RsvpSection({ guest }) {
     [lang, t.rsvp.contactName],
   );
 
+  const visibleDayLabels = useMemo(
+    () =>
+      copy.dayOptions
+        .filter((opt) => allowedDateSet.has(opt.date))
+        .map((opt) =>
+          isSingleDay
+            ? opt.suffix
+            : `${getRelativeDayLabel(opt.date, allowedDates, lang)} · ${opt.suffix}`,
+        ),
+    [copy.dayOptions, allowedDateSet, allowedDates, isSingleDay, lang],
+  );
+
+  // Scope saved RSVP per guest code so switching codes never leaks uninvited dates
+  const scopedStorageKey = `${STORAGE_KEY}-${guest?.code || 'guest'}`;
+
   const [saved, setSaved] = useState(() => {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
+      const raw = localStorage.getItem(scopedStorageKey);
       return raw ? JSON.parse(raw) : null;
     } catch {
       return null;
     }
   });
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(scopedStorageKey);
+      setSaved(raw ? JSON.parse(raw) : null);
+    } catch {
+      setSaved(null);
+    }
+  }, [scopedStorageKey]);
 
   const [guestName, setGuestName] = useState(
     guest && !guest.isGeneral && guest.names ? guest.names : '',
@@ -144,16 +178,16 @@ export default function RsvpSection({ guest }) {
   const [phone, setPhone] = useState('');
   const [attending, setAttending] = useState(true);
   const [guestsCount, setGuestsCount] = useState(2);
-  const [selectedEvents, setSelectedEvents] = useState(copy.dayLabels);
+  const [selectedEvents, setSelectedEvents] = useState(visibleDayLabels);
   const [dietary, setDietary] = useState(copy.dietOptions[0]);
   const [note, setNote] = useState('');
   const [error, setError] = useState(null);
 
-  // Sync default selected day labels & dietary option when user switches language
+  // Sync default selected day labels & dietary option when user switches language or guest code
   useEffect(() => {
-    setSelectedEvents(copy.dayLabels);
+    setSelectedEvents(visibleDayLabels);
     setDietary((prev) => (copy.dietOptions.includes(prev) ? prev : copy.dietOptions[0]));
-  }, [copy.dayLabels, copy.dietOptions]);
+  }, [visibleDayLabels, copy.dietOptions]);
 
   // Sync prefilled guest name once guest resolves
   useEffect(() => {
@@ -189,7 +223,7 @@ export default function RsvpSection({ guest }) {
       note: note.trim(),
     };
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(record));
+      localStorage.setItem(scopedStorageKey, JSON.stringify(record));
     } catch {
       // Ignore quota
     }
@@ -362,7 +396,7 @@ export default function RsvpSection({ guest }) {
                         {copy.selectEvents}
                       </span>
                       <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                        {copy.dayLabels.map((label) => {
+                        {visibleDayLabels.map((label) => {
                           const checked = selectedEvents.includes(label);
                           return (
                             <button

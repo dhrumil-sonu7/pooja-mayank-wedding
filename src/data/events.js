@@ -1,6 +1,7 @@
 export const WEDDING_DAYS = [
   {
     id: 'day-1',
+    dateNum: 13,
     dayLabel: 'Day 1',
     shortDate: '13 Feb',
     weekday: 'Saturday',
@@ -41,6 +42,7 @@ export const WEDDING_DAYS = [
   },
   {
     id: 'day-2',
+    dateNum: 14,
     dayLabel: 'Day 2',
     shortDate: '14 Feb',
     weekday: 'Sunday',
@@ -96,6 +98,7 @@ export const WEDDING_DAYS = [
   },
   {
     id: 'day-2-haldi',
+    dateNum: 14,
     dayLabel: 'Day 2',
     shortDate: '14 Feb',
     weekday: 'Sunday',
@@ -137,6 +140,7 @@ export const WEDDING_DAYS = [
   },
   {
     id: 'day-3',
+    dateNum: 15,
     dayLabel: 'Day 3',
     shortDate: '15 Feb',
     weekday: 'Monday',
@@ -178,6 +182,7 @@ export const WEDDING_DAYS = [
   },
   {
     id: 'day-4',
+    dateNum: 17,
     dayLabel: 'Day 4',
     shortDate: '17 Feb',
     weekday: 'Wednesday',
@@ -217,3 +222,140 @@ export const WEDDING_DAYS = [
     },
   },
 ];
+
+export const ALL_ALLOWED_DATES = [13, 14, 15, 17];
+
+const GUJARATI_DIGITS = {
+  0: '૦',
+  1: '૧',
+  2: '૨',
+  3: '૩',
+  4: '૪',
+  5: '૫',
+  6: '૬',
+  7: '૭',
+  8: '૮',
+  9: '૯',
+};
+
+export function toGuDigits(value) {
+  return String(value).replace(/\d/g, (d) => GUJARATI_DIGITS[d] || d);
+}
+
+export function getAllowedDates(guest) {
+  if (!guest || !Array.isArray(guest.allowedDates) || guest.allowedDates.length === 0) {
+    return [...ALL_ALLOWED_DATES];
+  }
+  const filtered = Array.from(
+    new Set(guest.allowedDates.map(Number).filter((d) => ALL_ALLOWED_DATES.includes(d))),
+  ).sort((a, b) => a - b);
+  return filtered.length > 0 ? filtered : [...ALL_ALLOWED_DATES];
+}
+
+export function getFilteredWeddingDays(guest) {
+  const allowed = new Set(getAllowedDates(guest));
+  return WEDDING_DAYS.filter((day) => allowed.has(day.dateNum));
+}
+
+/**
+ * Returns a 1-based ordinal display number for a date within the guest's own invited dates,
+ * so a guest invited to [14, 15] sees "Day 1" (14 Feb) and "Day 2" (15 Feb), never "Day 2" & "Day 3",
+ * and a guest invited to [15] alone sees "The Wedding Day" / no hint of prior or later days.
+ */
+export function getRelativeDayLabel(dateNum, allowedDates, lang = 'en') {
+  const list = Array.isArray(allowedDates) && allowedDates.length ? allowedDates : ALL_ALLOWED_DATES;
+  if (list.length === 1) {
+    if (lang === 'gu') return 'શુભ વિવાહ';
+    if (lang === 'hi') return 'शुभ विवाह';
+    return 'Shubh Vivah';
+  }
+  const idx = list.indexOf(Number(dateNum));
+  const num = idx >= 0 ? idx + 1 : 1;
+  if (lang === 'gu') return `દિવસ ${toGuDigits(num)}`;
+  if (lang === 'hi') return `दिन ${num}`;
+  return `Day ${num}`;
+}
+
+export function getRelativeDayWord(dateNum, allowedDates) {
+  const list = Array.isArray(allowedDates) && allowedDates.length ? allowedDates : ALL_ALLOWED_DATES;
+  if (list.length === 1) return 'The Sacred Union';
+  const words = ['Day One', 'Day Two', 'Day Three', 'Day Four'];
+  const idx = list.indexOf(Number(dateNum));
+  return words[idx] || 'Day One';
+}
+
+export function getRelativeChapterNumeral(dateNum, allowedDates) {
+  const list = Array.isArray(allowedDates) && allowedDates.length ? allowedDates : ALL_ALLOWED_DATES;
+  if (list.length === 1) return null;
+  const numerals = ['I', 'II', 'III', 'IV'];
+  const idx = list.indexOf(Number(dateNum));
+  return numerals[idx] || 'I';
+}
+
+function joinNatural(items, conj) {
+  if (items.length <= 1) return items[0] || '';
+  if (items.length === 2) return `${items[0]} ${conj} ${items[1]}`;
+  return `${items.slice(0, -1).join(', ')} ${conj} ${items[items.length - 1]}`;
+}
+
+export function formatInvitedDates(dates, lang = 'en') {
+  const list = Array.isArray(dates) && dates.length ? dates : ALL_ALLOWED_DATES;
+  if (lang === 'gu') {
+    const nums = list.map(toGuDigits);
+    return `${joinNatural(nums, 'અને')} ફેબ્રુઆરી ૨૦૨૭`;
+  }
+  if (lang === 'hi') {
+    return `${joinNatural(list.map(String), 'और')} फरवरी 2027`;
+  }
+  return `${joinNatural(list.map(String), '&')} February 2027`;
+}
+
+export function formatScheduleSubheading(dates, lang = 'en') {
+  const list = Array.isArray(dates) && dates.length ? dates : ALL_ALLOWED_DATES;
+  const first = list[0];
+  const last = list[list.length - 1];
+  const isSingle = list.length === 1;
+
+  if (lang === 'gu') {
+    if (isSingle) return `${toGuDigits(first)} ફેબ્રુઆરી ૨૦૨૭ ના દરેક પ્રસંગની વિગત`;
+    return `${toGuDigits(first)} થી ${toGuDigits(last)} ફેબ્રુઆરી ૨૦૨૭ સુધીના દરેક પ્રસંગની વિગત`;
+  }
+  if (lang === 'hi') {
+    if (isSingle) return `${first} फरवरी 2027 की हर रस्म, भोज और शाम`;
+    return `${first} से ${last} फरवरी 2027 तक की हर रस्म, भोज और शाम`;
+  }
+  if (isSingle) return `Every ritual, meal, and evening on ${first} Feb 2027`;
+  return `Every ritual, meal, and evening from ${first} to ${last} Feb 2027`;
+}
+
+export function formatInvitedCities(dates, lang = 'en', withState = false) {
+  const list = Array.isArray(dates) && dates.length ? dates : ALL_ALLOWED_DATES;
+  const hasVadodara = list.some((d) => d === 13 || d === 14 || d === 15);
+  const hasGandhinagar = list.includes(17);
+
+  if (lang === 'gu') {
+    const base =
+      hasVadodara && hasGandhinagar
+        ? 'વડોદરા અને ગાંધીનગર'
+        : hasGandhinagar
+          ? 'ગાંધીનગર'
+          : 'વડોદરા';
+    return withState ? `${base}, ગુજરાત` : base;
+  }
+  if (lang === 'hi') {
+    const base =
+      hasVadodara && hasGandhinagar
+        ? 'वडोदरा और गांधीनगर'
+        : hasGandhinagar
+          ? 'गांधीनगर'
+          : 'वडोदरा';
+    return withState ? `${base}, गुजरात` : base;
+  }
+  const base =
+    hasVadodara && hasGandhinagar
+      ? 'Vadodara & Gandhinagar'
+      : hasGandhinagar
+        ? 'Gandhinagar'
+        : 'Vadodara';
+  return withState ? `${base}, Gujarat` : base;
+}

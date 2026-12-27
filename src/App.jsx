@@ -540,7 +540,7 @@ function AppContent() {
                 <>
                   <ScratchCard guest={guest} />
                   <ScrollJourneyConnector label={t.schedule.eyebrow} />
-                  <ScheduleSection />
+                  <ScheduleSection guest={guest} />
                   <BlessingsSection
                     guest={guest}
                     onBeforeMediaRecord={handleBeforeMediaRecord}
@@ -551,7 +551,7 @@ function AppContent() {
                 </>
               )}
             </main>
-            {mainSectionsReady && <FooterRsvp />}
+            {mainSectionsReady && <FooterRsvp guest={guest} />}
           </div>
         </div>
       )}

@@ -4,17 +4,27 @@
  */
 export function isViewportInItinerary() {
   if (typeof document === 'undefined' || typeof window === 'undefined') return false;
-  const day1 = document.getElementById('day-1');
-  const lastDay = document.getElementById('day-4') || document.getElementById('day-3');
+  const firstDay =
+    document.getElementById('day-1') ||
+    document.getElementById('day-2') ||
+    document.getElementById('day-2-haldi') ||
+    document.getElementById('day-3') ||
+    document.getElementById('day-4');
+  const lastDay =
+    document.getElementById('day-4') ||
+    document.getElementById('day-3') ||
+    document.getElementById('day-2-haldi') ||
+    document.getElementById('day-2') ||
+    document.getElementById('day-1');
   const blessings = document.getElementById('blessings');
-  if (!day1 || !lastDay) return false;
+  if (!firstDay || !lastDay) return false;
 
   const vh = window.innerHeight || 800;
-  const enteredDay1 = day1.getBoundingClientRect().top <= vh * 0.62;
+  const enteredFirstDay = firstDay.getBoundingClientRect().top <= vh * 0.62;
   const inLastDayOrAbove = lastDay.getBoundingClientRect().bottom >= vh * 0.22;
   const beforeBlessings = !blessings || blessings.getBoundingClientRect().top > vh * 0.48;
 
-  return enteredDay1 && inLastDayOrAbove && beforeBlessings;
+  return enteredFirstDay && inLastDayOrAbove && beforeBlessings;
 }
 
 /**

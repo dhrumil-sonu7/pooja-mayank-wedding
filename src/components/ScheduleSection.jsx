@@ -14,7 +14,13 @@ import {
   Play,
   Sparkles,
 } from 'lucide-react';
-import { WEDDING_DAYS } from '../data/events';
+import {
+  formatScheduleSubheading,
+  getAllowedDates,
+  getFilteredWeddingDays,
+  getRelativeDayLabel,
+  getRelativeDayWord,
+} from '../data/events';
 import { buildGoogleCalendarUrl, downloadIcsFile } from '../utils/calendar';
 import { useLanguage } from '../context/LanguageContext';
 import { scrollToSection } from '../utils/scrollToSection';
@@ -344,7 +350,7 @@ function DayVideoSlot({
       loadObs?.disconnect();
       playObs.disconnect();
     };
-  }, [mobileMode]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [mobileMode, visibleDays, firstDayId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Ensure newly mounted <video> immediately sets iOS inline/muted flags, checks readyState
   // (in case a cached clip fired loadeddata early), and plays if already in view.
@@ -557,10 +563,32 @@ function ScrollDayCard({
   mobileActive,
   preloadUnlocked,
   onPreloadDone,
+  allowedDates,
+  lang = 'en',
 }) {
   const theme = DAY_THEMES[day.id] || DAY_THEMES['day-1'];
   const locDay = tSchedule.days[day.id];
   const swing = index % 2 === 0 ? 'left' : 'right';
+  const displayDayLabel = getRelativeDayLabel(day.dateNum, allowedDates, lang);
+  const displayDayWordBase = getRelativeDayWord(day.dateNum, allowedDates);
+  const displayDayWord =
+    day.id === 'day-2'
+      ? `${displayDayWordBase} · Part I · Sacred Rituals`
+      : day.id === 'day-2-haldi'
+        ? `${displayDayWordBase} · Part II · Evening Glow`
+        : day.id === 'day-3'
+          ? allowedDates.length === 1
+            ? 'The Sacred Union'
+            : `${displayDayWordBase} · The Sacred Union`
+          : day.id === 'day-4'
+            ? `${displayDayWordBase} · Grand Finale`
+            : displayDayWordBase;
+  const displayCalLabel =
+    day.id === 'day-2'
+      ? `${displayDayLabel} (Rituals)`
+      : day.id === 'day-2-haldi'
+        ? `${displayDayLabel} (Haldi)`
+        : displayDayLabel;
 
   return (
     <ScrollStage3D id={day.id} depth="gentle" swing={swing} className="scroll-mt-24">
@@ -587,7 +615,7 @@ function ScrollDayCard({
           >
             <span className="inline-flex items-center gap-1.5 rounded-full bg-black/40 px-3 sm:px-4 py-1 text-[9.5px] sm:text-[10.5px] font-semibold uppercase tracking-[0.14em] sm:tracking-[0.2em] text-[#F4D88A] border border-[#E8C97A]/55">
               <Sparkles className="w-3 h-3 shrink-0" aria-hidden="true" />
-              <span>{theme.dayWord}</span>
+              <span>{displayDayWord}</span>
             </span>
             <span className="font-sanskrit text-xs sm:text-sm text-[#FAF4E8]/85">
               {theme.sanskritWhisper}
@@ -601,7 +629,9 @@ function ScrollDayCard({
             transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
             className="mt-2 font-display text-2xl sm:text-4xl uppercase text-[#FAF4E8] tracking-[0.04em] leading-[1.2]"
           >
-            {locDay?.dayLabel || day.dayLabel}: {locDay?.title || day.title}
+            {allowedDates.length === 1
+              ? locDay?.title || day.title
+              : `${displayDayLabel}: ${locDay?.title || day.title}`}
           </motion.h3>
           <p className="mt-1.5 font-editorial text-lg sm:text-xl font-semibold text-[#F4D88A]">
             {locDay?.fullDate || day.fullDate}
@@ -711,7 +741,7 @@ function ScrollDayCard({
                 </div>
                 <div>
                   <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#9E7322]">
-                    {tSchedule.venueLabel} · {locDay?.dayLabel || day.dayLabel}
+                    {tSchedule.venueLabel} · {displayDayLabel}
                   </p>
                   <p className="font-serif-royal text-xl font-bold text-[#2B1116]">
                     {locDay?.venueName || day.venueName}
@@ -748,7 +778,7 @@ function ScrollDayCard({
                     ) : (
                       <>
                         <CalendarPlus className="w-4 h-4 text-[#9E7322]" aria-hidden="true" />
-                        <span>{tSchedule.addToCalendar(locDay?.calendarLabel || locDay?.dayLabel || day.dayLabel)}</span>
+                        <span>{tSchedule.addToCalendar(displayCalLabel)}</span>
                       </>
                     )}
                   </button>
@@ -808,8 +838,32 @@ const JOURNEY_STEPS = [
   { id: 'rsvp', label: 'RSVP' },
 ];
 
-export default function ScheduleSection() {
+export default function ScheduleSection({ guest }) {
   const { lang, t } = useLanguage();
+  const allowedDates = React.useMemo(() => getAllowedDates(guest), [guest]);
+  const visibleDays = React.useMemo(() => getFilteredWeddingDays(guest), [guest]);
+  const firstDayId = visibleDays[0]?.id || 'day-3';
+  const visibleJourneySteps = React.useMemo(() => {
+    const allowedIds = new Set(visibleDays.map((d) => d.id));
+    return JOURNEY_STEPS.filter(
+      (step) =>
+        step.id === 'hero' ||
+        step.id === 'blessings' ||
+        step.id === 'rsvp' ||
+        allowedIds.has(step.id),
+    ).map((step) => {
+      if (step.id === 'hero' || step.id === 'blessings' || step.id === 'rsvp') {
+        return { ...step, displayLabel: t.schedule.nav[step.id] };
+      }
+      const matchDay = visibleDays.find((d) => d.id === step.id);
+      return {
+        ...step,
+        displayLabel: matchDay
+          ? getRelativeDayLabel(matchDay.dateNum, allowedDates, lang)
+          : t.schedule.nav[step.id],
+      };
+    });
+  }, [visibleDays, allowedDates, lang, t.schedule.nav]);
   const [openCalMenuId, setOpenCalMenuId] = useState(null);
   const [downloadedId, setDownloadedId] = useState(null);
   const [activeStep, setActiveStep] = useState('hero');
@@ -844,7 +898,7 @@ export default function ScheduleSection() {
     );
     obs.observe(heroEl);
     return () => obs.disconnect();
-  }, [mobileMode]);
+  }, [mobileMode, visibleDays, firstDayId]);
 
   // Mobile/iOS STRICT single-decoder controller:
   // Keeps AT MOST 1 event <video> mounted at a time (immediately releasing Day 3's 32.5 MB surface
@@ -862,11 +916,11 @@ export default function ScheduleSection() {
       let bestId = null;
       let bestDist = Infinity;
 
-      for (const day of WEDDING_DAYS) {
+      for (const day of visibleDays) {
         const el = document.getElementById(day.id);
         if (!el) continue;
         const r = el.getBoundingClientRect();
-        // Skip cards far offscreen (except allow Day 1 pre-warm once user is past #muhurat / near #schedule)
+        // Skip cards far offscreen (except allow first invited day pre-warm once user is past #muhurat / near #schedule)
         if (r.bottom < -vh * 0.25 || r.top > vh * 1.35) continue;
         const cardCenter = (r.top + r.bottom) * 0.5;
         const dist = Math.abs(cardCenter - center);
@@ -876,13 +930,13 @@ export default function ScheduleSection() {
         }
       }
 
-      // When user finishes ScratchCard or scrolls inside #hero, gently pre-warm ONLY Day 1
+      // When user finishes ScratchCard or scrolls inside #hero, gently pre-warm ONLY the first invited day
       if (!bestId) {
         const muhuratEl = document.getElementById('muhurat');
         if (muhuratEl) {
           const mr = muhuratEl.getBoundingClientRect();
           if (mr.top < vh * 0.9 && mr.bottom > -vh * 0.3) {
-            bestId = 'day-1';
+            bestId = firstDayId;
           }
         }
       }
@@ -901,7 +955,7 @@ export default function ScheduleSection() {
       window.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', schedule);
     };
-  }, [mobileMode]);
+  }, [mobileMode, visibleDays, firstDayId]);
 
   useEffect(() => {
     let raf = 0;
@@ -940,14 +994,17 @@ export default function ScheduleSection() {
       { rootMargin: '-35% 0px -45% 0px', threshold: 0.05 },
     );
 
-    const observedIds = [...JOURNEY_STEPS.map((s) => s.id), 'day-2-haldi'];
+    const observedIds = [
+      ...visibleJourneySteps.map((s) => s.id),
+      ...(visibleDays.some((d) => d.id === 'day-2-haldi') ? ['day-2-haldi'] : []),
+    ];
     for (const id of observedIds) {
       const el = document.getElementById(id);
       if (el) observer.observe(el);
     }
 
     return () => observer.disconnect();
-  }, []);
+  }, [visibleJourneySteps, visibleDays]);
 
   const handleDownloadIcs = (day) => {
     downloadIcsFile(day.calendar, day.id);
@@ -963,7 +1020,7 @@ export default function ScheduleSection() {
         showRail ? 'opacity-100 translate-y-0 pointer-events-auto' : 'opacity-0 translate-y-6 pointer-events-none'
       }`}
     >
-      {JOURNEY_STEPS.map((step) => {
+      {visibleJourneySteps.map((step) => {
         const isCurrent = activeStep === step.id;
         return (
           <button
@@ -981,7 +1038,7 @@ export default function ScheduleSection() {
                 className="pointer-events-none absolute inset-0 rounded-full bg-gradient-to-r from-[#C89B3C] via-[#F4D88A] to-[#C89B3C]"
               />
             )}
-            <span className="relative z-10 whitespace-nowrap">{t.schedule.nav[step.id]}</span>
+            <span className="relative z-10 whitespace-nowrap">{step.displayLabel}</span>
           </button>
         );
       })}
@@ -1015,36 +1072,52 @@ export default function ScheduleSection() {
             {t.schedule.heading}
           </h2>
           <p className="mt-1 font-serif-royal italic text-base sm:text-lg text-[#694348]">
-            {t.schedule.subheading}
+            {formatScheduleSubheading(allowedDates, lang)}
           </p>
           <GoldDivider className="mt-4" />
         </motion.div>
 
-        {/* Scroll Journey: Day 1 -> Day 2 Rituals -> Day 2 Haldi Carnival -> Day 3 -> Day 4 -> Blessings */}
+        {/* Scroll Journey: strictly filtered to the guest's invited dates */}
         <div>
-          {WEDDING_DAYS.map((day, idx) => (
-            <React.Fragment key={day.id}>
-              <ScrollDayCard
-                day={day}
-                index={idx}
-                openCalMenuId={openCalMenuId}
-                setOpenCalMenuId={setOpenCalMenuId}
-                downloadedId={downloadedId}
-                onDownloadIcs={handleDownloadIcs}
-                tSchedule={t.schedule}
-                mobileMode={mobileMode}
-                mobileActive={activeVideoDayId === day.id}
-                preloadUnlocked={!mobileMode && idx <= preloadCursor}
-                onPreloadDone={() => setPreloadCursor((c) => Math.max(c, idx + 1))}
-              />
+          {visibleDays.map((day, idx) => {
+            const nextDay = visibleDays[idx + 1];
+            const nextRelLabel = nextDay
+              ? getRelativeDayLabel(nextDay.dateNum, allowedDates, lang)
+              : '';
+            const connectorLabel = !nextDay
+              ? t.schedule.connectors.toBlessings
+              : nextDay.id === 'day-2-haldi'
+                ? `${nextRelLabel} · ${lang === 'gu' ? 'હલ્દી કાર્નિવલ' : lang === 'hi' ? 'हल्दी कार्निवल' : 'Haldi Carnival'}`
+                : nextDay.id === 'day-2'
+                  ? `${nextRelLabel} · ${lang === 'gu' ? 'માંગલિક પ્રસંગ' : lang === 'hi' ? 'मांगलिक प्रसंग' : 'Sacred Rituals'}`
+                  : nextDay.id === 'day-3'
+                    ? `${nextRelLabel} · ${lang === 'gu' ? 'શુભ વિવાહ' : lang === 'hi' ? 'शुभ विवाह' : 'Shubh Vivah'}`
+                    : nextDay.id === 'day-4'
+                      ? `${nextRelLabel} · ${lang === 'gu' ? 'ગાંધીનગર રિસેપ્શન' : lang === 'hi' ? 'गांधीनगर रिसेप्शन' : 'Reception in Gandhinagar'}`
+                      : null;
 
-              {day.id === 'day-1' && <ScrollJourneyConnector label={t.schedule.connectors.toDay2} />}
-              {day.id === 'day-2' && <ScrollJourneyConnector label={t.schedule.connectors.toHaldi} />}
-              {day.id === 'day-2-haldi' && <ScrollJourneyConnector label={t.schedule.connectors.toDay3} />}
-              {day.id === 'day-3' && <ScrollJourneyConnector label={t.schedule.connectors.toDay4} />}
-              {day.id === 'day-4' && <ScrollJourneyConnector label={t.schedule.connectors.toBlessings} />}
-            </React.Fragment>
-          ))}
+            return (
+              <React.Fragment key={day.id}>
+                <ScrollDayCard
+                  day={day}
+                  index={idx}
+                  openCalMenuId={openCalMenuId}
+                  setOpenCalMenuId={setOpenCalMenuId}
+                  downloadedId={downloadedId}
+                  onDownloadIcs={handleDownloadIcs}
+                  tSchedule={t.schedule}
+                  mobileMode={mobileMode}
+                  mobileActive={activeVideoDayId === day.id}
+                  preloadUnlocked={!mobileMode && idx <= preloadCursor}
+                  onPreloadDone={() => setPreloadCursor((c) => Math.max(c, idx + 1))}
+                  allowedDates={allowedDates}
+                  lang={lang}
+                />
+
+                {connectorLabel && <ScrollJourneyConnector label={connectorLabel} />}
+              </React.Fragment>
+            );
+          })}
         </div>
       </div>
     </section>

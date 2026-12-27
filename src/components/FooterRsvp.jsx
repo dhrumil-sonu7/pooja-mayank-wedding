@@ -1,14 +1,21 @@
 import React from 'react';
 import { ArrowUp, Phone } from 'lucide-react';
+import { formatInvitedCities, formatInvitedDates, getAllowedDates } from '../data/events';
 import { useLanguage } from '../context/LanguageContext';
 import CraftedByCredit from './CraftedByCredit';
 import GlowCard from './GlowCard';
 import ScrollStage3D from './ScrollStage3D';
 import { CornerOrnament, FloralToran, GoldDivider } from './MandalaDecor';
 
-export default function FooterRsvp() {
+export default function FooterRsvp({ guest }) {
   const { lang, t } = useLanguage();
   const tr = t.rsvp;
+  const allowedDates = React.useMemo(() => getAllowedDates(guest), [guest]);
+  const footerDateCity = React.useMemo(
+    () =>
+      `${formatInvitedDates(allowedDates, lang)} · ${formatInvitedCities(allowedDates, lang, false)}`,
+    [allowedDates, lang],
+  );
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -91,7 +98,7 @@ export default function FooterRsvp() {
               {tr.coupleFooter}
             </p>
             <p className="text-[11px] tracking-[0.2em] uppercase text-[#FAF4E8]/75">
-              {tr.dateCityFooter}
+              {footerDateCity}
             </p>
 
             <button

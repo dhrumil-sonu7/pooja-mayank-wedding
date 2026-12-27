@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { CalendarPlus, RotateCcw, Sparkles } from 'lucide-react';
-import { WEDDING_DAYS } from '../data/events';
+import { formatInvitedDates, getAllowedDates, getFilteredWeddingDays } from '../data/events';
 import { downloadAllEventsIcs } from '../utils/calendar';
 import { playRevealSparkle } from '../utils/templeChimes';
 import { useLanguage } from '../context/LanguageContext';
@@ -23,6 +23,13 @@ const GRID_TOTAL = GRID_W * GRID_H;
  */
 export default function ScratchCard({ guest }) {
   const { lang } = useLanguage();
+  const allowedDates = React.useMemo(() => getAllowedDates(guest), [guest]);
+  const visibleDays = React.useMemo(() => getFilteredWeddingDays(guest), [guest]);
+  const isSingleDay = allowedDates.length === 1;
+  const formattedDates = React.useMemo(
+    () => formatInvitedDates(allowedDates, lang),
+    [allowedDates, lang],
+  );
   const canvasRef = useRef(null);
   const sparkCanvasRef = useRef(null);
   const containerRef = useRef(null);
@@ -46,60 +53,60 @@ export default function ScratchCard({ guest }) {
     lang === 'gu'
       ? {
           eyebrow: '॥ શુભ મુહૂર્ત ॥',
-          title: 'શુભ તારીખો ઉઘાડો',
+          title: isSingleDay ? 'શુભ તારીખ ઉઘાડો' : 'શુભ તારીખો ઉઘાડો',
           subtitle: 'અમારા શુભ વિવાહનું મુહૂર્ત જોવા સોનેરી સીલ ઘસો,',
           youFallback: 'આપ અને આપનો પરિવાર',
           foilTop: '॥ શુભ વિવાહ ॥',
           foilMain: 'અહીં ઘસીને તારીખ જુઓ',
           foilHint: 'હસ્તમેળાપની શુભ ઘડી ઉઘાડવા આંગળી ફેરવો',
-          revealedTag: 'શુભ લગ્ન તારીખો',
-          revealedDates: '૧૩, ૧૪, ૧૫ અને ૧૭ ફેબ્રુઆરી ૨૦૨૭',
+          revealedTag: isSingleDay ? 'શુભ લગ્ન તારીખ' : 'શુભ લગ્ન તારીખો',
+          revealedDates: formattedDates,
           hastMelapLabel: 'હસ્તમેળાપ મુહૂર્ત',
           hastMelapDate: 'સોમવાર, ૧૫ ફેબ્રુઆરી ૨૦૨૭ · સાંજે ૬:૩૦',
           hastMelapVenue: 'ભવન્સ પાર્ટી પ્લોટ, વડોદરા',
           blessingQuote: '“અમારા આંગણે આપનું હાસ્ય એ જ સૌથી મોટી ભેટ છે; આપના આશીર્વાદ એ જ સાચો ખજાનો.”',
           quickUnveil: 'એક ટૅપમાં ઉઘાડો',
           unveiledSuffix: '% ઉઘાડ્યું, થોડું વધુ ઘસો',
-          saveAllDates: 'બધી તારીખો કૅલેન્ડરમાં સાચવો',
+          saveAllDates: isSingleDay ? 'તારીખ કૅલેન્ડરમાં સાચવો' : 'બધી તારીખો કૅલેન્ડરમાં સાચવો',
           reseal: 'ફરી સીલ કરો',
         }
       : lang === 'hi'
         ? {
             eyebrow: '॥ शुभ मुहूर्त ॥',
-            title: 'शुभ तिथियाँ जानें',
+            title: isSingleDay ? 'शुभ तिथि जानें' : 'शुभ तिथियाँ जानें',
             subtitle: 'विवाह का पावन मुहूर्त देखने सुनहरी मुहर को खुरचें,',
             youFallback: 'आप एवं आपका परिवार',
             foilTop: '॥ शुभ विवाह ॥',
             foilMain: 'यहाँ खुरचकर तिथि देखें',
             foilHint: 'हस्त मिलाप की शुभ घड़ी देखने उँगली फेरें',
-            revealedTag: 'शुभ विवाह तिथियाँ',
-            revealedDates: '१३, १४, १५ एवं १७ फरवरी २०२७',
+            revealedTag: isSingleDay ? 'शुभ विवाह तिथि' : 'शुभ विवाह तिथियाँ',
+            revealedDates: formattedDates,
             hastMelapLabel: 'हस्त मिलाप मुहूर्त',
             hastMelapDate: 'सोमवार, १५ फरवरी २०२७ · सायं ६:३० बजे',
             hastMelapVenue: 'भवन्स पार्टी प्लॉट, वडोदरा',
             blessingQuote: '“हमारे आँगन में आपकी हँसी ही सबसे बड़ा उपहार है; आपका आशीर्वाद ही सच्चा खज़ाना।”',
             quickUnveil: 'एक टैप में देखें',
             unveiledSuffix: '% खुला, थोड़ा और खुरचें',
-            saveAllDates: 'सभी तिथियाँ कैलेंडर में सहेजें',
+            saveAllDates: isSingleDay ? 'तिथि कैलेंडर में सहेजें' : 'सभी तिथियाँ कैलेंडर में सहेजें',
             reseal: 'फिर से सील करें',
           }
         : {
             eyebrow: 'Shubh Muhurat',
-            title: 'Scratch to Reveal the Dates',
+            title: isSingleDay ? 'Scratch to Reveal the Date' : 'Scratch to Reveal the Dates',
             subtitle: 'Brush away the gold seal to unveil the hour we have waited for,',
             youFallback: 'You & Your Family',
             foilTop: 'SHUBH VIVAH · 2027',
-            foilMain: 'Scratch to Reveal the Dates',
+            foilMain: isSingleDay ? 'Scratch to Reveal the Date' : 'Scratch to Reveal the Dates',
             foilHint: 'Slide your finger or cursor across the gold seal',
-            revealedTag: 'Save the Sacred Dates',
-            revealedDates: '13, 14, 15 & 17 February 2027',
+            revealedTag: isSingleDay ? 'Save the Sacred Date' : 'Save the Sacred Dates',
+            revealedDates: formattedDates,
             hastMelapLabel: 'Hast Melap Muhurat',
             hastMelapDate: 'Monday, 15th Feb 2027 · 6:30 PM IST',
             hastMelapVenue: 'Bhavans Party Plot, Vadodara',
             blessingQuote: '“Your laughter around our table is the finest gift; your blessings are the light we carry forward.”',
             quickUnveil: 'Tap to Unveil',
             unveiledSuffix: '% Unveiled, Keep Scratching',
-            saveAllDates: 'Save All Dates (.ics)',
+            saveAllDates: isSingleDay ? 'Save Date (.ics)' : 'Save All Dates (.ics)',
             reseal: 'Reseal Card',
           };
 
@@ -609,7 +616,7 @@ export default function ScratchCard({ guest }) {
           <>
             <button
               type="button"
-              onClick={() => downloadAllEventsIcs(WEDDING_DAYS)}
+              onClick={() => downloadAllEventsIcs(visibleDays)}
               className="cursor-pointer inline-flex items-center gap-2 rounded-full border border-[#c89b3c] bg-gradient-to-r from-[#5c1020] via-[#7a162a] to-[#5c1020] px-5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#faf2e2] shadow-sm transition hover:brightness-110"
             >
               <CalendarPlus className="h-3.5 w-3.5 text-[#f4d88a]" />

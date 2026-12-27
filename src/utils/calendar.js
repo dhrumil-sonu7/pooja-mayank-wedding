@@ -92,7 +92,10 @@ export function downloadAllEventsIcs(days = []) {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = 'Pooja-Mayank-Shubh-Vivah-All-Events.ics';
+  link.download =
+    days.length === 1
+      ? days[0]?.calendar?.icsFilename || 'Pooja-Mayank-Shubh-Vivah.ics'
+      : 'Pooja-Mayank-Shubh-Vivah-Schedule.ics';
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
