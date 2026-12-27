@@ -350,7 +350,7 @@ function DayVideoSlot({
       loadObs?.disconnect();
       playObs.disconnect();
     };
-  }, [mobileMode, visibleDays, firstDayId]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [mobileMode]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Ensure newly mounted <video> immediately sets iOS inline/muted flags, checks readyState
   // (in case a cached clip fired loadeddata early), and plays if already in view.
