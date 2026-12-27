@@ -15,6 +15,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import {
+  formatScheduleHeading,
   formatScheduleSubheading,
   getAllowedDates,
   getFilteredWeddingDays,
@@ -830,10 +831,11 @@ function ScrollDayCard({
 
 const JOURNEY_STEPS = [
   { id: 'hero', label: 'Invite' },
-  { id: 'day-1', label: 'Day 1' },
-  { id: 'day-2', label: 'Day 2' },
-  { id: 'day-3', label: 'Day 3' },
-  { id: 'day-4', label: 'Day 4' },
+  { id: 'day-1', label: 'Mehendi' },
+  { id: 'day-2', label: 'Manglik Prasang' },
+  { id: 'day-2-haldi', label: 'Haldi Carnival' },
+  { id: 'day-3', label: 'Shubh Vivah' },
+  { id: 'day-4', label: 'Reception' },
   { id: 'blessings', label: 'Blessings' },
   { id: 'rsvp', label: 'RSVP' },
 ];
@@ -851,19 +853,11 @@ export default function ScheduleSection({ guest }) {
         step.id === 'blessings' ||
         step.id === 'rsvp' ||
         allowedIds.has(step.id),
-    ).map((step) => {
-      if (step.id === 'hero' || step.id === 'blessings' || step.id === 'rsvp') {
-        return { ...step, displayLabel: t.schedule.nav[step.id] };
-      }
-      const matchDay = visibleDays.find((d) => d.id === step.id);
-      return {
-        ...step,
-        displayLabel: matchDay
-          ? getRelativeDayLabel(matchDay.dateNum, allowedDates, lang)
-          : t.schedule.nav[step.id],
-      };
-    });
-  }, [visibleDays, allowedDates, lang, t.schedule.nav]);
+    ).map((step) => ({
+      ...step,
+      displayLabel: t.schedule.nav[step.id] || step.label,
+    }));
+  }, [visibleDays, t.schedule.nav]);
   const [openCalMenuId, setOpenCalMenuId] = useState(null);
   const [downloadedId, setDownloadedId] = useState(null);
   const [activeStep, setActiveStep] = useState('hero');
@@ -987,7 +981,7 @@ export default function ScheduleSection({ guest }) {
       (entries) => {
         for (const entry of entries) {
           if (entry.isIntersecting) {
-            setActiveStep(entry.target.id === 'day-2-haldi' ? 'day-2' : entry.target.id);
+            setActiveStep(entry.target.id);
           }
         }
       },
@@ -1016,7 +1010,7 @@ export default function ScheduleSection({ guest }) {
   const floatingChapterRail = (
     <nav
       aria-label="Wedding celebration chapters"
-      className={`fixed bottom-4 left-2 right-[4.25rem] sm:right-auto sm:left-1/2 sm:-translate-x-1/2 z-40 sm:w-auto flex items-center justify-between sm:justify-center gap-0 sm:gap-1 rounded-full border border-[#C89B3C]/70 bg-[#32060F]/96 px-1 sm:px-2 py-1 sm:py-1.5 text-[clamp(7.5px,2.05vw,10.5px)] sm:text-[11px] font-semibold text-[#FAF4E8] shadow-[0_12px_32px_rgba(0,0,0,0.35)] overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden transition-all duration-300 ${
+      className={`fixed bottom-4 left-2 sm:left-1/2 sm:-translate-x-1/2 z-40 w-fit max-w-[calc(100vw-5.25rem)] sm:max-w-[calc(100vw-6rem)] flex items-center justify-start sm:justify-center gap-1 sm:gap-1.5 rounded-full border border-[#C89B3C]/70 bg-[#32060F]/96 px-1.5 sm:px-2.5 py-1 sm:py-1.5 text-[10px] sm:text-[11px] font-semibold text-[#FAF4E8] shadow-[0_12px_32px_rgba(0,0,0,0.35)] overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden transition-all duration-300 ${
         showRail ? 'opacity-100 translate-y-0 pointer-events-auto' : 'opacity-0 translate-y-6 pointer-events-none'
       }`}
     >
@@ -1027,7 +1021,7 @@ export default function ScheduleSection({ guest }) {
             key={step.id}
             type="button"
             onClick={() => scrollToSection(step.id, step.id === 'blessings' ? 14 : 64)}
-            className={`relative shrink-0 cursor-pointer touch-manipulation rounded-full px-1 sm:px-3.5 py-1 transition-colors ${
+            className={`relative shrink-0 cursor-pointer touch-manipulation rounded-full px-2.5 sm:px-3.5 py-1 transition-colors ${
               isCurrent ? 'text-[#2B1116]' : 'text-[#FAF4E8]/80 hover:text-[#F4D88A]'
             }`}
           >
@@ -1069,7 +1063,7 @@ export default function ScheduleSection({ guest }) {
                 : 'font-display text-3xl sm:text-5xl font-bold leading-snug py-1'
             }`}
           >
-            {t.schedule.heading}
+            {formatScheduleHeading(allowedDates, lang)}
           </h2>
           <p className="mt-1 font-serif-royal italic text-base sm:text-lg text-[#694348]">
             {formatScheduleSubheading(allowedDates, lang)}

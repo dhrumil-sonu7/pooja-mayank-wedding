@@ -177,7 +177,7 @@ export default function RsvpSection({ guest }) {
   );
   const [phone, setPhone] = useState('');
   const [attending, setAttending] = useState(true);
-  const [guestsCount, setGuestsCount] = useState(2);
+  const [guestsCount, setGuestsCount] = useState(1);
   const [selectedEvents, setSelectedEvents] = useState(visibleDayLabels);
   const [dietary, setDietary] = useState(copy.dietOptions[0]);
   const [note, setNote] = useState('');

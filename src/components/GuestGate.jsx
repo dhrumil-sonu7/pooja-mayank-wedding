@@ -957,15 +957,7 @@ export default function GuestGate({
                         <AlertCircle className="h-3.5 w-3.5 shrink-0" />
                         <span>{error}</span>
                       </motion.p>
-                    ) : (
-                      <p
-                        key="scope"
-                        className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#C89B3C]/45 bg-[#FFFDF8]/90 px-3 py-1 text-[9.5px] sm:text-[10px] font-medium tracking-[0.04em] sm:tracking-[0.08em] text-[#6B474B] leading-tight"
-                      >
-                        <Sparkles className="h-3 w-3 shrink-0 text-[#C89B3C]" />
-                        <span>{t.gate.datePlace}</span>
-                      </p>
-                    )}
+                    ) : null}
                   </AnimatePresence>
 
                   {/* Primary & Silent Entry Buttons */}

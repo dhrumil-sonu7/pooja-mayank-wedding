@@ -310,6 +310,26 @@ export function formatInvitedDates(dates, lang = 'en') {
   return `${joinNatural(list.map(String), '&')} February 2027`;
 }
 
+export function formatScheduleHeading(dates, lang = 'en') {
+  const count = Array.isArray(dates) && dates.length ? dates.length : ALL_ALLOWED_DATES.length;
+  if (lang === 'gu') {
+    if (count === 1) return 'ઉત્સવનો એક શુભ દિવસ';
+    if (count === 2) return 'ઉત્સવના બે દિવસો';
+    if (count === 3) return 'ઉત્સવના ત્રણ દિવસો';
+    return 'ઉત્સવના ચાર દિવસો';
+  }
+  if (lang === 'hi') {
+    if (count === 1) return 'साथ होने का एक शुभ दिन';
+    if (count === 2) return 'साथ होने के दो दिन';
+    if (count === 3) return 'साथ होने के तीन दिन';
+    return 'साथ होने के चार दिन';
+  }
+  if (count === 1) return 'A Day of Togetherness';
+  if (count === 2) return 'Two Days of Togetherness';
+  if (count === 3) return 'Three Days of Togetherness';
+  return 'Four Days of Togetherness';
+}
+
 export function formatScheduleSubheading(dates, lang = 'en') {
   const list = Array.isArray(dates) && dates.length ? dates : ALL_ALLOWED_DATES;
   const first = list[0];
