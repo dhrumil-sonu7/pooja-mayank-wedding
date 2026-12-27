@@ -1008,35 +1008,41 @@ export default function ScheduleSection({ guest }) {
   };
 
   const floatingChapterRail = (
-    <nav
-      aria-label="Wedding celebration chapters"
-      className={`fixed bottom-4 left-2 sm:left-1/2 sm:-translate-x-1/2 z-40 w-fit max-w-[calc(100vw-5.25rem)] sm:max-w-[calc(100vw-6rem)] flex items-center justify-start sm:justify-center gap-1 sm:gap-1.5 rounded-full border border-[#C89B3C]/70 bg-[#32060F]/96 px-1.5 sm:px-2.5 py-1 sm:py-1.5 text-[10px] sm:text-[11px] font-semibold text-[#FAF4E8] shadow-[0_12px_32px_rgba(0,0,0,0.35)] overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden transition-all duration-300 ${
-        showRail ? 'opacity-100 translate-y-0 pointer-events-auto' : 'opacity-0 translate-y-6 pointer-events-none'
+    <div
+      className={`fixed bottom-4 left-2 right-[4.25rem] sm:right-20 z-40 flex justify-center pointer-events-none transition-all duration-300 ${
+        showRail ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
       }`}
     >
-      {visibleJourneySteps.map((step) => {
-        const isCurrent = activeStep === step.id;
-        return (
-          <button
-            key={step.id}
-            type="button"
-            onClick={() => scrollToSection(step.id, step.id === 'blessings' ? 14 : 64)}
-            className={`relative shrink-0 cursor-pointer touch-manipulation rounded-full px-2.5 sm:px-3.5 py-1 transition-colors ${
-              isCurrent ? 'text-[#2B1116]' : 'text-[#FAF4E8]/80 hover:text-[#F4D88A]'
-            }`}
-          >
-            {isCurrent && (
-              <motion.span
-                layoutId="floatingChapterPill"
-                transition={{ type: 'spring', stiffness: 360, damping: 30 }}
-                className="pointer-events-none absolute inset-0 rounded-full bg-gradient-to-r from-[#C89B3C] via-[#F4D88A] to-[#C89B3C]"
-              />
-            )}
-            <span className="relative z-10 whitespace-nowrap">{step.displayLabel}</span>
-          </button>
-        );
-      })}
-    </nav>
+      <nav
+        aria-label="Wedding celebration chapters"
+        className={`w-fit max-w-full flex items-center justify-start gap-1 sm:gap-1.5 rounded-full border border-[#C89B3C]/70 bg-[#32060F]/96 px-1.5 sm:px-2.5 py-1 sm:py-1.5 text-[10px] sm:text-[11px] font-semibold text-[#FAF4E8] shadow-[0_12px_32px_rgba(0,0,0,0.35)] overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
+          showRail ? 'pointer-events-auto' : 'pointer-events-none'
+        }`}
+      >
+        {visibleJourneySteps.map((step) => {
+          const isCurrent = activeStep === step.id;
+          return (
+            <button
+              key={step.id}
+              type="button"
+              onClick={() => scrollToSection(step.id, step.id === 'blessings' ? 14 : 64)}
+              className={`relative shrink-0 cursor-pointer touch-manipulation rounded-full px-2.5 sm:px-3.5 py-1 transition-colors ${
+                isCurrent ? 'text-[#2B1116]' : 'text-[#FAF4E8]/80 hover:text-[#F4D88A]'
+              }`}
+            >
+              {isCurrent && (
+                <motion.span
+                  layoutId="floatingChapterPill"
+                  transition={{ type: 'spring', stiffness: 360, damping: 30 }}
+                  className="pointer-events-none absolute inset-0 rounded-full bg-gradient-to-r from-[#C89B3C] via-[#F4D88A] to-[#C89B3C]"
+                />
+              )}
+              <span className="relative z-10 whitespace-nowrap">{step.displayLabel}</span>
+            </button>
+          );
+        })}
+      </nav>
+    </div>
   );
 
   return (
