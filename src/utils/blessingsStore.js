@@ -27,7 +27,7 @@ export const SEEDED_BLESSINGS = [
     author: 'Dhrumil Somani (Sonu)',
     relation: 'Brother of the Bride',
     message:
-      'From every childhood argument over the TV remote to watching you walk into the mandap, I have waited for this day. Keep laughing louder than the room, stay kind to each other, and welcome home, Mayank!',
+      'From every childhood argument over the TV remote to watching you walk into the mandap, I have waited for this day. Keep laughing louder than the room, stay kind to each other, and welcome home, Mayank Jiju!',
     createdAt: Date.UTC(2026, 11, 22, 18, 15),
     isFeatured: true,
   },
