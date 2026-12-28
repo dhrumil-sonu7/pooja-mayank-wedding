@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowLeft, Download, Mic, PenLine, RefreshCw, Sparkles, Video } from 'lucide-react';
-import { fetchCollectedBlessings } from '../data/blessingsConfig';
+import { ArrowLeft, Download, ExternalLink, Mic, PenLine, RefreshCw, Sparkles, Video } from 'lucide-react';
+import { GOOGLE_DRIVE_FOLDER_URL, fetchCollectedBlessings } from '../data/blessingsConfig';
 import { GoldDivider } from './MandalaDecor';
 
 export default function HostBlessingsVault() {
@@ -43,7 +43,16 @@ export default function HostBlessingsVault() {
               </h1>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <a
+                href={GOOGLE_DRIVE_FOLDER_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="cursor-pointer inline-flex items-center gap-1.5 rounded-xl border border-[#C89B3C] bg-[#FAF2E2] px-3.5 py-2 text-xs font-semibold text-[#4A0D18] hover:bg-[#F3E4CA]"
+              >
+                <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Open Google Drive</span>
+              </a>
               <button
                 type="button"
                 onClick={load}
@@ -53,7 +62,7 @@ export default function HostBlessingsVault() {
                 <span>Refresh</span>
               </button>
               <a
-                href="/?code=dhrumil"
+                href="/"
                 className="cursor-pointer inline-flex items-center gap-1.5 rounded-xl bg-[#5C1020] px-3.5 py-2 text-xs font-semibold text-[#FAF4E8] hover:bg-[#7A162A]"
               >
                 <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
@@ -96,17 +105,23 @@ export default function HostBlessingsVault() {
           {loading ? (
             <p className="py-10 text-center text-sm text-[#694348]">Loading blessings...</p>
           ) : filtered.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-[#C89B3C]/60 bg-[#FAF2E2]/60 py-12 text-center">
+            <div className="rounded-2xl border border-dashed border-[#C89B3C]/60 bg-[#FAF2E2]/60 py-12 px-5 text-center">
               <p className="font-serif-royal text-xl font-semibold text-[#4A0D18]">
-                No blessings collected yet
+                No local blessings found yet
               </p>
-              <p className="mt-1 text-sm text-[#694348]">
-                Submissions from guests (voice notes, videos, and typed wishes) appear here and are stored in{' '}
-                <code className="rounded bg-[#5C1020]/10 px-1.5 py-0.5 text-[#5C1020]">
-                  collected-blessings/
-                </code>
-                .
+              <p className="mt-1.5 text-sm text-[#694348]">
+                Guest submissions on the live website are saved directly to your Google Drive{' '}
+                <strong>Blessings</strong> folder (Audio / Video / Text).
               </p>
+              <a
+                href={GOOGLE_DRIVE_FOLDER_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-5 inline-flex items-center gap-2 rounded-full border border-[#C89B3C] bg-[#5C1020] px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#FAF4E8] hover:bg-[#7A162A]"
+              >
+                <ExternalLink className="w-3.5 h-3.5 text-[#F4D88A]" aria-hidden="true" />
+                <span>View Blessings in Google Drive</span>
+              </a>
             </div>
           ) : (
             <div className="space-y-4">

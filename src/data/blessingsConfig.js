@@ -106,11 +106,22 @@ export async function submitBlessing({ guestCode, guestName, type, message, medi
   };
 }
 
+export const GOOGLE_DRIVE_FOLDER_URL =
+  'https://drive.google.com/drive/folders/1Td2JIGfrKOzbKYn4BbH62K7ORpeGxdsN';
+
 export async function fetchCollectedBlessings() {
-  const response = await fetch(LOCAL_BLESSINGS_ENDPOINT);
-  if (!response.ok) {
-    throw new Error(`Unable to fetch blessings (${response.status})`);
+  try {
+    const response = await fetch(LOCAL_BLESSINGS_ENDPOINT);
+    if (!response.ok) {
+      return [];
+    }
+    const contentType = response.headers.get('content-type') || '';
+    if (!contentType.includes('application/json')) {
+      return [];
+    }
+    const data = await response.json();
+    return data.blessings || [];
+  } catch {
+    return [];
   }
-  const data = await response.json();
-  return data.blessings || [];
 }
