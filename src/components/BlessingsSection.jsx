@@ -813,9 +813,6 @@ export default function BlessingsSection({ guest, onBeforeMediaRecord, onAfterMe
                   {submitting && <Loader2 className="h-4 w-4 animate-spin text-[#f4d88a]" />}
                   <span>{submitting ? tb.submitLabels.saving : extraCopy.submitWallBtn}</span>
                 </button>
-                <p className="mt-2.5 text-[11px] text-[#694348]">
-                  {GOOGLE_DRIVE_SCRIPT_URL ? extraCopy.driveConnected : extraCopy.localNote}
-                </p>
               </div>
             </form>
           </div>
