@@ -1990,5 +1990,16 @@
       15,
       17
     ]
+  },
+  "gannu": {
+    "names": "",
+    "greeting": "Warmest welcome to you!",
+    "isGeneral": true,
+    "allowedDates": [
+      13,
+      14,
+      15,
+      17
+    ]
   }
 }
