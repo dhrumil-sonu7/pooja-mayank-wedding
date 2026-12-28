@@ -1,6 +1,6 @@
 import { normalizeCode } from './guests';
 
-export const ADMIN_CODES = ['pooja', 'sonu'];
+export const ADMIN_CODES = ['pooja', 'sonu', 'dhrumil'];
 
 // SHA-256 hex digest of the admin password (never stored in plain text)
 const ADMIN_PASSWORD_SHA256 =

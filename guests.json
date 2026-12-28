@@ -1979,5 +1979,16 @@
       15,
       17
     ]
+  },
+  "dhrumil": {
+    "names": "",
+    "greeting": "Warmest welcome to you!",
+    "isGeneral": true,
+    "allowedDates": [
+      13,
+      14,
+      15,
+      17
+    ]
   }
 }
