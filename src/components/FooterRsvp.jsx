@@ -34,7 +34,7 @@ export default function FooterRsvp({ guest }) {
             ambientGlow="rgba(200, 155, 60, 0.36)"
             className="relative rounded-[30px] bg-gradient-to-b from-[#550F1E] via-[#3F0914] to-[#29040C] text-center text-[#FAF4E8] shadow-[0_28px_75px_rgba(46,7,15,0.45)] border border-[#C89B3C]/65 overflow-hidden"
           >
-          <div className="relative px-6 pt-16 pb-10 sm:px-10 sm:pt-20 sm:pb-12">
+          <div className="relative px-6 pt-16 pb-2.5 sm:px-10 sm:pt-20 sm:pb-2.5">
             <FloralToran className="absolute -top-1 left-0 right-0 opacity-85" />
             <div className="pointer-events-none absolute inset-2.5 rounded-[22px] border border-[#C89B3C]/35" />
             <CornerOrnament className="pointer-events-none absolute top-3 left-3 h-6 w-6 text-[#E8C97A]/80 sm:top-4 sm:left-4 sm:h-8 sm:w-8" />
@@ -110,7 +110,7 @@ export default function FooterRsvp({ guest }) {
               <span>{tr.backToTop}</span>
             </button>
 
-            <div className="mt-7 pt-5 border-t border-[#E8C97A]/20">
+            <div className="mt-6 border-t border-[#E8C97A]/20 flex items-center justify-center py-4 sm:py-4.5">
               <CraftedByCredit variant="dark" />
             </div>
           </div>

@@ -782,7 +782,7 @@ export default function GuestGate({
             >
               <span aria-hidden="true" className="glow-card-ring" />
 
-              <div className="relative z-10 max-h-[calc(100svh-1.75rem)] overflow-y-auto overscroll-contain rounded-[26px] sm:rounded-[32px] bg-[#FAF3E4] bg-card-silk px-4 py-3 text-center [-webkit-overflow-scrolling:touch] sm:px-7 sm:py-5 [@media(max-height:700px)]:py-2.5 [@media(max-height:580px)]:py-2">
+              <div className="relative z-10 max-h-[calc(100svh-1.75rem)] overflow-y-auto overscroll-contain rounded-[26px] sm:rounded-[32px] bg-[#FAF3E4] bg-card-silk px-4 pt-3 pb-2 text-center [-webkit-overflow-scrolling:touch] sm:px-7 sm:pt-5 sm:pb-3 [@media(max-height:700px)]:pt-2.5 [@media(max-height:700px)]:pb-2 [@media(max-height:580px)]:pt-2 [@media(max-height:580px)]:pb-1.5">
                 {/* Sweeping glass shimmer reflection */}
                 <span aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]">
                   <span className="royal-sheen absolute inset-y-0 left-0 w-1/2 bg-[linear-gradient(90deg,transparent,rgba(244,216,138,0.28),transparent)]" />
@@ -1066,7 +1066,7 @@ export default function GuestGate({
                   {t.rsvp.complimentsLabel}: {t.rsvp.complimentsNames}
                 </p>
 
-                <div className="relative z-10 mt-2 pt-2 border-t border-[#C89B3C]/30">
+                <div className="relative z-10 mt-2.5 border-t border-[#C89B3C]/30 flex items-center justify-center py-2.5 sm:py-3">
                   <CraftedByCredit variant="light" />
                 </div>
               </div>
