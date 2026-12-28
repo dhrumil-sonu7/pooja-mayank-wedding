@@ -439,6 +439,16 @@
       17
     ]
   },
+  "dhrumilpatel": {
+    "names": "Dhrumil & Family",
+    "greeting": "Warmest welcome, Dhrumil & Family!",
+    "allowedDates": [
+      13,
+      14,
+      15,
+      17
+    ]
+  },
   "udaybhai": {
     "names": "Uday Bhai & Family",
     "greeting": "Warmest welcome, Uday Bhai & Family!",
@@ -529,6 +539,16 @@
       17
     ]
   },
+  "shubham": {
+    "names": "Shubham & Family",
+    "greeting": "Warmest welcome, Shubham & Family!",
+    "allowedDates": [
+      13,
+      14,
+      15,
+      17
+    ]
+  },
   "mrugeshchokshi": {
     "names": "Mrugesh Bhai & Family",
     "greeting": "Warmest welcome, Mrugesh Bhai & Family!",
@@ -579,7 +599,7 @@
       17
     ]
   },
-  "adityaraj": {
+  "lalu": {
     "names": "Aditya (Lalu)",
     "greeting": "Warmest welcome, Aditya (Lalu)!",
     "allowedDates": [
@@ -602,16 +622,6 @@
   "harsh": {
     "names": "Harshu",
     "greeting": "Warmest welcome, Harshu!",
-    "allowedDates": [
-      13,
-      14,
-      15,
-      17
-    ]
-  },
-  "dhrumilpatel": {
-    "names": "Dhrumil & Family",
-    "greeting": "Warmest welcome, Dhrumil & Family!",
     "allowedDates": [
       13,
       14,
@@ -980,8 +990,8 @@
     ]
   },
   "unnati": {
-    "names": "Unnu, Krunal & Divit",
-    "greeting": "Warmest welcome, Unnu, Krunal & Divit!",
+    "names": "Unnu, Kunal & Divit",
+    "greeting": "Warmest welcome, Unnu, Kunal & Divit!",
     "allowedDates": [
       13,
       14,
