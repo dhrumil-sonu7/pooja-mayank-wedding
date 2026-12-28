@@ -1,9 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { AlertCircle, Check, KeyRound, Lock, Music2, Sparkles } from 'lucide-react';
+import { AlertCircle, Check, Eye, EyeOff, KeyRound, Lock, Music2, Shield } from 'lucide-react';
 import ganeshaIdolImg from '../../assets/icons/ganesha-idol.jpg';
 import shreenathjiIdolImg from '../../assets/icons/shreenathji-idol.jpg';
 import mandalaGoldClean from '../../assets/images/mandala-gold-clean.png';
+import { isAdminCode, verifyAdminPassword } from '../data/adminConfig';
 import { lookupGuest, normalizeCode } from '../data/guests';
 import { useLanguage } from '../context/LanguageContext';
 import { playTempleBell } from '../utils/templeChimes';
@@ -21,6 +22,8 @@ export default function GuestGate({
 }) {
   const { lang, t } = useLanguage();
   const [code, setCode] = useState(() => normalizeCode(initialCode));
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState(initialError);
   const [shakeKey, setShakeKey] = useState(0);
   const [isUnlocking, setIsUnlocking] = useState(false);
@@ -48,7 +51,8 @@ export default function GuestGate({
   });
   const unlockCleanupRef = useRef(null);
 
-  const liveMatch = lookupGuest(code);
+  const requiresPassword = isAdminCode(code);
+  const liveMatch = requiresPassword ? null : lookupGuest(code);
 
   const enterSilentText =
     lang === 'gu' ? 'સંગીત વિના પ્રવેશ કરો' : lang === 'hi' ? 'संगीत बिना प्रवेश करें' : 'Enter Silently';
@@ -406,6 +410,7 @@ export default function GuestGate({
   const handleInputChange = (e) => {
     const normalized = normalizeCode(e.target.value);
     setCode(normalized);
+    if (!isAdminCode(normalized) && password) setPassword('');
     if (error) setError('');
     if (normalized.length > 0) onPrepareAudio?.();
   };
@@ -422,7 +427,7 @@ export default function GuestGate({
     }, 900);
   };
 
-  const unlockWith = (withMusic) => {
+  const unlockWith = async (withMusic) => {
     if (unlockingRef.current) return;
     const cleaned = normalizeCode(code);
     setCode(cleaned);
@@ -433,12 +438,29 @@ export default function GuestGate({
       return;
     }
 
-    const guest = lookupGuest(cleaned);
-    if (!guest) {
+    const baseGuest = lookupGuest(cleaned);
+    if (!baseGuest) {
       setError(t.gate.notFoundError);
       setShakeKey((k) => k + 1);
       return;
     }
+
+    const isAdmin = isAdminCode(cleaned);
+    if (isAdmin) {
+      if (!password) {
+        setError('Please enter the admin password.');
+        setShakeKey((k) => k + 1);
+        return;
+      }
+      const valid = await verifyAdminPassword(password);
+      if (!valid) {
+        setError('Incorrect admin password.');
+        setShakeKey((k) => k + 1);
+        return;
+      }
+    }
+
+    const guest = isAdmin ? { ...baseGuest, isAdmin: true } : baseGuest;
 
     unlockingRef.current = true;
     setIsUnlocking(true);
@@ -926,6 +948,56 @@ export default function GuestGate({
                       className="w-full rounded-full border border-[#C89B3C]/75 bg-[#FFFDF8] py-2 sm:py-2.5 pl-10 pr-4 text-center text-base font-medium tracking-[0.05em] text-[#2D1418] shadow-inner placeholder:text-[#9E7E7A]/70 transition focus:border-[#7A162A] focus:outline-none focus:ring-2 focus:ring-[#C89B3C]/50 sm:text-sm"
                     />
                   </div>
+
+                  {/* Admin Password Field (shown ONLY for admin codes: pooja / sonu) */}
+                  <AnimatePresence>
+                    {requiresPassword && (
+                      <motion.div
+                        key="admin-password-box"
+                        initial={{ opacity: 0, height: 0, y: -6 }}
+                        animate={{ opacity: 1, height: 'auto', y: 0 }}
+                        exit={{ opacity: 0, height: 0, y: -6 }}
+                        transition={{ duration: 0.22 }}
+                        className="mx-auto max-w-[310px] overflow-hidden pt-1"
+                      >
+                        <div className="mb-1 flex items-center justify-center gap-1 text-[9.5px] font-semibold uppercase tracking-[0.16em] text-[#7A162A]">
+                          <Shield className="h-3 w-3 text-[#9E7322]" />
+                          <span>Host Admin Password</span>
+                        </div>
+                        <div className="relative">
+                          <Lock
+                            className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9E7322]"
+                            aria-hidden="true"
+                          />
+                          <input
+                            type={showPassword ? 'text' : 'password'}
+                            name="adminPassword"
+                            autoComplete="current-password"
+                            readOnly={isUnlocking}
+                            value={password}
+                            onChange={(e) => {
+                              setPassword(e.target.value);
+                              if (error) setError('');
+                            }}
+                            placeholder="Enter admin password"
+                            className="w-full rounded-full border border-[#7A162A]/60 bg-[#FFFDF8] py-2 sm:py-2.5 pl-10 pr-10 text-center text-base font-medium tracking-[0.06em] text-[#2D1418] shadow-inner placeholder:text-[#9E7E7A]/75 transition focus:border-[#7A162A] focus:outline-none focus:ring-2 focus:ring-[#C89B3C]/50 sm:text-sm"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setShowPassword((v) => !v)}
+                            aria-label={showPassword ? 'Hide password' : 'Show password'}
+                            className="cursor-pointer absolute right-3 top-1/2 -translate-y-1/2 text-[#6B474B] hover:text-[#4A0D18]"
+                          >
+                            {showPassword ? (
+                              <EyeOff className="h-4 w-4" />
+                            ) : (
+                              <Eye className="h-4 w-4" />
+                            )}
+                          </button>
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
 
                   {/* Live Match / Error / Date & Place Pill */}
                   <AnimatePresence mode="wait">

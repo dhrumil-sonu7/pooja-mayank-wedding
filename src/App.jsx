@@ -1,7 +1,9 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Lenis from 'lenis';
 import { MotionConfig } from 'motion/react';
+import { isAdminCode } from './data/adminConfig';
 import { lookupGuest, normalizeCode } from './data/guests';
+import AdminControlsPanel from './components/AdminControlsPanel';
 import GuestGate from './components/GuestGate';
 import NamasteIntroOverlay from './components/NamasteIntroOverlay';
 import SacredJourney3D from './components/SacredJourney3D';
@@ -74,6 +76,15 @@ function resolveInitialState() {
   }
 
   const normalized = normalizeCode(rawCode);
+  if (isAdminCode(normalized)) {
+    return {
+      guest: null,
+      phase: 'gate',
+      initialCode: normalized,
+      initialError: '',
+      isHostVault: false,
+    };
+  }
   const matched = lookupGuest(normalized);
   if (matched) {
     return {
@@ -98,6 +109,9 @@ function AppContent() {
   const { t } = useLanguage();
   const [initial] = useState(resolveInitialState);
   const [guest, setGuest] = useState(initial.guest);
+  const [adminAuthenticated, setAdminAuthenticated] = useState(false);
+  const [previewGuest, setPreviewGuest] = useState(null);
+  const effectiveGuest = previewGuest || guest;
   const [phase, setPhase] = useState(initial.phase); // 'gate' | 'welcome' | 'main' | 'host'
   const [showNamaste, setShowNamaste] = useState(initial.phase === 'welcome');
   const [mainSectionsReady, setMainSectionsReady] = useState(initial.phase === 'main');
@@ -425,6 +439,8 @@ function AppContent() {
     // Strip ?code= / #hash once unlocked so reopening a closed/restored browser restarts at GuestGate
     clearInviteUrlParams();
     setGuest(unlockedGuest);
+    setAdminAuthenticated(Boolean(unlockedGuest?.isAdmin));
+    setPreviewGuest(null);
     setShowNamaste(true);
     setMainSectionsReady(true);
     setPhase('welcome');
@@ -457,6 +473,17 @@ function AppContent() {
     setWelcomeKey((k) => k + 1);
     setShowNamaste(true);
     setPhase('welcome');
+  }, []);
+
+  const handleAdminLogout = useCallback(() => {
+    clearInviteUrlParams();
+    setAdminAuthenticated(false);
+    setPreviewGuest(null);
+    setGuest(null);
+    setShowNamaste(false);
+    setMainSectionsReady(false);
+    setPhase('gate');
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
   }, []);
 
   const handleBeforeMediaRecord = useCallback(() => {
@@ -533,27 +560,40 @@ function AppContent() {
             <SacredHeader />
             <main>
               <HeroSection
-                guest={guest}
+                guest={effectiveGuest}
                 onReplayWelcome={handleReplayWelcome}
               />
               {mainSectionsReady && (
                 <>
-                  <ScratchCard guest={guest} />
+                  <ScratchCard guest={effectiveGuest} />
                   <ScrollJourneyConnector label={t.schedule.eyebrow} />
-                  <ScheduleSection guest={guest} />
+                  <ScheduleSection guest={effectiveGuest} />
                   <BlessingsSection
-                    guest={guest}
+                    guest={effectiveGuest}
                     onBeforeMediaRecord={handleBeforeMediaRecord}
                     onAfterMediaRecord={handleAfterMediaRecord}
                   />
                   <ScrollJourneyConnector label={t.schedule.connectors.toRsvp} />
-                  <RsvpSection guest={guest} />
+                  <RsvpSection guest={effectiveGuest} />
                 </>
               )}
             </main>
-            {mainSectionsReady && <FooterRsvp guest={guest} />}
+            {mainSectionsReady && <FooterRsvp guest={effectiveGuest} />}
           </div>
         </div>
+      )}
+
+      {adminAuthenticated && phase === 'main' && !showNamaste && (
+        <AdminControlsPanel
+          adminUser={guest}
+          previewGuest={previewGuest}
+          onSelectPreview={(nextGuest) => {
+            setPreviewGuest(nextGuest);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+          onResetPreview={() => setPreviewGuest(null)}
+          onLogout={handleAdminLogout}
+        />
       )}
 
       <MusicToggle playing={!musicMuted} onToggle={toggleMusic} />
