@@ -13,7 +13,8 @@ const mainEntry = audioEntries.find(([path]) => path !== itineraryEntry?.[0]);
 const customAudioUrl = mainEntry?.[1] || null;
 const itineraryAudioUrl = itineraryEntry?.[1] || null;
 
-const TARGET_VOLUME = 0.45;
+const MAIN_TARGET_VOLUME = 1.0;
+const ITINERARY_TARGET_VOLUME = 0.42;
 const CROSSFADE_SEC = 0.75;
 
 // Gentle Raag Bhupali (pentatonic Sa Re Ga Pa Dha) fallback synth if no MP3 is uploaded yet
@@ -68,14 +69,14 @@ export function createWeddingAudioController() {
 
       mainGain = audioCtx.createGain();
       mainGain.gain.setValueAtTime(
-        activeZone === 'itinerary' && itineraryAudioUrl ? 0 : TARGET_VOLUME,
+        activeZone === 'itinerary' && itineraryAudioUrl ? 0 : MAIN_TARGET_VOLUME,
         audioCtx.currentTime,
       );
       mainGain.connect(masterGain);
 
       itineraryGain = audioCtx.createGain();
       itineraryGain.gain.setValueAtTime(
-        activeZone === 'itinerary' && itineraryAudioUrl ? TARGET_VOLUME : 0,
+        activeZone === 'itinerary' && itineraryAudioUrl ? ITINERARY_TARGET_VOLUME : 0,
         audioCtx.currentTime,
       );
       itineraryGain.connect(masterGain);
@@ -140,8 +141,8 @@ export function createWeddingAudioController() {
     if (!audioCtx || !mainGain || !itineraryGain) return;
     const now = audioCtx.currentTime;
     const wantsItinerary = activeZone === 'itinerary' && Boolean(itineraryBuffer);
-    const targetMain = wantsItinerary ? 0 : TARGET_VOLUME;
-    const targetItin = wantsItinerary ? TARGET_VOLUME : 0;
+    const targetMain = wantsItinerary ? 0 : MAIN_TARGET_VOLUME;
+    const targetItin = wantsItinerary ? ITINERARY_TARGET_VOLUME : 0;
 
     mainGain.gain.cancelScheduledValues(now);
     itineraryGain.gain.cancelScheduledValues(now);
@@ -297,7 +298,7 @@ export function createWeddingAudioController() {
     // hijacks mainEl with createMediaElementSource before a trusted user gesture!
     async tryAutoplay() {
       if (destroyed || !mainEl || audioCtx) return false;
-      mainEl.volume = TARGET_VOLUME;
+      mainEl.volume = MAIN_TARGET_VOLUME;
       try {
         await mainEl.play();
         mainStartedOnce = true;
@@ -325,7 +326,7 @@ export function createWeddingAudioController() {
 
         if (mainEl) {
           if (!mainMediaNode) {
-            mainEl.volume = TARGET_VOLUME;
+            mainEl.volume = MAIN_TARGET_VOLUME;
           }
           if (!mainStartedOnce && mainEl.paused && mainEl.currentTime > 0.05) {
             try {
